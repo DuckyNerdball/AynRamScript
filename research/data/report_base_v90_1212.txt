@@ -1,0 +1,285 @@
+AYNRAMSCRIPT report, 2026-12-12 17:17:22
+
+== state
+running (pid 9959)
+last start: plus
+autostart: off
+installed: VERSION=9.0 TUNING=8gb
+
+== device
+ro.product.manufacturer=AYN
+ro.product.model=AYN Thor
+ro.product.device=kalama
+ro.build.display.id=Thor_V1.0.0.377_20260206_165408_user
+ro.build.version.release=13
+ro.soc.model=QCS8550
+
+== memory
+MemTotal:        7363580 kB
+MemFree:         2137548 kB
+MemAvailable:    5063232 kB
+Cached:          2483776 kB
+SwapCached:         7872 kB
+Active(file):     433992 kB
+Inactive(file):  1910856 kB
+SwapTotal:       4194300 kB
+SwapFree:        3723004 kB
+some avg10=0.10 avg60=0.33 avg300=0.26 total=2073241
+full avg10=0.08 avg60=0.27 avg300=0.21 total=1777226
+memory blocks: 64, offline: 0
+
+== zones and watermarks (what lmkd compares free memory with)
+Node 0, zone    DMA32
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+Node 0, zone   Normal
+  pages free     533920
+        min      2896
+        low      13573
+        high     24250
+        present  2035872
+        managed  1840895
+        protection: (0, 0, 0)
+      nr_free_cma  53
+Node 0, zone  Movable
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+watermark_scale_factor=58 min_free_kbytes=11584
+-- vendor lmkd settings
+Name="ro.lmk.kill_heaviest_task_dup" Value="true"
+Name="ro.lmk.kill_timeout_ms_dup" Value="100"
+Name="ro.lmk.thrashing_threshold" Value="30"
+Name="ro.lmk.thrashing_decay" Value="5"
+Name="ro.lmk.nstrat_low_swap" Value="10"
+Name="ro.lmk.nstrat_psi_partial_ms" Value="70"
+Name="ro.lmk.nstrat_psi_complete_ms" Value="70"
+Name="ro.lmk.psi_scrit_complete_stall_ms" Value="400"
+Name="ro.lmk.nstrat_wmark_boost_factor" Value="4"
+Name="ro.lmk.enable_preferred_apps" Value="true"
+Name="ro.lmk.enable_userspace_lmk" Value="true"
+
+== graphics memory (what can keep the RAM from going back)
+freed graphics memory kept in the pools: 581296 kB
+DMA-BUF:   252,452K (   30,412K mapped +   222,040K unmapped)
+DMA-BUF Heaps:   252,452K
+DMA-BUF Heaps pool:   597,800K
+      GPU:         0K
+ Lost RAM:   333,786K
+     ZRAM:   129,988K physical used for   474,880K in swap (4,194,300K total swap)
+
+== developer options and what Android may close
+development_settings_enabled=null
+settings_enable_monitor_phantom_procs=null
+always_finish_activities=null
+max_phantom_processes=null
+
+== dropcache.conf
+# Optional settings. The menu that opens when you start the script writes APPS and
+# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
+# in the same folder (if the menu has not made it yet), remove the # in front of the line
+# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Delete dropcache.conf to go back to the defaults.
+
+# Apps to watch, by package name, separated by commas. The script only acts while one of
+# them is open. The default is DroidDeck, the only one tested. The second name below
+# is a made-up example. The menu writes this line for you.
+APPS=com.droiddeck.launcher,dev.igawa6.edenduo
+
+# Start by itself after every reboot: on or off. The menu writes this line for you.
+AUTOSTART=off
+
+# The menu at the start: on (the default) or off. With off, the start files start right
+# away with the apps and autostart set above. Remove the line to get the menu back.
+#WINDOW=off
+
+# The notification while the script runs: on (the default) or off. Tap it to open the
+# menu, swipe it away to close the script completely.
+#NOTIFY=off
+
+# Limits in MB. Leave them alone unless you know why you are changing one.
+# The numbers shown are the ones for 16 GB of RAM. The log line that starts with "ram"
+# shows the values in use on your device.
+#
+# Rule "cache": free memory is below HIGH_MB and more than CAP_MB of new cache is there.
+#HIGH_MB=2560
+#CAP_MB=768
+# Rule "low": free memory is below LOW_MB and at least LOW_NEW_MB of new cache is there.
+#LOW_MB=1024
+#LOW_NEW_MB=128
+# Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
+#FLOOR_MB=384
+#FLOOR_NEW_MB=64
+
+# Two extras, off unless you switch them on here. They come from real logs but have only
+# been tried in one short session.
+# Check every second, instead of every 3, while free memory is below LOW_MB:
+#FAST_POLL=1
+# Do not repeat a drop that freed less than this many MB for the same files:
+#REREAD_MB=128
+
+# Where dropcache_run_plus.sh puts the parked RAM. normal (the default) is the zone the GPU
+# can take memory from; RAM that is already on in the Movable zone is moved there too.
+# movable is how it was up to 8.1: the RAM is switched on, but only app data and file cache
+# can use it.
+#PLUS_ZONE=movable
+
+# Once the watched app is closed, dropcache_run_plus.sh gives that RAM back to the Movable
+# zone, where Qualcomm's power saving can park it again while the handheld sleeps.
+# 0 keeps it in the Normal zone until a reboot, as in 8.2.
+#PLUS_RESTORE=0
+
+== why Android last closed the watched apps
+-- com.droiddeck.launcher
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-08 12:37:39.312
+-- dev.igawa6.edenduo
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-08 12:37:39.312
+  package: dev.igawa6.edenduo
+    Historical Process Exit for uid=10128
+        ApplicationExitInfo #0:
+          timestamp=2026-12-12 17:16:53.844 pid=11214 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=4,1GB rss=5,9GB description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-12 17:15:09.367 pid=10509 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=4,2GB rss=5,4GB description=depends on provider com.android.externalstorage/.ExternalStorageProvider in dying proc com.android.externalstorage (adj -10000) state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-12 17:14:59.071 pid=8991 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=3,7GB rss=3,8GB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-08 12:36:47.129 pid=10390 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=17MB rss=84MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-01 18:52:47.779 pid=31275 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=29MB rss=93MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-01 18:46:38.866 pid=25313 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=2,8GB rss=2,2GB description=stop dev.igawa6.edenduo due to from pid 24377 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-01 18:41:17.772 pid=24498 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=4,3GB rss=5,4GB description=stop dev.igawa6.edenduo due to from pid 24377 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-01 18:40:31.728 pid=22093 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=114MB rss=224MB description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-01 18:37:43.568 pid=21657 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=100MB rss=100MB description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-01 18:35:49.621 pid=17648 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=112MB rss=222MB description=stop dev.igawa6.edenduo due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-01 13:12:40.720 pid=16019 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0,00 rss=0,00 description=stop dev.igawa6.edenduo due to from pid 15866 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-01 13:12:19.629 pid=15287 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=4,5GB rss=6,0GB description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-01 13:12:01.114 pid=14675 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=4,2GB rss=5,2GB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-01 13:11:48.784 pid=14025 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=dev.igawa6.edenduo reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+
+== recent kills (who closed what, newest last)
+12-12 17:15:09.367  2184  6009 I am_kill : [0,10509,dev.igawa6.edenduo,50,depends on provider com.android.externalstorage/.ExternalStorageProvider in dying proc com.android.externalstorage (adj -10000)]
+12-12 17:16:53.835   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:53.934   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:53.934   802   802 D lowmemorykiller: thrashing: 0% thrashing_limit: 30%
+12-12 17:16:53.935   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:53.935   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:53.935   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:54.033   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:54.034   802   802 D lowmemorykiller: thrashing: 1% thrashing_limit: 30%
+12-12 17:16:54.034   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:54.034   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:54.034   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:54.133   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:54.133   802   802 D lowmemorykiller: thrashing: 1% thrashing_limit: 30%
+12-12 17:16:54.134   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:54.134   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:54.134   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:54.234   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:54.234   802   802 D lowmemorykiller: thrashing: 1% thrashing_limit: 30%
+12-12 17:16:54.234   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:54.234   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:54.234   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:54.336   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:54.336   802   802 D lowmemorykiller: thrashing: 2% thrashing_limit: 30%
+12-12 17:16:54.336   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:54.336   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:54.336   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+12-12 17:16:54.439   802   802 D lowmemorykiller: critical pressure event polling check
+12-12 17:16:54.439   802   802 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-12 17:16:54.439   802   802 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-12 17:16:54.439   802   802 D lowmemorykiller: Not killing for critical pressure event polling check
+
+== the window, last time (with timings)
+12-12 17:14:39 the window, from /sdcard/Download/AYNRAMSCRIPT
+waited for the search for a newer copy: 27 ms, app_process started at clock 92067338
+window open until the answer: 12221 ms
+  +0 ms main, clock 92067517
+  +63 ms fonts loaded
+  +165 ms settings provider true
+  +169 ms dark mode true
+  +169 ms context android
+  +276 ms 48 apps, 1 ticked but not among them
+  +276 ms building the window
+  +289 ms search bar ok
+  +316 ms list ok
+  +320 ms views ready
+  +330 ms window type 2017 shown
+  +426 ms window focus true
+  +426 ms window type 2017 has focus, staying with it
+  +426 ms waiting for an answer
+  +579 ms icons loaded
+  +5065 ms keyboard asked: true
+
+== log
+12-12 17:14:39 start v9.0 8gb plus=1 zone=normal restore=1 uid=0 pid=9959 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-12 17:14:40 ram 7363580kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher dev.igawa6.edenduo
+12-12 17:14:40 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 185080kB
+12-12 17:14:40 dev.igawa6.edenduo started (pid 8991): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-12 17:14:40 hb free 196628kB filecache 4690532kB psi_full10 0.04 stall 0ms drops 0 offline_blocks 0 normal_free 196628kB io_some10 15.71
+12-12 17:14:41 drop(cache): free 196628kB -> 4139152kB  filecache 4690532kB -> 748272kB  psi_full10 0.03 normal_free 195620kB
+12-12 17:15:15 dev.igawa6.edenduo started (pid 11214): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-12 17:15:33 drop(floor): free 98532kB -> 1124264kB  filecache 1504796kB -> 476440kB  psi_full10 0.33 normal_free 98276kB
+12-12 17:15:42 hb free 506768kB filecache 733688kB psi_full10 0.14 stall 0ms drops 2 offline_blocks 0 normal_free 506768kB io_some10 13.05
+12-12 17:15:42 drop(low): free 506768kB -> 758216kB  filecache 733688kB -> 478032kB  psi_full10 0.14 normal_free 504752kB
+12-12 17:15:48 drop(low): free 224520kB -> 367032kB  filecache 623836kB -> 479096kB  psi_full10 0.08 normal_free 224520kB
+12-12 17:15:52 drop(floor): free 106728kB -> 242940kB  filecache 623360kB -> 480228kB  psi_full10 0.05 normal_free 106728kB
+12-12 17:15:58 drop(floor): free 91836kB -> 198720kB  filecache 559864kB -> 451736kB  psi_full10 0.02 normal_free 91836kB
+12-12 17:16:04 drop(floor): free 95636kB -> 199664kB  filecache 536300kB -> 436708kB  psi_full10 0.01 normal_free 95636kB
+12-12 17:16:10 drop(floor): free 116968kB -> 195280kB  filecache 512772kB -> 438156kB  psi_full10 0.00 normal_free 116716kB
+12-12 17:16:17 drop(floor): free 93440kB -> 184496kB  filecache 530068kB -> 439056kB  psi_full10 0.00 normal_free 93440kB
+12-12 17:16:23 drop(floor): free 73872kB -> 171288kB  filecache 537908kB -> 441128kB  psi_full10 0.00 normal_free 73872kB
+12-12 17:16:29 drop(floor): free 64648kB -> 154860kB  filecache 531808kB -> 439868kB  psi_full10 0.00 normal_free 64648kB
+12-12 17:16:35 drop(floor): free 67672kB -> 191332kB  filecache 515048kB -> 390616kB  psi_full10 0.00 normal_free 67672kB
+12-12 17:16:41 drop(floor): free 91512kB -> 174280kB  filecache 480352kB -> 392892kB  psi_full10 0.00 normal_free 91512kB
+12-12 17:16:44 hb free 108312kB filecache 459072kB psi_full10 0.00 stall 74ms drops 13 offline_blocks 0 normal_free 108312kB io_some10 9.23
+12-12 17:16:45 drop(floor): free 108312kB -> 177912kB  filecache 459072kB -> 393604kB  psi_full10 0.00 normal_free 106044kB
+12-12 17:16:48 drop(floor): free 55696kB -> 135936kB  filecache 465024kB -> 389948kB  psi_full10 0.00 normal_free 55192kB
+12-12 17:16:54 dev.igawa6.edenduo started (pid 13927): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
