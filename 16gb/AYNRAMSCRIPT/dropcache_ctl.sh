@@ -411,6 +411,13 @@ cmd_report() {
     grep -e '^MemTotal' -e '^MemFree' -e '^MemAvailable' -e '^Cached' -e '(file)' -e '^Swap' /proc/meminfo 2>&1
     cat /proc/pressure/memory 2>&1
     echo "memory blocks: $(ls -d /sys/devices/system/memory/memory* 2>/dev/null | wc -l), offline: $(grep -l offline /sys/devices/system/memory/memory*/state 2>/dev/null | wc -l)"
+    # how the boot line splits the RAM (only these words, the line also holds the serial number)
+    echo "boot memory settings: $(tr ' ' '\n' < /proc/cmdline 2>/dev/null | grep -e '^mem=' -e '^movable_node' -e '^memhp_default_state=' -e '^movablecore=' -e '^kernelcore=' -e '^memmap=' | tr '\n' ' ')"
+    echo "memory blocks by state and zones:"
+    for b in /sys/devices/system/memory/memory*; do
+      [ -r "$b/state" ] || continue
+      echo "$(cat "$b/state" 2>/dev/null) $(cat "$b/valid_zones" 2>/dev/null)"
+    done | sort | uniq -c
     echo
     echo "== zones and watermarks (what lmkd compares free memory with)"
     grep -e '^Node' -e 'pages free' -e ' min ' -e ' low ' -e ' high ' -e ' present' -e ' managed' -e 'protection' -e 'nr_free_cma' /proc/zoneinfo 2>&1

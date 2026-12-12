@@ -312,12 +312,13 @@ decide() {
 drop_cache() {
   before_kb=$free_kb; cache_before_kb=$cache_kb
   read_zones; normal_before_kb=$normal_free_kb
+  read_pools      # only logged: a drop of the cache does not empty the graphics pools
   dropnow 2>/dev/null || return 1
   read_memory || free_kb=$before_kb
   kept_kb=$cache_kb; last_drop=$now; drops=$((drops + 1))
   cache_at_drop_kb=$cache_before_kb; last_freed_kb=$((cache_before_kb - cache_kb))
   read_pressure
-  log "drop($why): free ${before_kb}kB -> ${free_kb}kB  filecache ${cache_before_kb}kB -> ${cache_kb}kB  psi_full10 ${psi_full10} normal_free ${normal_before_kb}kB"
+  log "drop($why): free ${before_kb}kB -> ${free_kb}kB  filecache ${cache_before_kb}kB -> ${cache_kb}kB  psi_full10 ${psi_full10} pools ${pools_show} normal_free ${normal_before_kb}kB"
   return 0
 }
 
@@ -447,11 +448,12 @@ restore_blocks() {
 }
 
 # Freed graphics memory the kernel keeps in its pools for reuse -> $pools_kb, empty if the
-# kernel does not show it.
+# kernel does not show it, and $pools_show for the log ("unknown" then).
 read_pools() {
   pools_kb=
   [ -r "$POOLF" ] && read -r pools_kb < "$POOLF"
   case $pools_kb in ''|*[!0-9]*) pools_kb= ;; esac
+  pools_show=unknown; [ -n "$pools_kb" ] && pools_show=${pools_kb}kB
 }
 
 # Gives the RAM back, with one log line, and nothing logged if there is nothing to give
@@ -503,9 +505,10 @@ heartbeat() {
   read_io_pressure
   read_zones
   count_offline_blocks
+  read_pools
   stall_ms=$(( (psi_total - beat_total) / 1000 ))
   [ $beat_total -eq 0 ] && stall_ms=0
-  log "hb free ${free_kb}kB filecache ${cache_kb}kB psi_full10 ${psi_full10} stall ${stall_ms}ms drops ${drops} offline_blocks ${offline_blocks} normal_free ${normal_free_kb}kB io_some10 ${io_some10}"
+  log "hb free ${free_kb}kB filecache ${cache_kb}kB psi_full10 ${psi_full10} stall ${stall_ms}ms drops ${drops} offline_blocks ${offline_blocks} pools ${pools_show} normal_free ${normal_free_kb}kB io_some10 ${io_some10}"
   last_beat=$now; beat_total=$psi_total
 }
 

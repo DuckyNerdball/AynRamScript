@@ -140,8 +140,8 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 | `another copy holds the lock (pid N), this one stops` | Two copies were started at the same moment. Only the one named in the lock keeps running (8.9). |
 | `<app> closed: put N blocks back in Movable (K refused), graphics pools A -> B MB` | The RAM given back after the app closed, and how much freed GPU memory the kernel held in its pools before and after it was asked to let go. `retry: put N more ...` means refused blocks came back later. The same line starting with `stopped:` is the RAM given back because the script was stopped first (9.0). |
 | `stopped while <app> is open: the RAM stays in Normal until the next start` | The script was stopped during a game, so the RAM plus moved was left where the game uses it (9.0). |
-| `hb free ... filecache ... psi_full10 ...` | Once a minute: free memory, file cache, memory pressure, and two more measurements. |
-| `drop(cache)`, `drop(low)`, `drop(floor)` | The cache was dropped, by which rule, and what that freed. |
+| `hb free ... filecache ... psi_full10 ...` | Once a minute: free memory, file cache, memory pressure, the freed graphics memory kept in the GPU's pools, and two more measurements. |
+| `drop(cache)`, `drop(low)`, `drop(floor)` | The cache was dropped, by which rule, and what that freed. `pools` is the freed graphics memory in the GPU's pools at that moment, which a drop of the cache leaves alone. |
 
 </details>
 
