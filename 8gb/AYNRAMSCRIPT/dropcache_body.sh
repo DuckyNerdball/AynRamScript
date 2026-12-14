@@ -24,7 +24,7 @@
 #                  5 the decision   6 acting   7 only one copy   8 the notification
 #                  9 the main loop
 
-VERSION=9.0
+VERSION=9.1
 umask 022                         # the log has to be readable over adb
 
 # ---- 1. Paths -------------------------------------------------------------------------
@@ -48,7 +48,8 @@ TUNEF=$DIR/dropcache_tuning.sh
 DEXF=$DIR/dropcache_picker.dex    # the window program; it also shows the notification
 FOLDERF=$DIR/dropcache.folder     # the folder the script was started from (dropcache_ctl.sh)
 
-# Apps to watch. The process name of an Android app is its package name.
+# Apps to watch. The process name of an Android app is its package name (some add a
+# second process, see findapp_ps).
 # The default is DroidDeck. More can be listed in dropcache.conf.
 APPS=com.droiddeck.launcher
 # Android keeps the process of an app nobody is using as "cached", and may start one
@@ -97,7 +98,31 @@ note_cancel() { CLASSPATH=$DEXF ${timeout_cmd:+$timeout_cmd 30} app_process /sys
 note_shown() { cmd notification list 2>/dev/null | grep -q "|android|$NOTE_ID|"; }  # HOOK:note_shown
 detach() { ( exec < /dev/null > /dev/null 2>&1; if command -v setsid > /dev/null 2>&1; then exec setsid "$@"; else exec "$@"; fi ) & }   # on its own, outliving this script
 note_events() { exec logcat -b events -T "$(date '+%m-%d %T.000')" -s notification_canceled 2>/dev/null; }  # HOOK:note_events
-findapp() { app_pid=; for app_name in $APPS; do for pid in $(pidof "$app_name" 2>/dev/null); do app_cached "$pid" || { app_pid=$pid; return 0; }; done; done; app_name=; }  # HOOK:findapp
+findapp() { app_pid=; if [ "$ps_names" = 1 ]; then findapp_ps && return 0; else for app_name in $APPS; do for pid in $(pidof "$app_name" 2>/dev/null); do app_cached "$pid" || { app_pid=$pid; return 0; }; done; done; fi; app_name=; }  # HOOK:findapp
+
+# Some apps run the game in a second process of their own, named after the package with a
+# colon and a word (dev.nxnative.android.peanuts:game), while the process named like the
+# package goes to the background. Both kinds count as the app. One ps lists them all, and
+# grep keeps the ones of watched apps ($apps_re, made in main). An app earlier in APPS
+# goes first. -> $app_pid, $app_name (the process name)
+findapp_ps() {
+  procs=$(ps -A -o PID,NAME 2>/dev/null | grep -E "$apps_re")
+  [ -n "$procs" ] || return 1
+  old_ifs=$IFS
+  for want in $APPS; do
+    IFS='
+'
+    for line in $procs; do
+      IFS=' '
+      set -- $line                  # the pid and the process name
+      case $2 in
+        "$want"|"$want":*) app_cached "$1" || { app_pid=$1; app_name=$2; IFS=$old_ifs; return 0; } ;;
+      esac
+    done
+    IFS=$old_ifs
+  done
+  return 1
+}
 
 # Is process $1 one that Android only keeps cached? If its oom_score_adj can't be read,
 # it counts as open, as up to 8.3.
@@ -665,6 +690,13 @@ main() {
     watch_note &
     watch_pid=$!
   fi
+
+  # The processes of the watched apps, for grep: "  pid name", the name being a package
+  # from APPS, or one with a colon and more after it. Package names hold only letters,
+  # digits, dots and underscores (read_config), so only the dots need a backslash.
+  apps_re="^ *[0-9]+ ($(echo "$APPS" | sed 's/\./\\./g; s/ /|/g'))(:[A-Za-z0-9_.:-]*)? *\$"
+  ps_names=0; ps -A -o PID,NAME 2>/dev/null | grep -q -E '^ *1 +[^ ]' && ps_names=1   # HOOK:psnames
+  [ "$ps_names" = 1 ] || log "ps gives no process names here: only the process named like each app is looked for"
 
   app_pid=; app_name=; seen_pid=; seen_name=; checks=0; last_pass=0; off_block=
   restore_in=1; restore_why="no app open at start"; restore_retry_in=0; restore_until=; way_back_due=

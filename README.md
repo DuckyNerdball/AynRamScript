@@ -135,7 +135,7 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 | `ram ... limits 16gb high ... apps ...` | RAM found, the limits in use (kB) and the apps watched. |
 | `note: ...` | Something to act on, such as a package that does not match the device's RAM. |
 | `lmkd line ...` | The free-memory level under which the low memory killer may close apps on this device. Measured only. |
-| `<app> started (pid N): onlined N blocks as Normal ..., moved K from Movable to Normal ...` | What plus did, 128 MB per block: parked RAM switched on, and RAM moved from Movable to Normal. The same line starting with `back after N s` is plus running again after sleep. |
+| `<app> started (pid N): onlined N blocks as Normal ..., moved K from Movable to Normal ...` | What plus did, 128 MB per block: parked RAM switched on, and RAM moved from Movable to Normal. `<app>` is the process name, so a game in a second process shows up as `package:game` (9.1). The same line starting with `back after N s` is plus running again after sleep. |
 | `closed (notification swiped away)` | The notification was swiped away, so the script closed (8.8). |
 | `another copy holds the lock (pid N), this one stops` | Two copies were started at the same moment. Only the one named in the lock keeps running (8.9). |
 | `<app> closed: put N blocks back in Movable (K refused), graphics pools A -> B MB` | The RAM given back after the app closed, and how much freed GPU memory the kernel held in its pools before and after it was asked to let go. `retry: put N more ...` means refused blocks came back later. The same line starting with `stopped:` is the RAM given back because the script was stopped first (9.0). |
@@ -150,7 +150,7 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 
 `dropcache.conf` in the same folder holds the settings. The menu makes it the first time you press Start; otherwise copy `dropcache.conf.example` to `dropcache.conf`. Remove the `#` in front of the line you want and start again with `dropcache_run_plus.sh` or `dropcache_run_basic.sh`. Delete `dropcache.conf` to go back to the defaults.
 
-- `APPS` lists the apps to watch by package name, separated by commas. The default is DroidDeck (`com.droiddeck.launcher`). Users run it with emulators such as Eden and with other frontends too. Any app that runs your games goes here the same way, and the menu writes this line for you.
+- `APPS` lists the apps to watch by package name, separated by commas. The default is DroidDeck (`com.droiddeck.launcher`). Users run it with emulators such as Eden and with other frontends too. Any app that runs your games goes here the same way, and the menu writes this line for you. Some apps run the game in a second process, like `dev.nxnative.android.peanuts:game` for Peanuts Native. The script finds those by itself, so the package name is enough (9.1).
 - `AUTOSTART=on` or `off`: start by itself after every reboot. The menu writes this line too.
 - `HIGH_MB`, `CAP_MB`, `LOW_MB`, `LOW_NEW_MB`, `FLOOR_MB`, `FLOOR_NEW_MB` override single limits.
 - `FAST_POLL=1` and `REREAD_MB=128` switch on two optional refinements that have only had one short session on a device.
@@ -229,7 +229,7 @@ If the script saved you a few loading screens, you can buy me a coffee.
 
 ## Credits and licence
 
-AynRamScript is [MIT](LICENSE) licensed, without warranty. AYN, Thor, Odin, Retroid, Qualcomm and Snapdragon belong to their owners.
+Copyright (C) 2026 asa07-salihg and contributors. AynRamScript is licensed under [GPL-3.0](LICENSE), without warranty. Versions up to 9.0 were released under MIT. The lmkd source in `research/lmkd/source` is AOSP code and keeps its own Apache 2.0 licence. AYN, Thor, Odin, Retroid, Qualcomm and Snapdragon belong to their owners.
 
 - [@reddraggone9](https://github.com/reddraggone9) found that AYN's root service runs `/data/boot_start.sh` at boot, which autostart uses.
 - [u/Proud-Signal-4600](https://www.reddit.com/user/Proud-Signal-4600/) tested 8.3 on a 12 GB Thor Pro and found that cached app processes counted as open, which 8.4 fixes.

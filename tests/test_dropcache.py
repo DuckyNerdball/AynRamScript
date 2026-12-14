@@ -934,19 +934,24 @@ def settings_tests(shell):
           f"{[l for l in e.log.splitlines() if ' ram ' in l][:1]}")
     clean(e)
 
-    # S3 the real app lookup with several apps (pidof replaced by a stub on PATH)
+    # S3 the real app lookup with several apps. ps and pidof are replaced by stubs on PATH:
+    #    the ps stub prints a header and init, as Android's ps does, then $SIMDIR/ps_list.
     tmpbin = tempfile.mkdtemp(prefix="ddbin_")
     with open(J(tmpbin, "pidof"), "w") as f:
         f.write('#!/bin/sh\ncat "$SIMDIR/pidof_$1" 2>/dev/null\n')
+    with open(J(tmpbin, "ps"), "w") as f:
+        f.write('#!/bin/sh\nprintf \'  PID NAME\\n    1 /system/bin/init\\n    2 [kthreadd]\\n\'\ncat "$SIMDIR/ps_list" 2>/dev/null\n')
     os.chmod(J(tmpbin, "pidof"), 0o755)
+    os.chmod(J(tmpbin, "ps"), 0o755)
     stub_first = lambda envv: {"PATH": tmpbin + os.pathsep + envv["PATH"]}
+    plist = lambda rows: (lambda wd: open(J(wd, "ps_list"), "w").write("".join(f"{p:>5} {n}\n" for p, n in rows)))
+    started = lambda e: [l for l in e.log.splitlines() if "started" in l]
     e = run(Env(free=3 * GB, pid="777"), 40, shell=shell, keep=("findapp",), conf="APPS=app.first,app.second\n",
-            extra_env=stub_first(sim_env("x", shell)),
-            setup=lambda wd: open(J(wd, "pidof_app.second"), "w").write("777 778\n"))
+            extra_env=stub_first(sim_env("x", shell)), setup=plist([("777", "app.second"), ("778", "app.second")]))
     polls = {d for (_, d) in e.naps}
     check("S3 several apps: the second one in the list is found by name, its first pid is used" + sfx,
           "app.second started (pid 777)" in e.log and 3.0 in polls and not e.stderr.strip(),
-          f"log={[l for l in e.log.splitlines() if 'started' in l]} polls={polls} err={e.stderr.strip()[:60]}")
+          f"log={started(e)} polls={polls} err={e.stderr.strip()[:60]}")
     clean(e)
     e = run(Env(free=3 * GB, alive=False), 70, shell=shell, keep=("findapp",), conf="APPS=app.first,app.second\n",
             extra_env=stub_first(sim_env("x", shell)))
@@ -958,15 +963,12 @@ def settings_tests(shell):
     #     after a boot) is skipped, and the second app, open in front, is found
     e = Env(free=3 * GB, pid="777")
     e.adj = {"555": 999, "777": 0}
-    def two(wd):
-        open(J(wd, "pidof_app.first"), "w").write("555\n")
-        open(J(wd, "pidof_app.second"), "w").write("777\n")
     e = run(e, 40, shell=shell, keep=("findapp",), conf="APPS=app.first,app.second\n",
-            extra_env=stub_first(sim_env("x", shell)), setup=two)
+            extra_env=stub_first(sim_env("x", shell)), setup=plist([("555", "app.first"), ("777", "app.second")]))
     check("S3c a cached process (oom_score_adj 999) does not count; the app in front is found" + sfx,
           "app.second started (pid 777)" in e.log and "app.first started" not in e.log
           and not e.stderr.strip(),
-          f"log={[l for l in e.log.splitlines() if 'started' in l]} err={e.stderr.strip()[:60]}")
+          f"log={started(e)} err={e.stderr.strip()[:60]}")
     clean(e)
 
     # S3d only a cached process after a boot: nothing counts as open, plus moves nothing
@@ -974,12 +976,66 @@ def settings_tests(shell):
     e.adj = {"555": 999}
     e.blocks = {352: ("online", "Movable"), 360: ("offline", "Movable Normal")}
     e = run(e, 100, shell=shell, args=("plus",), keep=("findapp",), conf="APPS=app.first\n",
-            extra_env=stub_first(sim_env("x", shell)), setup=lambda wd: open(J(wd, "pidof_app.first"), "w").write("555\n"))
+            extra_env=stub_first(sim_env("x", shell)), setup=plist([("555", "app.first")]))
     st360 = open(J(e.wd, "sys", "memory360", "state")).read().strip()
     check("S3d only a cached process after a boot: idle polling, no plus, the parked block stays parked" + sfx,
           {d for (_, d) in e.naps} == {30.0} and "started" not in e.log and st360 == "offline" and not e.stderr.strip(),
           f"polls={ {d for (_, d) in e.naps} } state={st360} err={e.stderr.strip()[:60]}")
     clean(e)
+
+    # S3e the game in a process of its own (Peanuts Native: "<package>:game"), the process
+    #     named like the package cached in the background: the game process is the app. A
+    #     longer name that only starts with the package (no colon) is another app.
+    e = Env(free=3 * GB, pid="777")
+    e.adj = {"555": 905, "777": 0}
+    e = run(e, 40, shell=shell, keep=("findapp",), conf="APPS=app.first\n", extra_env=stub_first(sim_env("x", shell)),
+            setup=plist([("555", "app.first"), ("600", "app.firstx"), ("601", "appXfirst:game"), ("777", "app.first:game")]))
+    check("S3e a game in a second process (app.first:game) is found while the main process is cached; app.firstx is not the app" + sfx,
+          "app.first:game started (pid 777)" in e.log and "pid 600" not in e.log and "pid 601" not in e.log
+          and not e.stderr.strip(), f"log={started(e)} err={e.stderr.strip()[:60]}")
+    clean(e)
+
+    # S3f the order of APPS still decides: the first app's second process beats the second
+    #     app, even with a lower pid. Names with more colons (Chrome's) count too.
+    e = Env(free=3 * GB, pid="777")
+    e.adj = {"500": 0, "777": 0}
+    e = run(e, 40, shell=shell, keep=("findapp",), conf="APPS=app.first,app.second\n", extra_env=stub_first(sim_env("x", shell)),
+            setup=plist([("500", "app.second"), ("777", "app.first:sandboxed_process0:org.x.Service0:0")]))
+    check("S3f with two apps open the one earlier in APPS is used, its second process included" + sfx,
+          "app.first:sandboxed_process0:org.x.Service0:0 started (pid 777)" in e.log and "pid 500" not in e.log
+          and not e.stderr.strip(), f"log={started(e)} err={e.stderr.strip()[:60]}")
+    clean(e)
+
+    # S3g ps without process names: pidof finds the process named like the app, as up to 9.0
+    e = Env(free=3 * GB, pid="777")
+    def by_pidof(wd):
+        open(J(wd, "pidof_app.first"), "w").write("777\n")
+        plist([("888", "app.first:game")])(wd)
+    e = run(e, 40, shell=shell, keep=("findapp",), conf="APPS=app.first\n",
+            extra_env={**stub_first(sim_env("x", shell)), "SIMPS": "0"}, setup=by_pidof)
+    check("S3g ps gives no names: pidof is used, with a note in the log" + sfx,
+          "app.first started (pid 777)" in e.log and "pid 888" not in e.log and "ps gives no process names" in e.log
+          and not e.stderr.strip(), f"log={started(e)} err={e.stderr.strip()[:60]}")
+    clean(e)
+
+    # S3h the check itself (not hooked): the ps stub lists init, so names are there and no
+    #     note is written; a ps that prints nothing leads to the note and to pidof
+    e = run(Env(free=3 * GB, pid="777"), 40, shell=shell, keep=("findapp", "psnames"), conf="APPS=app.first\n",
+            extra_env=stub_first(sim_env("x", shell)), setup=plist([("777", "app.first:game")]))
+    nobin = tempfile.mkdtemp(prefix="ddbin_")
+    with open(J(nobin, "ps"), "w") as f:
+        f.write("#!/bin/sh\nexit 1\n")
+    os.chmod(J(nobin, "ps"), 0o755)
+    e2 = run(Env(free=3 * GB, pid="777"), 40, shell=shell, keep=("findapp", "psnames"), conf="APPS=app.first\n",
+             extra_env={"PATH": nobin + os.pathsep + tmpbin + os.pathsep + sim_env("x", shell)["PATH"]},
+             setup=lambda wd: open(J(wd, "pidof_app.first"), "w").write("777\n"))
+    check("S3h the ps check: names found, no note; a ps that fails gives the note and pidof is used" + sfx,
+          "app.first:game started (pid 777)" in e.log and "ps gives no process names" not in e.log
+          and "app.first started (pid 777)" in e2.log and "ps gives no process names" in e2.log
+          and not e.stderr.strip() and not e2.stderr.strip(),
+          f"log={started(e)} log2={started(e2)} err={(e.stderr + e2.stderr).strip()[:60]}")
+    clean(e); clean(e2)
+    shutil.rmtree(nobin, ignore_errors=True)
     shutil.rmtree(tmpbin, ignore_errors=True)
 
     # S4 how it is started: "plus" argument, ONLINE_MOVABLE=1 (launchers before 8.0), or neither

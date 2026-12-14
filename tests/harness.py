@@ -25,6 +25,8 @@ HOOKS = {
     "shrink": "shrink() { echo shrink >> \"$SIMDIR/dropall_calls\"; [ -n \"$SIMPOOLS_AFTER\" ] && echo \"$SIMPOOLS_AFTER\" > \"$SIMDIR/total_pools_kb\"; }",
     "stamp": "stamp() { read -r _t < \"$SIMCLOCK\"; echo \"t=$_t\"; }",
     "findapp": "findapp() { printf 'P\\n'; read -r app_pid; apid=$app_pid; app_name=${APPS%% *}; }",
+    # whether ps gives process names: yes, unless the test sets SIMPS (0 = no)
+    "psnames": "  ps_names=${SIMPS:-1}",
     "now": "    read -r now < \"$SIMCLOCK\"",
     # the notification: posting and removing are counted, "shown" is a file, and the event
     # log is a file the tests write lines into (only when SIMNOTE is set; otherwise none)
