@@ -234,6 +234,7 @@ Copyright (C) 2026 asa07-salihg and contributors. AynRamScript is licensed under
 - [@reddraggone9](https://github.com/reddraggone9) found that AYN's root service runs `/data/boot_start.sh` at boot, which autostart uses.
 - [u/Proud-Signal-4600](https://www.reddit.com/user/Proud-Signal-4600/) tested 8.3 on a 12 GB Thor Pro and found that cached app processes counted as open, which 8.4 fixes.
 - [@Juanmote](https://github.com/Juanmote) sent the first reports from a Thor Base (8 GB), which showed that the Base has no parked RAM.
+- [@fleshandb0nes](https://github.com/fleshandb0nes) sent the first report from an Odin 2 Portal, which showed that games running in a second process, as in Peanuts Native, were not seen. 9.1 fixes this.
 - [u/ocxtitan](https://www.reddit.com/user/ocxtitan/) and [u/ThaBalla79](https://www.reddit.com/user/ThaBalla79/) gave the idea for the start menu in 8.5.
 - Memory offlining on Qualcomm devices is described in Sudarshan Rajagopalan's talk [Dynamic DDR Memory Offlining](https://lpc.events/event/17/contributions/1433/) at the Linux Plumbers Conference 2023.
 - `drop_caches` is documented in the [Linux kernel documentation](https://docs.kernel.org/admin-guide/sysctl/vm.html#drop-caches), lmkd in the [Android documentation](https://source.android.com/docs/core/perf/lmkd).
