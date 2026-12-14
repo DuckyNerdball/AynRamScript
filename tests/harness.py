@@ -25,6 +25,12 @@ HOOKS = {
     "shrink": "shrink() { echo shrink >> \"$SIMDIR/dropall_calls\"; [ -n \"$SIMPOOLS_AFTER\" ] && echo \"$SIMPOOLS_AFTER\" > \"$SIMDIR/total_pools_kb\"; }",
     "stamp": "stamp() { read -r _t < \"$SIMCLOCK\"; echo \"t=$_t\"; }",
     "findapp": "findapp() { printf 'P\\n'; read -r app_pid; apid=$app_pid; app_name=${APPS%% *}; }",
+    # the unzip of an update (app_process and the dex on the device): the same rule in Python,
+    # only the plain file names right inside AYNRAMSCRIPT/
+    "unzip": ("unzip_release() { python3 -c \"import sys, zipfile, re; z = zipfile.ZipFile(sys.argv[1]); "
+              "ok = [e for e in z.infolist() if e.filename.startswith('AYNRAMSCRIPT/') and re.fullmatch('[A-Za-z0-9_][A-Za-z0-9._-]*', e.filename[13:])]; "
+              "[open(sys.argv[2] + '/' + e.filename[13:], 'wb').write(z.read(e)) for e in ok]; sys.exit(0 if ok else 1)\" "
+              "\"$1\" \"$2\" > /dev/null 2>&1; }"),
     # whether ps gives process names: yes, unless the test sets SIMPS (0 = no)
     "psnames": "  ps_names=${SIMPS:-1}",
     "now": "    read -r now < \"$SIMCLOCK\"",

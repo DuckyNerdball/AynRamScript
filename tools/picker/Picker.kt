@@ -1,15 +1,20 @@
 // The window that opens when the script is started: the apps on the handheld with a tick
-// box each, and an autostart switch.
+// box each, the Basic / Plus and Autostart switches, and the version with a button that
+// checks for an update.
 // dropcache_ctl.sh runs it as root with app_process, so nothing is installed and no
 // permission is asked for:
-//   CLASSPATH=dropcache_picker.dex app_process /system/bin Picker pkg,pkg,... on|off [plus|basic] [plus|basic]
+//   CLASSPATH=dropcache_picker.dex app_process /system/bin Picker pkg,pkg,... on|off [plus|basic] [plus|basic] [version] [message]
 // The packages given are ticked at the start, and the autostart switch is set to the second
 // argument. The third says how the script runs now (empty = not running): a green dot with
 // On or a red one with Off shows it, and while it runs there is a Stop button and Start reads
-// Update. The fourth sets the Basic / Plus switch (plus if not given). It answers and exits:
+// Update. The fourth sets the Basic / Plus switch (plus if not given). The fifth is the version,
+// shown at the top, and the sixth a line shown under it (what the last update check said).
+// It answers and exits:
 //   MODE plus|basic, AUTOSTART on|off, then APPS pkg,pkg,...   after Start or Update (or the
 //                                             controller's Start button)
 //   STOP                                      after Stop
+//   UPDATE                                    after Check for updates (the choices in the
+//                                             window are not saved; it opens again afterwards)
 //   CANCEL                                    after Cancel, Back or B, after 3 minutes without a touch
 //                                             or a key, or when the program fails with its window up
 // With a controller, Y flips Basic / Plus and X flips Autostart.
@@ -185,6 +190,8 @@ object Picker {
         val autostartAtStart = args.getOrNull(1) == "on"
         val runningAs = args.getOrNull(2)?.trim().orEmpty()
         val plusAtStart = args.getOrNull(3)?.trim() != "basic"
+        val version = args.getOrNull(4)?.trim().orEmpty()
+        val message = args.getOrNull(5)?.trim().orEmpty()
 
         Looper.prepareMainLooper()
         // app_process skips what zygote does for apps: loading the system fonts
@@ -325,7 +332,7 @@ object Picker {
         val height = (metrics.heightPixels * 0.85f).toInt()
         dim.addView(box, FrameLayout.LayoutParams(width, height, Gravity.CENTER))
 
-        // the search bar, whether the script runs now, and the autostart switch
+        // the search bar, whether the script runs now, and the version with Check for updates
         var search: EditText? = null
         var autostart: Switch? = null
         try {
@@ -345,10 +352,13 @@ object Picker {
             val field = EditText(ctx)
             field.hint = "Search"
             field.isSingleLine = true
-            val switch = Switch(ctx)
-            switch.text = "Autostart"
-            switch.setTextColor(fg)
-            switch.isChecked = autostartAtStart
+            val ver = TextView(ctx)
+            ver.text = if (version.isEmpty()) "" else "Version $version"
+            ver.setTextColor(fg2)
+            ver.textSize = 14f
+            val check = Button(ctx, null, android.R.attr.borderlessButtonStyle)
+            check.text = "Check for updates"
+            check.setOnClickListener { finish("UPDATE") }
             // children line up on the baseline of their text, so the words sit on one line
             val top = LinearLayout(ctx)
             top.orientation = LinearLayout.HORIZONTAL
@@ -357,13 +367,23 @@ object Picker {
             top.addView(state, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                 setMargins(px(12), 0, 0, 0)
             })
-            top.addView(switch, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-                setMargins(px(12), 0, px(4), 0)
+            top.addView(ver, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                setMargins(px(16), 0, 0, 0)
+            })
+            top.addView(check, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                setMargins(px(4), 0, 0, 0)
             })
             box.addView(top, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            if (message.isNotEmpty()) {
+                box.addView(TextView(ctx).apply {
+                    text = message
+                    setTextColor(fg2)
+                    textSize = 13f
+                }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                    setMargins(px(8), px(2), px(8), px(4))
+                })
+            }
             search = field
-            autostart = switch
-            autoSwitch = switch
             note("search bar ok")
         } catch (t: Throwable) {
             trace("no search bar", t)
@@ -441,7 +461,8 @@ object Picker {
             }
         })
 
-        // Basic [switch] Plus on the left; Cancel, Stop (while it runs) and Start or Update on the right
+        // Basic [switch] Plus and Autostart [switch] on the left; Cancel, Stop (while it runs) and
+        // Start or Update on the right
         val buttons = LinearLayout(ctx)
         buttons.orientation = LinearLayout.HORIZONTAL
         buttons.gravity = Gravity.CENTER_VERTICAL
@@ -468,6 +489,19 @@ object Picker {
         } catch (t: Throwable) {
             trace("no mode switch", t)
         }
+        try {
+            val sw = Switch(ctx)
+            sw.text = "Autostart"
+            sw.setTextColor(fg)
+            sw.isChecked = autostartAtStart
+            buttons.addView(sw, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                setMargins(px(20), 0, 0, 0)
+            })
+            autostart = sw
+            autoSwitch = sw
+        } catch (t: Throwable) {
+            trace("no autostart switch", t)
+        }
         buttons.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
         val cancel = Button(ctx, null, android.R.attr.borderlessButtonStyle)
         cancel.text = "Cancel"
@@ -482,6 +516,14 @@ object Picker {
         start.text = if (runningAs.isEmpty()) "Start" else "Update"
         startButton = start
         buttons.addView(start)
+        // narrower than Android's buttons, so the two switches fit on the same line
+        for (i in 0 until buttons.childCount) {
+            (buttons.getChildAt(i) as? Button)?.takeIf { it !is Switch }?.let {
+                it.minWidth = 0
+                it.minimumWidth = 0
+                it.setPadding(px(10), it.paddingTop, px(10), it.paddingBottom)
+            }
+        }
         box.addView(buttons, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         cancel.setOnClickListener { finish("CANCEL") }
         start.setOnClickListener {

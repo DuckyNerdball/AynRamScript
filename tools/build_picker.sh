@@ -1,10 +1,10 @@
 #!/bin/sh
-# Builds dropcache_picker.dex (the window that opens when the script is started, and the
-# notification while it runs) from tools/picker/Picker.kt and Status.kt and puts it into the
-# packages. Needs a JDK, the Kotlin compiler and the Android SDK (build-tools for R8, and a
+# Builds dropcache_picker.dex (the window that opens when the script is started, the
+# notification while it runs, and the unzip of an update) from tools/picker/Picker.kt,
+# Status.kt and Unzip.kt and puts it into the packages. Needs a JDK, the Kotlin compiler and the Android SDK (build-tools for R8, and a
 # platform for android.jar):
 #   ANDROID_HOME=/path/to/android/sdk KOTLIN_HOME=/path/to/kotlinc sh tools/build_picker.sh
-# The dex in the packages was built with Kotlin 2.4.10, build-tools 37.0.0 and android-36.1.
+# The dex in the packages was built with Kotlin 2.1.0 and R8 8.10.9.
 cd "$(dirname "$0")/.." || exit 1
 sdk=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
 [ -d "$sdk" ] || { echo "set ANDROID_HOME to the folder of the Android SDK"; exit 1; }
@@ -15,7 +15,7 @@ r8=$(ls "$sdk"/build-tools/*/lib/d8.jar 2>/dev/null | sort -V | tail -n 1)
 [ -n "$jar" ] && [ -n "$r8" ] || { echo "no android.jar or d8.jar found under $sdk"; exit 1; }
 tmp=$(mktemp -d)
 # no null checks on arguments: they would only pull more of the standard library in
-"$kotlin/bin/kotlinc" tools/picker/Picker.kt tools/picker/Status.kt -cp "$jar" -d "$tmp/picker.jar" -jvm-target 1.8 -no-reflect \
+"$kotlin/bin/kotlinc" tools/picker/Picker.kt tools/picker/Status.kt tools/picker/Unzip.kt -cp "$jar" -d "$tmp/picker.jar" -jvm-target 1.8 -no-reflect \
   -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions || exit 1
 java -cp "$r8" com.android.tools.r8.R8 --release --min-api 30 --lib "$jar" --output "$tmp" \
   --pg-conf tools/picker/rules.pro "$tmp/picker.jar" "$kotlin/lib/kotlin-stdlib.jar" || exit 1

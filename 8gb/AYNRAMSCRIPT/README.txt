@@ -21,6 +21,10 @@ was.
 
 Without autostart, pick dropcache_run_plus.sh again after a reboot.
 
+To update, turn Wi-Fi on and pick dropcache_update.sh. It gets the newest version
+from GitHub, checks it, keeps your settings and starts it again if the script was
+running. dropcache_status.txt says how it went.
+
 Which file does what:
   dropcache_run_plus.sh       Start (menu): also to change the apps or autostart, or
                               to check that it is running
@@ -28,9 +32,11 @@ Which file does what:
                               RAM stays off)
   dropcache_stop.sh           Stop
   dropcache_report.sh         Get a report to attach to an issue (dropcache_report.txt)
+  dropcache_update.sh         Update to the newest version (needs Wi-Fi)
   dropcache_uninstall.sh      Remove it, then delete this folder
 
 dropcache_body.sh, dropcache_ctl.sh, dropcache_tuning.sh and dropcache_picker.dex
-are the script itself. Do not pick those.
+are the script itself. Do not pick those. dropcache_files.txt lists the files with
+their checksums, for the update.
 
 Full instructions: https://github.com/asa07-salihg/AynRamScript

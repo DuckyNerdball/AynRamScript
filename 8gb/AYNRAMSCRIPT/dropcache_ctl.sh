@@ -10,6 +10,7 @@
 #   apps               write dropcache_apps.txt: package names of the apps on this device
 #   autostart on|off   start it at every boot, or stop doing that
 #   uninstall          stop it and remove everything outside this folder
+#   update             download the newest release of this package into this folder
 #   menu               the window, after a tap on the notification (the script runs this)
 #   note TEXT          write TEXT into the status file (the script runs this)
 #   standby            after Stop in the window: a "stopped, tap to start" notification and
@@ -25,6 +26,7 @@ MEDIA=/data/media/0               # the internal storage itself, faster to searc
 SDCARD=/sdcard                    # the same storage as apps see it
 case $0 in */*) HERE=${0%/*} ;; *) HERE=. ;; esac     # the folder this file is in
 case $HERE in "$MEDIA"/*) HERE=$SDCARD/${HERE#"$MEDIA"/} ;; esac   # written to as apps see it
+[ "$1" = update ] && [ -n "$AYNRAM_HERE" ] && HERE=$AYNRAM_HERE    # the copy an update runs from
 DIR=/data/local/tmp               # the running copy lives here
 BOOTF=/data/boot_start.sh         # AYN's firmware runs this file at boot, if it exists
 
@@ -45,6 +47,10 @@ STANDBYF=$DIR/dropcache.standby   # pid of the standby (see cmd_standby)
 WINDOWF=$DIR/dropcache_window.txt # what the window said the last time, with timings
 NEWERF=$DIR/dropcache.newer       # a newer copy, found while the window opens
 PKGDIR=/data/data                 # one folder per installed app, if 'pm' cannot be used
+REPO_URL=https://github.com/asa07-salihg/AynRamScript    # releases/latest points to the newest release
+FILESF=dropcache_files.txt        # in a release zip: its files with their sha256 (tools/make_release.sh)
+UPDDIR=$DIR/dropcache_update      # an update is downloaded and checked here first
+UPDCTL=$DIR/dropcache_update_ctl.sh   # the copy of this file an update runs from
 
 log() { echo "$(date '+%m-%d %T') $*" >> "$LOG"; }
 
@@ -221,6 +227,12 @@ cmd_start() {
       rm -f "$NEWERF"
       hand_over "$@"
     fi
+  fi
+  if [ $window = 4 ]; then         # Check for updates: the update runs, then the window opens again
+    sh "$HERE/dropcache_ctl.sh" update     # with what it said at the top (the new version's
+    msg=$(sed -n '2s/^[^ ]* [^ ]*  //p' "$STATUS" 2>/dev/null)   # window, if it updated)
+    export AYNRAM_NEWEST=1 AYNRAM_MSG="$msg"
+    exec sh "$HERE/dropcache_ctl.sh" start "$@"
   fi
   if [ $window = 3 ]; then         # Stop in the window: stopped, with a way back in the notification
     cmd_stop || return 1
@@ -533,7 +545,8 @@ set_conf() {
 
 # The window: the apps on the handheld with the watched ones ticked, and the autostart
 # switch. Start writes both into dropcache.conf. -> 0 after Start, 1 after Cancel (or when
-# it can't go on; $why_not says why), 2 when the window can't be shown on this device.
+# it can't go on; $why_not says why), 2 when the window can't be shown on this device,
+# 3 after Stop, 4 after Check for updates. $AYNRAM_MSG, if set, is shown at the top.
 # Then the window's own notes go into the log, so a report shows why.
 show_window() {
   why_not=
@@ -561,8 +574,9 @@ show_window() {
   limit=
   command -v timeout > /dev/null 2>&1 && limit="timeout $PICKER_WAIT"
   t_window=$(now_ms)
+  version=$(sed -n 's/^VERSION=//p' "$HERE/dropcache_body.sh" 2>/dev/null | head -n 1)
   output=$(CLASSPATH="$DIR/$PICKER" $limit app_process /system/bin --nice-name=aynramscript_picker Picker \
-           "$watched" "$auto" "$state" "$switch" 2>/dev/null | tr -d '\r')
+           "$watched" "$auto" "$state" "$switch" "$version" "$AYNRAM_MSG" 2>/dev/null | tr -d '\r')
   {
     echo "$(date '+%m-%d %T') the window, from $HERE"
     echo "waited for the search for a newer copy: ${t_find:-0} ms, app_process started at clock $(( t_window % 100000000 ))"
@@ -578,6 +592,7 @@ show_window() {
       case $output in *"crash:"*) log "the menu closed with an error, nothing changed. What it said:"; window_notes ;; esac
       return 1 ;;
     STOP) return 3 ;;
+    UPDATE) return 4 ;;
     APPS|"APPS "*) ;;
     *)
       [ -s "$NEWERF" ] && return 2                  # closed because a newer copy takes over
@@ -673,7 +688,8 @@ cmd_uninstall() {
   rm -rf "$LOCKD"                 # a copy that did not stop finds its lock gone and ends itself
   rm -f "$BODY" "$BODY.new" "$DIR/dropcache_tuning.sh" "$DIR/dropcache_tuning.sh.new" \
         "$CONF" "$MODEF" "$LOG" "$LOG.tmp" "$STOP" "$DIR/$PICKER" "$DIR/$PICKER.new" "$FOLDERF" \
-        "$STANDBYF" "$WINDOWF" "$NEWERF" "$DIR/dropcache_boot.tmp"
+        "$STANDBYF" "$WINDOWF" "$NEWERF" "$DIR/dropcache_boot.tmp" "$UPDCTL"
+  rm -rf "$UPDDIR"
   if [ -z "$boot_clean" ]; then
     say "uninstalled, but the autostart line in $BOOTF could not be taken out. Remove that line by hand."
     return 1
@@ -681,6 +697,117 @@ cmd_uninstall() {
     say "uninstalled. The copy that was running (pid $old_pid) did not stop at once; it ends within half a minute, or with a reboot."
   else
     say "uninstalled. Nothing of it is left on the system; this folder can be deleted."
+  fi
+}
+
+# ---- update ----
+# Only when dropcache_update.sh is picked, never by itself. The newest release is the one
+# releases/latest points to. Its zip for this package is downloaded, the same zip as on the
+# release page, and unpacked by the app window's program, as Android has no unzip. Every file
+# has to match its sha256 in dropcache_files.txt and, for a .sh file, pass "sh -n" before any
+# file in this folder is replaced. dropcache.conf is never touched. This file replaces itself
+# too, so it first runs from a copy in $DIR.
+
+# A version as a number that sorts: 8.6 -> 8006000, 8.5.1 -> 8005001.
+key_of() {
+  echo "$1" | awk -F. '$1 ~ /^[0-9]+$/ { printf "%d\n", $1 * 1000000 + $2 * 1000 + $3 }'
+}
+
+sha256_of() {
+  { sha256sum "$1" 2>/dev/null || toybox sha256sum "$1" 2>/dev/null; } | head -n 1 | cut -d ' ' -f 1
+}
+
+# Unpacks the files in AYNRAMSCRIPT/ of zip $1 into folder $2 (tools/picker/Unzip.kt). The
+# program runs from a copy in $UPDDIR, as the window's runs from one in $DIR.
+unzip_release() { cp "$HERE/$PICKER" "$UPDDIR/unzip.dex" 2>/dev/null && chmod 644 "$UPDDIR/unzip.dex" && { t=; command -v timeout > /dev/null 2>&1 && t="timeout 120"; CLASSPATH="$UPDDIR/unzip.dex" $t app_process /system/bin --nice-name=aynramscript_unzip Unzip "$1" "$2" > /dev/null 2>&1; }; }  # HOOK:unzip
+
+# Says why the update stopped and leaves everything as it was.
+update_failed() {
+  rm -rf "$UPDDIR"
+  log "update failed: $1"
+  say "update failed: $1. Nothing was changed."
+  return 1
+}
+
+cmd_update() {
+  if [ -z "$AYNRAM_HERE" ]; then
+    cp "$HERE/dropcache_ctl.sh" "$UPDCTL" 2>/dev/null || { say "update failed: could not copy dropcache_ctl.sh to $DIR"; return 1; }
+    export AYNRAM_HERE="$HERE"
+    exec sh "$UPDCTL" update
+  fi
+  unset AYNRAM_HERE
+  own=$(sed -n 's/^VERSION=//p' "$HERE/dropcache_body.sh" 2>/dev/null | head -n 1)
+  package=$(sed -n 's/^TUNING=//p' "$HERE/dropcache_tuning.sh" 2>/dev/null | head -n 1)   # 16gb, 12gb, 8gb or auto
+  case $package in *[!0-9a-z]*) package= ;; esac
+  [ -n "$own" ] && [ -n "$package" ] || update_failed "dropcache_body.sh or dropcache_tuning.sh is missing in $HERE, update by hand" || return 1
+  command -v curl > /dev/null 2>&1 || update_failed "this firmware has no curl, update by hand" || return 1
+  location=$(curl -sSI --max-time 20 "$REPO_URL/releases/latest" 2>/dev/null | tr -d '\r' | sed -n 's/^[Ll]ocation: *//p' | tail -n 1)
+  latest=${location##*/}
+  case $latest in
+    ''|*[!0-9.]*) update_failed "could not reach GitHub (Wi-Fi off?)" ; return 1 ;;
+  esac
+  if [ "$(key_of "$latest")" -le "$(key_of "$own")" ]; then
+    log "update: $own is up to date (newest release $latest)"
+    say "up to date: this is $own and the newest release is $latest"
+    return 0
+  fi
+
+  zip=AynRamScript-$package.zip
+  new=$UPDDIR/files
+  rm -rf "$UPDDIR"
+  mkdir -p "$new" 2>/dev/null || update_failed "could not make $new" || return 1
+  curl -fsSL --max-time 300 -o "$UPDDIR/$zip" "$REPO_URL/releases/download/$latest/$zip" < /dev/null > /dev/null 2>&1 ||
+    update_failed "could not download $zip of $latest" || return 1
+  unzip_release "$UPDDIR/$zip" "$new" || update_failed "could not unpack $zip" || return 1
+  head -n 1 "$new/$FILESF" 2>/dev/null | grep -qx "# AynRamScript files, package $package, version $latest" ||
+    update_failed "$zip of $latest has no file list for the $package package" || return 1
+  names=; problem=
+  while read -r sum name; do
+    case $sum in ''|'#'*) continue ;; esac
+    case $name in ''|.*|*[!A-Za-z0-9._-]*|dropcache.conf|"$FILESF") problem="the file list names \"$name\""; break ;; esac
+    case $sum in *[!0-9a-f]*) problem="the file list has a bad sum for $name"; break ;; esac
+    [ ${#sum} -eq 64 ] || { problem="the file list has a bad sum for $name"; break; }
+    [ -f "$new/$name" ] || { problem="$name is not in $zip"; break; }
+    [ "$(sha256_of "$new/$name")" = "$sum" ] || { problem="$name did not match its sha256"; break; }
+    case $name in
+      *.sh) sh -n "$new/$name" 2>/dev/null || { problem="$name did not pass sh -n"; break; } ;;
+    esac
+    names="$names $name"
+  done < "$new/$FILESF"
+  [ -z "$problem" ] || update_failed "$problem" || return 1
+  for need in dropcache_body.sh dropcache_ctl.sh dropcache_tuning.sh; do
+    case " $names " in *" $need "*) ;; *) update_failed "$need is not in the file list of $latest" ; return 1 ;; esac
+  done
+  [ "$(sed -n 's/^VERSION=//p' "$new/dropcache_body.sh" | head -n 1)" = "$latest" ] ||
+    update_failed "the downloaded script is not version $latest" || return 1
+
+  # Every file is there and checked: now they replace the ones in this folder.
+  for name in $names $FILESF; do
+    { cp "$new/$name" "$HERE/$name.new" && mv -f "$HERE/$name.new" "$HERE/$name"; } 2>/dev/null || {
+      rm -f "$HERE/$name.new"; rm -rf "$UPDDIR"
+      log "update stopped half way: could not write $name in $HERE"
+      say "update stopped half way: could not write $name in $HERE. Pick dropcache_update.sh again."
+      return 1
+    }
+  done
+  rm -rf "$UPDDIR"
+  log "update: $own -> $latest ($package package)"
+
+  # The new version takes over the way the old one ran.
+  if running; then
+    read_last_mode
+    AYNRAM_NEWEST=1 sh "$HERE/dropcache_ctl.sh" start "$last_mode" nowindow
+    if running; then
+      say "updated from $own to $latest and started again (pid $pid), $last_mode"
+    else
+      say "updated from $own to $latest, but it did not start again. The log lines below may say why."
+      return 1
+    fi
+  elif [ "$(autostart_state)" = on ]; then
+    sh "$HERE/dropcache_ctl.sh" autostart on
+    say "updated from $own to $latest. It is not running now. Autostart starts the new version at the next boot."
+  else
+    say "updated from $own to $latest. Pick dropcache_run_plus.sh to start it."
   fi
 }
 
@@ -694,5 +821,6 @@ case $1 in
   apps)      cmd_apps ;;
   autostart) cmd_autostart "$2" ;;
   uninstall) cmd_uninstall ;;
-  *) echo "usage: dropcache_ctl.sh start [plus] [nowindow] | stop | report | apps | autostart on|off | uninstall" ;;
+  update)    cmd_update ;;
+  *) echo "usage: dropcache_ctl.sh start [plus] [nowindow] | stop | report | apps | autostart on|off | uninstall | update" ;;
 esac

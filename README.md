@@ -47,8 +47,8 @@ While it runs you'll see a notification. **Tap it to open the menu**, or **swipe
 **To change your apps or autostart, or to see if it's running,** tap the notification or pick `dropcache_run_plus.sh` again. The dot next to the search bar shows **On** or **Off**. **Update** saves your changes, **Stop** stops the script, and **Cancel** leaves everything as it was.
 
 <p align="center">
-  <img src="artwork/menu_light.png" alt="The menu: a search bar, the On dot, the Autostart switch, the apps with tick boxes, the Basic / Plus switch, and Cancel, Stop and Update" width="49%">
-  <img src="artwork/menu_dark.png" alt="The same menu in dark mode, with the script off: the dot is red and the button says Start" width="49%">
+  <img src="artwork/menu_light.png" alt="The menu: a search bar, the Off dot, the version with Check for updates and what the last check said, the apps with tick boxes, the Basic / Plus and Autostart switches, and Cancel and Start" width="49%">
+  <img src="artwork/menu_dark.png" alt="The same menu in dark mode" width="49%">
 </p>
 
 Without autostart, pick `dropcache_run_plus.sh` again after a reboot.
@@ -59,9 +59,11 @@ With a computer it is one command from the unpacked zip, then step 2:
 adb push AYNRAMSCRIPT /sdcard/Download/
 ```
 
-To update, delete the old `AYNRAMSCRIPT` folder (your `dropcache.conf` in it, if you want to keep your settings, can be copied over), unpack the new one and pick `dropcache_run_plus.sh` again, even if autostart is on. If an old copy is still somewhere on the storage, the newest version is the one that runs. Until you start the new one, the old version keeps running, after a reboot too. Copying the new folder over the old one works too, but leaves files from older versions behind.
+To update, pick `dropcache_update.sh` with Wi-Fi on (9.1 and later). It downloads the zip of your package from the newest release, the same zip as on the release page, and checks every file in it before it replaces anything. Your `dropcache.conf` stays as it is, and if the script was running, the new version starts right away. The result is in `dropcache_status.txt`. The update runs code from this repo as root that you haven't read first, the same as unpacking a new zip yourself. If you'd rather read it before, update by hand.
 
-To hear about new versions, [Obtainium](https://github.com/ImranR98/Obtainium) can track the releases. It only tells you when one is out: the zip still has to be unpacked by hand.
+To update by hand, delete the old `AYNRAMSCRIPT` folder (your `dropcache.conf` in it, if you want to keep your settings, can be copied over), unpack the new one and pick `dropcache_run_plus.sh` again, even if autostart is on. If an old copy is still somewhere on the storage, the newest version is the one that runs. Until you start the new one, the old version keeps running, after a reboot too. Copying the new folder over the old one works too, but leaves files from older versions behind.
+
+To hear about new versions, [Obtainium](https://github.com/ImranR98/Obtainium) can track the releases. It only tells you when one is out. Then pick `dropcache_update.sh`.
 
 <p align="center">
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%221475578462%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fasa07-salihg%2FAynRamScript%22%2C%22author%22%3A%22asa07-salihg%22%2C%22name%22%3A%22AynRamScript%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22github-creds%5C%22%3A%5C%22%5C%22%2C%5C%22GHReqPrefix%5C%22%3A%5C%22%5C%22%2C%5C%22trackOnly%5C%22%3Atrue%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22AynRamScript%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22RAM%20script%20for%20AYN%20and%20Retroid%20handhelds%2C%20run%20with%20Run%20script%20as%20Root%5C%22%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%7D%22%2C%22categories%22%3A%5B%22Track%20Only%22%5D%2C%22allowIdChange%22%3Afalse%2C%22overrideSource%22%3A%22GitHub%22%7D"><img alt="Track it with Obtainium" height="80" src="https://github.com/user-attachments/assets/713d71c5-3dec-4ec4-a3f2-8d28d025a9c6"/></a>
@@ -77,10 +79,11 @@ Everything works the same way: open **Run script as Root**, pick one file from `
 | **Start (menu)**, with the switch set to Basic (the parked RAM stays off) | `dropcache_run_basic.sh` |
 | Stop | `dropcache_stop.sh` |
 | Get a report to attach to an issue | `dropcache_report.sh` |
+| Update to the newest version (needs Wi-Fi) | `dropcache_update.sh` |
 | Remove it | `dropcache_uninstall.sh`, then delete the folder |
 
 - You will probably only ever need the first one. What plus adds is explained under [What it does](#what-it-does).
-- Both start files open the menu, and so does tapping the notification. **Start** (**Update** while it runs) saves your choice to `dropcache.conf` and starts or restarts the script. **Stop** stops it, and the notification stays so you can start it again. **Cancel** (or B) changes nothing and only notes in `dropcache_status.txt` whether the script is running. The **Basic / Plus** switch sets how it runs. The menu remembers what you picked last time. Nothing gets installed for it and no permission is asked.
+- Both start files open the menu, and so does tapping the notification. **Start** (**Update** while it runs) saves your choice to `dropcache.conf` and starts or restarts the script. **Stop** stops it, and the notification stays so you can start it again. **Cancel** (or B) changes nothing and only notes in `dropcache_status.txt` whether the script is running. The **Basic / Plus** switch sets how it runs, and **Autostart** next to it whether it starts after a reboot. At the top, next to the version, **Check for updates** does what `dropcache_update.sh` does and then opens the menu again with the result. The menu remembers what you picked last time. Nothing gets installed for it and no permission is asked.
 - On a controller, **Start** is already selected when the menu opens, so just press A. The Start button does the same, B cancels, Y switches Basic / Plus and X switches Autostart. Pressing up at the top jumps to the buttons, and down at the bottom jumps back to the first app. The menu follows the system's dark mode.
 - The notification doesn't need an app either. The menu program posts it as Android's own system user, and the script checks Android's event log to tell a tap from a swipe. It uses no CPU while it waits. If you don't want it, put `NOTIFY=off` in `dropcache.conf` (8.8).
 - To skip the menu, put `WINDOW=off` in `dropcache.conf` (8.8). The start files then start right away with the apps and autostart you already saved. An app that starts the script itself can run `dropcache_ctl.sh start plus nowindow`. If that app starts an older copy on purpose, it can put `AYNRAM_NEWEST=1` in front, so the script doesn't switch over to a newer copy it finds on the storage.
@@ -137,6 +140,7 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 | `lmkd line ...` | The free-memory level under which the low memory killer may close apps on this device. Measured only. |
 | `<app> started (pid N): onlined N blocks as Normal ..., moved K from Movable to Normal ...` | What plus did, 128 MB per block: parked RAM switched on, and RAM moved from Movable to Normal. `<app>` is the process name, so a game in a second process shows up as `package:game` (9.1). The same line starting with `back after N s` is plus running again after sleep. |
 | `closed (notification swiped away)` | The notification was swiped away, so the script closed (8.8). |
+| `update: 9.1 -> 9.2 (16gb package)` | `dropcache_update.sh` put the new version in the folder (9.1). When it can't, `update failed: ...` says why, and nothing was changed. |
 | `another copy holds the lock (pid N), this one stops` | Two copies were started at the same moment. Only the one named in the lock keeps running (8.9). |
 | `<app> closed: put N blocks back in Movable (K refused), graphics pools A -> B MB` | The RAM given back after the app closed, and how much freed GPU memory the kernel held in its pools before and after it was asked to let go. `retry: put N more ...` means refused blocks came back later. The same line starting with `stopped:` is the RAM given back because the script was stopped first (9.0). |
 | `stopped while <app> is open: the RAM stays in Normal until the next start` | The script was stopped during a game, so the RAM plus moved was left where the game uses it (9.0). |
@@ -205,8 +209,8 @@ tools/                    sync_packages.sh, make_release.sh, build_picker.sh, an
 |---|---|
 | `dropcache_body.sh` | The background script: reads memory, decides, drops. Start reading here. |
 | `dropcache_tuning.sh` | Every number the script decides with. The one file that differs between the packages. |
-| `dropcache_ctl.sh` | Install, start, stop, report, app list, autostart, uninstall. Never touches memory. |
-| `dropcache_picker.dex` | The menu and the notification, built from `tools/picker/Picker.kt` and `Status.kt` (Kotlin). `dropcache_ctl.sh` runs it as root with `app_process`, so it is not installed as an app. |
+| `dropcache_ctl.sh` | Install, start, stop, report, app list, autostart, uninstall, update. Never touches memory. |
+| `dropcache_picker.dex` | The menu, the notification and the unzip of an update, built from `tools/picker/Picker.kt`, `Status.kt` and `Unzip.kt` (Kotlin). `dropcache_ctl.sh` runs it as root with `app_process`, so it is not installed as an app. |
 | the other `dropcache_*.sh` | The files the user picks: one command line each, calling `dropcache_ctl.sh`. |
 
 Run script as Root sends a file to AYN's root service one line at a time. Variables and the working directory do not carry over to the next line, and lines of 256 characters or more did not run correctly in testing. That is why each of those files is a single short line.
@@ -217,7 +221,7 @@ The tests run the real scripts under mksh, the shell Android uses, and play time
 python3 tests/test_dropcache.py
 ```
 
-Edit shared files in `16gb/`, run `sh tools/sync_packages.sh`, then the tests. `sh tools/make_release.sh` builds the four zips. To release, add the notes as `.github/release-notes/<version>.md`, commit, and push a tag with the version (for example `git tag 8.9` and `git push origin 8.9`). The Release workflow then runs the tests, builds the zips and publishes the release with those notes. A later change to a notes file updates the text of that release on GitHub. After a change to the menu or the notification, `ANDROID_HOME=/path/to/sdk KOTLIN_HOME=/path/to/kotlinc sh tools/build_picker.sh` builds `dropcache_picker.dex` again. It needs a JDK, the Kotlin compiler, and the Android SDK's build-tools and a platform.
+Edit shared files in `16gb/`, run `sh tools/sync_packages.sh`, then the tests. `sh tools/make_release.sh` builds the four zips and puts `dropcache_files.txt` in each, the sha256 of every file, which the update checks. To release, add the notes as `.github/release-notes/<version>.md`, commit, and push a tag with the version (for example `git tag 8.9` and `git push origin 8.9`). The Release workflow then runs the tests, builds the zips and publishes the release with those notes. A later change to a notes file updates the text of that release on GitHub. After a change to the menu or the notification, `ANDROID_HOME=/path/to/sdk KOTLIN_HOME=/path/to/kotlinc sh tools/build_picker.sh` builds `dropcache_picker.dex` again. It needs a JDK, the Kotlin compiler, and the Android SDK's build-tools and a platform.
 
 </details>
 

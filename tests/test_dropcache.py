@@ -8,6 +8,7 @@ see harness.py for how time and memory are played to them.
 Android's own shell is mksh, so that is the one that counts. Every test prints PASS or
 FAIL with the numbers it looked at; the exit code is 1 if anything failed."""
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -17,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import PACKAGES, as_sh, instrument, sim_env
@@ -1119,6 +1121,11 @@ class Device:
         shutil.rmtree(self.wd, ignore_errors=True)
 
 
+def ver(d):
+    """The version of the copy in a Device's user folder."""
+    return re.search(r"^VERSION=(\S+)", read(J(d.user, "dropcache_body.sh")), re.M).group(1)
+
+
 def last_start(log):
     """The newest 'start v...' line of a log."""
     return ([l for l in log.splitlines() if " start v" in l] or [""])[-1]
@@ -1303,7 +1310,7 @@ def control_tests(shell):
     r = start(d, "APPS com.winlator,com.droiddeck.launcher")
     check("C10 window, no dropcache.conf yet: written with the ticked apps, DroidDeck ticked at first, started" + sfx,
           r.returncode == 0 and uconf(d) == "APPS=com.winlator,com.droiddeck.launcher\n"
-          and d.f("picker_arg").strip().endswith("Picker com.droiddeck.launcher off  plus") and d.f("dropcache_picker.dex") == "dex\n035\n"
+          and d.f("picker_arg").strip().endswith("Picker com.droiddeck.launcher off  plus " + ver(d)) and d.f("dropcache_picker.dex") == "dex\n035\n"
           and d.pid() and f"running (pid {d.pid()}), plus. Watching com.winlator com.droiddeck.launcher, autostart off" in d.status()
           and d.f("dropcache.conf") == uconf(d) and not r.stderr.strip(),
           f"rc={r.returncode} conf={uconf(d)!r} arg={d.f('picker_arg').strip()[-40:]} status={d.status().splitlines()[1:2]} err={r.stderr.strip()[:60]}")
@@ -1313,7 +1320,7 @@ def control_tests(shell):
     r = start(d, "APPS a.b")
     pid1 = d.pid()
     check("C10b existing dropcache.conf: its apps are ticked; the APPS line is replaced, other lines stay" + sfx,
-          r.returncode == 0 and d.f("picker_arg").strip().endswith("Picker old.app,other.app off  plus")
+          r.returncode == 0 and d.f("picker_arg").strip().endswith("Picker old.app,other.app off  plus " + ver(d))
           and uconf(d) == "# my settings\nLOW_MB=2000\nAPPS=a.b\n" and pid1,
           f"arg={d.f('picker_arg').strip()[-40:]} conf={uconf(d)!r}")
     r = start(d, "CANCEL")
@@ -1339,7 +1346,7 @@ def control_tests(shell):
     r2 = start(d, "AUTOSTART off\nAPPS com.winlator")
     check("C10f the autostart switch: on goes into dropcache.conf and adds the boot line, off takes it out" + sfx,
           r.returncode == 0 and r2.returncode == 0 and on_conf == "APPS=com.winlator\nAUTOSTART=on\n"
-          and "dropcache_body.sh plus" in on_boot and d.f("picker_arg").strip().endswith("Picker com.winlator on plus plus")
+          and "dropcache_body.sh plus" in on_boot and d.f("picker_arg").strip().endswith("Picker com.winlator on plus plus " + ver(d))
           and uconf(d) == "APPS=com.winlator\nAUTOSTART=off\n" and "dropcache_body" not in read(d.boot)
           and "autostart off" in d.status(),
           f"conf on={on_conf!r} boot on={on_boot!r} conf off={uconf(d)!r} boot off={read(d.boot)!r}")
@@ -1501,8 +1508,8 @@ def control_notify(shell, sfx):
     r2 = start(d, "STOP")
     a = args(d)
     check("C13 window: nothing running = no state, running = plus; Stop stops it" + sfx,
-          r.returncode == 0 and pid1 and a[0].endswith("Picker com.droiddeck.launcher off  plus")
-          and a[1].endswith("Picker a.b off plus plus") and r2.returncode == 0 and not d.pid()
+          r.returncode == 0 and pid1 and a[0].endswith("Picker com.droiddeck.launcher off  plus " + ver(d))
+          and a[1].endswith("Picker a.b off plus plus " + ver(d)) and r2.returncode == 0 and not d.pid()
           and "stopped. Tap the notification to start again." in d.status(),
           f"args={a} pid={d.pid()} status={d.status().splitlines()[1:2]}")
     d.close()
@@ -1535,7 +1542,7 @@ def control_notify(shell, sfx):
     event(d, 1)
     back = wait_for(lambda: calls(d).count("post plus") >= 2, 10)
     check("C14b tap: the window opens with the state, Cancel keeps the script and the notification comes back" + sfx,
-          back and d.pid() == pid1 and len(args(d)) == 2 and args(d)[1].endswith("Picker a.b off plus plus"),
+          back and d.pid() == pid1 and len(args(d)) == 2 and args(d)[1].endswith("Picker a.b off plus plus " + ver(d)),
           f"back={back} pid={pid1}->{d.pid()} args={args(d)} calls={calls(d)}")
     # C14c a tap, then Stop in the window: stopped, the notification is removed
     open(J(d.wd, "picker_answer"), "w").write("STOP\n")
@@ -1566,7 +1573,7 @@ def control_notify(shell, sfx):
     event(d, 1)
     ok = wait_for(lambda: calls(d).count("post stopped") >= 2, 10)
     check("C16b off notification, tap, Cancel: still off, the standby stays, the notification comes back" + sfx,
-          ok and standby(d) and not d.pid() and args(d)[-1].endswith("Picker a.b off  plus"),
+          ok and standby(d) and not d.pid() and args(d)[-1].endswith("Picker a.b off  plus " + ver(d)),
           f"calls={calls(d)} standby={standby(d)} args={args(d)[-1:]}")
     # C16c a tap on the off notification, Start: running again, the standby is gone
     time.sleep(1)
@@ -1605,7 +1612,7 @@ def control_notify(shell, sfx):
     r2 = start(d, "CANCEL")
     check("C15 Basic / Plus switch: MODE basic starts basic; next time the switch and the dot say basic" + sfx,
           r.returncode == 0 and f"running (pid {d.pid()}), basic. Watching a.b" in st1
-          and d.f("dropcache.mode").strip() == "basic" and args(d)[-1].endswith("Picker a.b off basic basic"),
+          and d.f("dropcache.mode").strip() == "basic" and args(d)[-1].endswith("Picker a.b off basic basic " + ver(d)),
           f"status={st1} mode={d.f('dropcache.mode').strip()} args={args(d)}")
     d.close()
 
@@ -1706,7 +1713,7 @@ def control_edges(shell, sfx):
     start(d, "CANCEL")
     check("C19 first start by autostart: runs with plus, and the menu and the status say plus" + sfx,
           "plus=1" in last_start(d.f("dropcache_log.txt"))
-          and d.f("picker_args").strip().endswith("Picker com.droiddeck.launcher on plus plus")
+          and d.f("picker_args").strip().endswith("Picker com.droiddeck.launcher on plus plus " + ver(d))
           and f"Still running (pid {d.pid()}), plus." in d.status(),
           f"log={last_start(d.f('dropcache_log.txt'))[15:45]} menu={d.f('picker_args').strip()[-30:]!r} status={line(d)}")
     d.close()
@@ -1766,6 +1773,205 @@ def control_edges(shell, sfx):
 FIND_CTL = 'sh "$(find /sdcard/ -path \'*/Android\' -prune -o -name dropcache_ctl.sh -exec ls -t {} + 2>/dev/null | head -n 1)"'
 
 
+CURL_STUB = r"""#!/bin/sh
+# curl for the update tests: GitHub as files under $SIMDIR. releases/latest answers with a
+# redirect to $SIMDIR/server_latest, a release zip comes from $SIMDIR/server/<tag>/<zip>.
+head=; out=; url=
+while [ $# -gt 0 ]; do
+  case $1 in -o) out=$2; shift ;; --max-time) shift ;; -*I*) head=1 ;; -*) ;; *) url=$1 ;; esac
+  shift
+done
+echo "$url" >> "$SIMDIR/curl_calls"
+[ -f "$SIMDIR/offline" ] && { echo "curl: (6) Could not resolve host" >&2; exit 6; }
+if [ -n "$head" ]; then
+  printf 'HTTP/1.1 302 Found\r\nLocation: https://github.com/asa07-salihg/AynRamScript/releases/tag/%s\r\n\r\n' "$(cat "$SIMDIR/server_latest")"
+  exit 0
+fi
+f=$SIMDIR/server/${url##*/releases/download/}
+[ -f "$f" ] || { echo "curl: (22) The requested URL returned error: 404" >&2; exit 22; }
+cp "$f" "$out"
+"""
+
+NEW = "99.0"   # the version the update tests release
+
+
+def update_device(shell, latest=NEW, tamper=None, conf="APPS=no.such.app.here\n"):
+    """A Device with a curl stub and a release of version 'latest' on the fake GitHub. Its
+    files are this package, hooked like the Device's own, with VERSION set to 'latest'.
+    tamper: what is wrong with the release (None: nothing)."""
+    d = Device(shell, conf=conf)
+    own = re.search(r"^VERSION=(\S+)", read(J(d.user, "dropcache_body.sh")), re.M).group(1)
+    shutil.copy(J(PACKAGES[PKG], "dropcache_picker.dex"), d.user)
+    bin_dir = J(d.wd, "bin")
+    os.makedirs(bin_dir)
+    open(J(bin_dir, "curl"), "w").write(CURL_STUB)
+    os.chmod(J(bin_dir, "curl"), 0o755)
+    d.env["PATH"] = bin_dir + os.pathsep + d.env["PATH"]
+    open(J(d.wd, "server_latest"), "w").write(latest + "\n")
+    rel = J(d.wd, "release")
+    os.makedirs(rel)
+    for n in os.listdir(PACKAGES[PKG]):
+        if n != "dropcache_files.txt":
+            shutil.copy(J(PACKAGES[PKG], n), rel)
+    instrument(PACKAGES[PKG], rel, overrides={"APPS": "no.such.app.here", "VERSION": latest},
+               keep=("nap", "drop", "stamp", "findapp", "now"))
+    if tamper == "syntax":
+        with open(J(rel, "dropcache_stop.sh"), "a") as f:
+            f.write("if then fi (\n")
+    names = sorted(os.listdir(rel))
+    sums = [f"{hashlib.sha256(open(J(rel, n), 'rb').read()).hexdigest()}  {n}" for n in names]
+    if tamper == "badname":
+        sums.append("0" * 64 + "  ../escape.sh")
+    open(J(rel, "dropcache_files.txt"), "w").write(f"# AynRamScript files, package {PKG}, version {latest}\n" + "\n".join(sums) + "\n")
+    if tamper == "hash":
+        with open(J(rel, "dropcache_ctl.sh"), "a") as f:
+            f.write("# changed after the list was made\n")
+    if tamper == "missing":
+        os.remove(J(rel, "dropcache_tuning.sh"))
+    if tamper != "nozip":
+        os.makedirs(J(d.wd, "server", latest))
+        with zipfile.ZipFile(J(d.wd, "server", latest, f"AynRamScript-{PKG}.zip"), "w") as z:
+            for n in sorted(os.listdir(rel)):
+                z.write(J(rel, n), "AYNRAMSCRIPT/" + n)
+    d.own, d.rel = own, rel
+    return d
+
+
+def folder(d):
+    """The user folder, file by file (the status file aside)."""
+    return {n: open(J(d.user, n), "rb").read() for n in os.listdir(d.user) if n != "dropcache_status.txt"}
+
+
+def update_tests(shell):
+    """dropcache_ctl.sh update: the newest release from GitHub, checked before anything changes."""
+    sfx = f" ({PKG}, {shell})"
+
+    # U1 already the newest: only the redirect is asked for, nothing is downloaded or changed
+    d = update_device(shell)
+    open(J(d.wd, "server_latest"), "w").write(d.own + "\n")
+    before = folder(d)
+    r = d.ctl("update")
+    calls = d.f("curl_calls").splitlines()
+    check("U1 update when already the newest: says so, one request, nothing changed" + sfx,
+          r.returncode == 0 and f"up to date: this is {d.own} and the newest release is {d.own}" in d.status()
+          and len(calls) == 1 and calls[0].endswith("/releases/latest") and folder(d) == before and not r.stderr.strip(),
+          f"rc={r.returncode} status={d.status().splitlines()[1:2]} calls={calls} err={r.stderr.strip()[:80]}")
+    d.close()
+
+    # U2 a newer release while the script runs: every file replaced, dropcache.conf kept, the
+    #    new version runs, the same way (plus), and nothing is left in the download folder
+    d = update_device(shell)
+    d.ctl("start", "plus", "nowindow")
+    pid1 = d.pid()
+    conf = read(J(d.user, "dropcache.conf"))
+    r = d.ctl("update")
+    pid2 = d.pid()
+    same = all(open(J(d.user, n), "rb").read() == open(J(d.rel, n), "rb").read() for n in os.listdir(d.rel))
+    check("U2 update with a newer release: all files replaced, conf kept, started again in plus as the new version" + sfx,
+          r.returncode == 0 and pid1 and pid2 and pid1 != pid2 and same and read(J(d.user, "dropcache.conf")) == conf
+          and f"updated from {d.own} to {NEW} and started again (pid {pid2}), plus" in d.status()
+          and f"start v{NEW} " in last_start(d.f("dropcache_log.txt")) and f"VERSION={NEW}" in d.f("dropcache_body.sh")
+          and d.f("dropcache.mode").strip() == "plus" and not os.path.exists(J(d.wd, "dropcache_update"))
+          and calls_ok(d) and not r.stderr.strip(),
+          f"rc={r.returncode} pids={pid1},{pid2} same={same} status={d.status().splitlines()[1:2]} err={r.stderr.strip()[:80]}")
+    d.close()
+
+    # U3 a release that is wrong in some way: the folder and the running copy stay as they were
+    for tamper, says in (("hash", "dropcache_ctl.sh did not match its sha256"),
+                         ("syntax", "dropcache_stop.sh did not pass sh -n"),
+                         ("missing", "dropcache_tuning.sh is not in"),
+                         ("badname", 'the file list names "../escape.sh"'),
+                         ("nozip", f"could not download AynRamScript-{PKG}.zip of {NEW}"),
+                         ("offline", "could not reach GitHub")):
+        d = update_device(shell, tamper=tamper)
+        if tamper == "offline":
+            open(J(d.wd, "offline"), "w").close()
+        d.ctl("start", "plus", "nowindow")
+        pid1 = d.pid()
+        before = folder(d)
+        body = d.f("dropcache_body.sh")
+        r = d.ctl("update")
+        check(f"U3 update refused ({tamper}): says why, nothing in the folder or the running copy changed" + sfx,
+              r.returncode == 1 and f"update failed: {says}" in d.status() and "Nothing was changed." in d.status()
+              and folder(d) == before and d.pid() == pid1 and d.f("dropcache_body.sh") == body
+              and not os.path.exists(J(d.wd, "escape.sh")) and not os.path.exists(J(d.wd, "dropcache_update")),
+              f"rc={r.returncode} status={d.status().splitlines()[1:2]} pid={pid1}->{d.pid()} err={r.stderr.strip()[:80]}")
+        d.close()
+
+    # U4 not running, autostart on: the files the boot line starts are the new ones, nothing starts now
+    d = update_device(shell)
+    d.ctl("autostart", "on")
+    r = d.ctl("update")
+    check("U4 update while stopped with autostart on: the boot line starts the new version, nothing runs now" + sfx,
+          r.returncode == 0 and d.pid() is None and f"VERSION={NEW}" in d.f("dropcache_body.sh")
+          and "dropcache_body" in read(d.boot) and "Autostart starts the new version at the next boot" in d.status(),
+          f"rc={r.returncode} status={d.status().splitlines()[1:2]} boot={read(d.boot)!r}")
+    d.close()
+
+    menu_update_tests(shell, sfx)
+
+    # U5 not running, no autostart: the folder is updated, nothing else
+    d = update_device(shell)
+    r = d.ctl("update")
+    check("U5 update while stopped, no autostart: the folder is new, nothing installed or started" + sfx,
+          r.returncode == 0 and d.pid() is None and f"VERSION={NEW}" in read(J(d.user, "dropcache_body.sh"))
+          and not os.path.exists(J(d.wd, "dropcache_body.sh")) and "Pick dropcache_run_plus.sh to start it" in d.status(),
+          f"rc={r.returncode} status={d.status().splitlines()[1:2]}")
+    d.close()
+
+
+def menu_update_tests(shell, sfx):
+    """Check for updates in the window: the update runs, then the window opens again and says
+    at the top what the update said, with the version that is in the folder now."""
+    tmpbin = tempfile.mkdtemp(prefix="ddmu_")
+    with open(J(tmpbin, "app_process"), "w") as f:     # the window: answers the next line of picker_answers
+        f.write('#!/bin/sh\nprintf "%s\\n" "$*" >> "$SIMDIR/picker_args"\n'
+                'head -n 1 "$SIMDIR/picker_answers"; sed -i 1d "$SIMDIR/picker_answers"\n')
+    os.chmod(J(tmpbin, "app_process"), 0o755)
+    def menu(d, *answers):
+        open(J(d.user, "dropcache_picker.dex"), "w").write("dex\n035\n")
+        open(J(d.wd, "picker_answers"), "w").write("\n".join(answers) + "\n")
+        env = dict(d.env, PATH=tmpbin + os.pathsep + d.env["PATH"])
+        return subprocess.run([d.sh, J(d.user, "dropcache_ctl.sh"), "start", "plus"], env=env,
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+
+    # M1 the newest already: the window comes back with "up to date" and the same version
+    d = update_device(shell)
+    open(J(d.wd, "server_latest"), "w").write(d.own + "\n")
+    d.ctl("start", "plus", "nowindow")
+    pid1 = d.pid()
+    r = menu(d, "UPDATE", "CANCEL")
+    a = [x.strip() for x in d.f("picker_args").strip().splitlines()]
+    check("M1 Check for updates, already the newest: the window opens again saying so, nothing changed" + sfx,
+          r.returncode == 0 and len(a) == 2 and a[0].endswith(f" plus plus {d.own}")
+          and a[1].endswith(f" plus plus {d.own} up to date: this is {d.own} and the newest release is {d.own}")
+          and d.pid() == pid1 and not r.stderr.strip(),
+          f"rc={r.returncode} args={[x[-70:] for x in a]} err={r.stderr.strip()[:80]}")
+    d.close()
+
+    # M2 a newer release: updated and started again, then the new version's window says so
+    d = update_device(shell)
+    d.ctl("start", "plus", "nowindow")
+    pid1 = d.pid()
+    r = menu(d, "UPDATE", "CANCEL")
+    a = [x.strip() for x in d.f("picker_args").strip().splitlines()]
+    pid2 = d.pid()
+    check("M2 Check for updates with a newer release: updated, running the new version, the window says so" + sfx,
+          r.returncode == 0 and len(a) == 2 and pid2 and pid2 != pid1
+          and a[1].endswith(f" plus plus {NEW} updated from {d.own} to {NEW} and started again (pid {pid2}), plus")
+          and f"VERSION={NEW}" in read(J(d.user, "dropcache_body.sh")) and not r.stderr.strip(),
+          f"rc={r.returncode} args={[x[-90:] for x in a]} pids={pid1},{pid2} err={r.stderr.strip()[:80]}")
+    d.close()
+    shutil.rmtree(tmpbin, ignore_errors=True)
+
+
+def calls_ok(d):
+    """The update asked for releases/latest, then for the zip of this package, nothing else."""
+    calls = d.f("curl_calls").splitlines()
+    return (len(calls) == 2 and calls[0].endswith("/releases/latest")
+            and calls[1].endswith(f"/releases/download/{NEW}/AynRamScript-{PKG}.zip"))
+
+
 def package_tests():
     """The packages must stay the same script with different tuning, and the launchers must
     fit what 'Run script as Root' can run."""
@@ -1798,8 +2004,34 @@ def package_tests():
         if (len(cmds) != 1 or max(map(len, lines)) > 160 or any(c in l for l in lines if l.startswith("#") for c in "<>&|;$`")
                 or not cmds[0].startswith(FIND_CTL + " ") or not cmds[0].endswith(" > /dev/null 2>&1 &")):
             bad.append(n)
-    check("P3 launchers: 5 files, each one short command line that calls dropcache_ctl.sh in the background",
-          len(launchers) == 5 and not bad, f"launchers={len(launchers)} bad={bad}")
+    check("P3 launchers: 6 files, each one short command line that calls dropcache_ctl.sh in the background",
+          len(launchers) == 6 and not bad, f"launchers={len(launchers)} bad={bad}")
+
+    # P8 the release zips: each holds its package in AYNRAMSCRIPT/ and a dropcache_files.txt that
+    #    names every file with its sha256, for the update. The repo itself has no such file.
+    bad8 = []
+    if shutil.which("zip"):
+        out = tempfile.mkdtemp(prefix="dddist_")
+        subprocess.run(["sh", J(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "make_release.sh"), out],
+                       capture_output=True, timeout=60)
+        for p in PACKAGES:
+            version = re.search(r"^VERSION=(\S+)", read(J(PACKAGES[p], "dropcache_body.sh")), re.M).group(1)
+            try:
+                z = zipfile.ZipFile(J(out, f"AynRamScript-{p}.zip"))
+                files = {i.filename[13:]: z.read(i) for i in z.infolist() if i.filename.startswith("AYNRAMSCRIPT/") and not i.is_dir()}
+            except (OSError, zipfile.BadZipFile):
+                bad8.append(f"{p}: no zip"); continue
+            lines = files.pop("dropcache_files.txt", b"").decode().splitlines()
+            got = dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in lines[1:] if "  " in l)
+            want = {n: hashlib.sha256(b).hexdigest() for n, b in files.items()}
+            if (lines[:1] != [f"# AynRamScript files, package {p}, version {version}"] or got != want
+                    or len(lines) != len(want) + 1 or sorted(files) != sorted(os.listdir(PACKAGES[p]))):
+                bad8.append(p)
+        shutil.rmtree(out, ignore_errors=True)
+    else:
+        bad8.append("no zip command here")
+    check("P8 release zips: the package and a dropcache_files.txt with the sha256 of every file in it; none in the repo",
+          not bad8 and not any(os.path.exists(J(PACKAGES[p], "dropcache_files.txt")) for p in PACKAGES), f"bad: {bad8}")
 
     # P6 the launchers find the folder where it ended up: in Download as it should be, one level
     # deeper (a zip unpacked into its own folder), at the top of the storage, renamed, or deep
@@ -1825,7 +2057,7 @@ def package_tests():
             subprocess.run(["sh", "-c", cmd], timeout=20)
         called = read(J(folder, "called")).split("\n") if os.path.exists(J(folder, "called")) else []
         args = sorted(c.split("dropcache_ctl.sh ", 1)[1] for c in called if c)
-        if args != sorted(["start plus", "start", "stop", "report", "uninstall"]):
+        if args != sorted(["start plus", "start", "stop", "report", "uninstall", "update"]):
             wrong.append(f"{where}: {args}")
         shutil.rmtree(root, ignore_errors=True)
     check("P6 launchers find the newest copy anywhere on the storage outside Android/",
@@ -1860,7 +2092,7 @@ def main():
     ap.add_argument("--only", choices=("loop", "pace", "limits", "lmkd", "settings", "control", "packages"), help="one group of tests")
     a = ap.parse_args()
     groups = {"loop": loop_tests, "pace": pace_tests, "limits": limits_tests, "lmkd": lmkd_tests,
-              "settings": settings_tests, "control": control_tests}
+              "settings": settings_tests, "control": lambda sh: (control_tests(sh), update_tests(sh))}
     # the loop and pace tests are written in the 16 GB numbers, which is what the 16gb and
     # auto packages use on the simulated 16 GB device; limits_tests covers every package
     sixteen_only = ("loop", "pace", "lmkd")
