@@ -1,0 +1,1215 @@
+AYNRAMSCRIPT report, 2026-12-14 00:34:01
+
+== state
+running (pid 23745)
+last start: plus
+autostart: on
+installed: VERSION=9.0 TUNING=8gb
+
+== device
+ro.product.manufacturer=AYN
+ro.product.model=Odin2 Portal
+ro.product.device=kalama
+ro.build.display.id=Odin2Portal_V1.0.0.130_20250312_205701_user
+ro.build.version.release=13
+ro.soc.model=QCS8550
+
+== memory
+MemTotal:        7363628 kB
+MemFree:          401244 kB
+MemAvailable:    2043068 kB
+Cached:          1624748 kB
+SwapCached:         2512 kB
+Active(file):     693416 kB
+Inactive(file):   772668 kB
+SwapTotal:       4194300 kB
+SwapFree:        3389948 kB
+some avg10=0.30 avg60=0.08 avg300=0.01 total=2741800
+full avg10=0.29 avg60=0.06 avg300=0.01 total=2171185
+memory blocks: 64, offline: 0
+
+== zones and watermarks (what lmkd compares free memory with)
+Node 0, zone    DMA32
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+Node 0, zone   Normal
+  pages free     99992
+        min      2896
+        low      13573
+        high     24250
+        present  2035872
+        managed  1840907
+        protection: (0, 0, 0)
+      nr_free_cma  0
+Node 0, zone  Movable
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+watermark_scale_factor=58 min_free_kbytes=11584
+-- vendor lmkd settings
+Name="ro.lmk.kill_heaviest_task_dup" Value="true"
+Name="ro.lmk.kill_timeout_ms_dup" Value="100"
+Name="ro.lmk.thrashing_threshold" Value="30"
+Name="ro.lmk.thrashing_decay" Value="5"
+Name="ro.lmk.nstrat_low_swap" Value="10"
+Name="ro.lmk.nstrat_psi_partial_ms" Value="70"
+Name="ro.lmk.nstrat_psi_complete_ms" Value="70"
+Name="ro.lmk.psi_scrit_complete_stall_ms" Value="400"
+Name="ro.lmk.nstrat_wmark_boost_factor" Value="4"
+Name="ro.lmk.enable_preferred_apps" Value="true"
+Name="ro.lmk.enable_userspace_lmk" Value="true"
+
+== graphics memory (what can keep the RAM from going back)
+freed graphics memory kept in the pools: 139128 kB
+DMA-BUF:   268,116K (   35,532K mapped +   232,584K unmapped)
+DMA-BUF Heaps:   268,116K
+DMA-BUF Heaps pool:   155,632K
+      GPU:         0K
+ Lost RAM:   779,128K
+     ZRAM:   260,188K physical used for   804,352K in swap (4,194,300K total swap)
+
+== developer options and what Android may close
+development_settings_enabled=null
+settings_enable_monitor_phantom_procs=null
+always_finish_activities=null
+max_phantom_processes=null
+
+== dropcache.conf
+# Optional settings. The menu that opens when you start the script writes APPS and
+# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
+# in the same folder (if the menu has not made it yet), remove the # in front of the line
+# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Delete dropcache.conf to go back to the defaults.
+
+# Apps to watch, by package name, separated by commas. The script only acts while one of
+# them is open. The default is DroidDeck, the only one tested. The second name below
+# is a made-up example. The menu writes this line for you.
+
+# Start by itself after every reboot: on or off. The menu writes this line for you.
+
+# The menu at the start: on (the default) or off. With off, the start files start right
+# away with the apps and autostart set above. Remove the line to get the menu back.
+#WINDOW=off
+
+# The notification while the script runs: on (the default) or off. Tap it to open the
+# menu, swipe it away to close the script completely.
+#NOTIFY=off
+
+# Limits in MB. Leave them alone unless you know why you are changing one.
+# The numbers shown are the ones for 16 GB of RAM. The log line that starts with "ram"
+# shows the values in use on your device.
+#
+# Rule "cache": free memory is below HIGH_MB and more than CAP_MB of new cache is there.
+#HIGH_MB=2560
+#CAP_MB=768
+# Rule "low": free memory is below LOW_MB and at least LOW_NEW_MB of new cache is there.
+#LOW_MB=1024
+#LOW_NEW_MB=128
+# Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
+#FLOOR_MB=384
+#FLOOR_NEW_MB=64
+
+# Two extras, off unless you switch them on here. They come from real logs but have only
+# been tried in one short session.
+# Check every second, instead of every 3, while free memory is below LOW_MB:
+#FAST_POLL=1
+# Do not repeat a drop that freed less than this many MB for the same files:
+#REREAD_MB=128
+
+# Where dropcache_run_plus.sh puts the parked RAM. normal (the default) is the zone the GPU
+# can take memory from; RAM that is already on in the Movable zone is moved there too.
+# movable is how it was up to 8.1: the RAM is switched on, but only app data and file cache
+# can use it.
+#PLUS_ZONE=movable
+
+# Once the watched app is closed, dropcache_run_plus.sh gives that RAM back to the Movable
+# zone, where Qualcomm's power saving can park it again while the handheld sleeps.
+# 0 keeps it in the Normal zone until a reboot, as in 8.2.
+#PLUS_RESTORE=0
+APPS=com.droiddeck.launcher,org.chromium.webapk.ac6961b2a4513057d_v2,come.nanodata.armsx2,org.dolphinemu.dolphinemu,com.github.stenzek.duckstation,dev.eden.eden_emulator,dev.eden.eden_emulator.nightly,app.gamenative,com.nvidia.geforcenow,com.rfandango.haku_x,com.playdead.inside.full,com.libertyrecomp,org.mupen64plusae.v3.fzurita,xyz.aethersx2.android,dev.nxnative.android.peanuts,org.ppsspp.ppsspp,com.playstation.remoteplay,com.retroarch,com.devolverdigital.com.rtmi,xendroid.compose,com.android.chrome,org.es_de.frontend,com.odin.odinlauncher,io.wallpaperengine.weclient
+AUTOSTART=on
+
+== why Android last closed the watched apps
+-- com.droiddeck.launcher
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.droiddeck.launcher
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:36.268 pid=13967 realUid=10146 packageUid=10146 definingUid=10146 user=0
+          process=com.droiddeck.launcher reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=57MB rss=154MB description=too many empty state=empty trace=null
+-- org.chromium.webapk.ac6961b2a4513057d_v2
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: org.chromium.webapk.ac6961b2a4513057d_v2
+    Historical Process Exit for uid=10128
+        ApplicationExitInfo #0:
+          timestamp=2026-10-21 08:34:16.512 pid=25996 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=org.chromium.webapk.ac6961b2a4513057d_v2 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=20MB rss=102MB description=stop org.chromium.webapk.ac6961b2a4513057d_v2 due to from pid 13506 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-10-07 05:01:57.245 pid=13189 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=org.chromium.webapk.ac6961b2a4513057d_v2 reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=22MB rss=102MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-09-18 00:44:51.828 pid=30073 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=org.chromium.webapk.ac6961b2a4513057d_v2 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=22MB rss=84MB description=stop org.chromium.webapk.ac6961b2a4513057d_v2 due to from pid 26409 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-09-16 23:48:56.772 pid=11123 realUid=10128 packageUid=10128 definingUid=10128 user=0
+          process=org.chromium.webapk.ac6961b2a4513057d_v2 reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=23MB rss=95MB description=null state=empty trace=null
+-- come.nanodata.armsx2
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: come.nanodata.armsx2
+    Historical Process Exit for uid=10130
+        ApplicationExitInfo #0:
+          timestamp=2026-11-23 22:41:06.143 pid=3948 realUid=10130 packageUid=10130 definingUid=10130 user=0
+          process=come.nanodata.armsx2 reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=21MB rss=106MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-11-12 22:43:26.693 pid=11619 realUid=10130 packageUid=10130 definingUid=10130 user=0
+          process=come.nanodata.armsx2 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=531MB rss=719MB description=stop come.nanodata.armsx2 due to from pid 2977 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-12 22:40:21.570 pid=7999 realUid=10130 packageUid=10130 definingUid=10130 user=0
+          process=come.nanodata.armsx2 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=376MB rss=527MB description=stop come.nanodata.armsx2 due to from pid 2977 state=empty trace=null
+-- org.dolphinemu.dolphinemu
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: org.dolphinemu.dolphinemu
+    Historical Process Exit for uid=10120
+        ApplicationExitInfo #0:
+          timestamp=2026-12-14 00:21:51.900 pid=10387 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=27MB rss=104MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-12 12:43:50.710 pid=14761 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,8GB rss=2,0GB description=stop org.dolphinemu.dolphinemu due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-12 11:57:59.193 pid=11298 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,8GB rss=2,0GB description=stop org.dolphinemu.dolphinemu due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-12 11:33:00.790 pid=10917 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,8GB rss=1,9GB description=stop org.dolphinemu.dolphinemu due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-08 00:30:15.041 pid=29294 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=27MB rss=102MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-08 00:27:20.705 pid=21210 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,8GB rss=1,9GB description=stop org.dolphinemu.dolphinemu due to from pid 3242 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-07 23:42:55.932 pid=12765 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=23MB rss=107MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-23 22:41:06.140 pid=4845 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=25MB rss=113MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-19 22:56:17.147 pid=1373 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=29MB rss=85MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-19 00:01:28.932 pid=13387 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=21MB rss=93MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-11-13 00:40:51.823 pid=29758 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=109MB rss=215MB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-11-12 22:48:04.197 pid=8887 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=30MB rss=105MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-31 23:57:53.915 pid=22000 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,8GB rss=1,9GB description=stop org.dolphinemu.dolphinemu due to from pid 18804 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-10-29 01:00:00.704 pid=26227 realUid=10120 packageUid=10120 definingUid=10120 user=0
+          process=org.dolphinemu.dolphinemu reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=26MB rss=86MB description=too many empty state=empty trace=null
+-- com.github.stenzek.duckstation
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.github.stenzek.duckstation
+    Historical Process Exit for uid=10119
+        ApplicationExitInfo #0:
+          timestamp=2026-10-01 16:03:29.247 pid=30347 realUid=10119 packageUid=10119 definingUid=10119 user=0
+          process=com.github.stenzek.duckstation reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-09-16 09:31:02.404 pid=4806 realUid=10119 packageUid=10119 definingUid=10119 user=0
+          process=com.github.stenzek.duckstation reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=146MB rss=96MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-09-16 09:24:40.195 pid=27865 realUid=10119 packageUid=10119 definingUid=10119 user=0
+          process=com.github.stenzek.duckstation reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=245MB rss=335MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-09-16 00:19:20.891 pid=24160 realUid=10119 packageUid=10119 definingUid=10119 user=0
+          process=com.github.stenzek.duckstation reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=236MB rss=130MB description=null state=empty trace=null
+-- dev.eden.eden_emulator
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: dev.eden.eden_emulator
+    Historical Process Exit for uid=10136
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:08.226 pid=10317 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=36MB rss=117MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-07 23:41:57.242 pid=12700 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=29MB rss=113MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-24 00:36:19.866 pid=25925 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=68MB rss=121MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-23 23:24:25.422 pid=16753 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=4,6GB rss=6,1GB description=crash state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-23 23:00:56.242 pid=29200 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=100MB rss=147MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-23 22:52:38.066 pid=19410 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=2,3GB rss=2,4GB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-23 22:35:06.433 pid=4785 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=36MB rss=127MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-19 00:01:28.847 pid=13368 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=30MB rss=106MB description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-13 01:08:40.560 pid=23195 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=3,7GB rss=3,4GB description=stop dev.eden.eden_emulator due to from pid 2977 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-12 23:47:34.483 pid=29106 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=114MB rss=166MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-11-12 22:45:20.372 pid=8791 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=37MB rss=118MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-11-01 22:14:33.050 pid=21144 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=38MB rss=99MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-27 12:19:59.749 pid=9006 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=31MB rss=87MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-10-21 08:37:17.069 pid=29938 realUid=10136 packageUid=10136 definingUid=10136 user=0
+          process=dev.eden.eden_emulator reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=4,0GB rss=4,3GB description=null state=empty trace=null
+-- dev.eden.eden_emulator.nightly
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: dev.eden.eden_emulator.nightly
+    Historical Process Exit for uid=10137
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:08.222 pid=10368 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=26MB rss=116MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-07 23:42:53.385 pid=12722 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=19MB rss=110MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-23 22:56:01.264 pid=25253 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=124MB rss=239MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-23 22:53:03.719 pid=24656 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0,00 rss=0,00 description=stop dev.eden.eden_emulator.nightly due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-23 22:41:06.141 pid=4499 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=29MB rss=125MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-22 17:32:42.801 pid=12369 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=30MB rss=115MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-19 00:01:28.349 pid=13262 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=22MB rss=102MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-12 22:45:08.178 pid=8768 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=31MB rss=119MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-10-31 16:15:14.362 pid=7460 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=30MB rss=126MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-10-18 01:11:49.639 pid=27313 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=34MB rss=95MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-10-18 00:12:23.907 pid=7556 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=31MB rss=125MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-10-16 22:37:42.842 pid=17137 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0,00 rss=0,00 description=stop dev.eden.eden_emulator.nightly due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-16 22:37:35.792 pid=16459 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0,00 rss=0,00 description=stop dev.eden.eden_emulator.nightly due to from pid 1458 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-10-10 21:46:44.747 pid=21678 realUid=10137 packageUid=10137 definingUid=10137 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=31MB rss=100MB description=too many empty state=empty trace=null
+-- app.gamenative
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: app.gamenative
+    Historical Process Exit for uid=10125
+        ApplicationExitInfo #0:
+          timestamp=2026-11-18 12:27:33.081 pid=25524 realUid=99000 packageUid=10125 definingUid=10074 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-10-22 11:11:55.038 pid=1551 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=161MB rss=252MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-10-07 05:00:58.170 pid=12577 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=135MB rss=219MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-10-05 01:28:26.932 pid=15114 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=405MB rss=529MB description=stop app.gamenative due to from pid 29014 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-10-01 16:07:45.796 pid=3666 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=249MB rss=359MB description=stop app.gamenative due to from pid 4086 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-09-28 00:22:28.721 pid=2779 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=60MB rss=127MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-09-27 22:28:41.914 pid=8457 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=60MB rss=117MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-09-27 22:20:39.940 pid=27257 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=51MB rss=116MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-09-27 11:19:18.640 pid=8208 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=51MB rss=116MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-09-25 00:39:40.860 pid=29868 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=57MB rss=125MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-09-24 23:06:15.199 pid=27599 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=59MB rss=126MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-09-24 19:44:03.705 pid=21294 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=58MB rss=119MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-09-23 16:38:23.810 pid=14295 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=58MB rss=124MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-09-23 15:52:37.998 pid=23868 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=60MB rss=129MB description=null state=empty trace=null
+-- com.nvidia.geforcenow
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.nvidia.geforcenow
+    Historical Process Exit for uid=10138
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:08.256 pid=6583 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=15MB rss=107MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-13 12:30:08.253 pid=6510 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=18MB rss=114MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-12 13:57:37.529 pid=6258 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=19MB rss=97MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-12 12:01:13.265 pid=6180 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=13MB rss=94MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-11 23:23:53.948 pid=6069 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=17MB rss=115MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-11 23:23:53.947 pid=6005 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=18MB rss=114MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-09 20:18:15.567 pid=6445 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=12MB rss=100MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-09 20:18:15.565 pid=6503 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=14MB rss=103MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-07 23:30:19.689 pid=8927 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=15MB rss=112MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-07 23:30:19.688 pid=8978 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=13MB rss=104MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-07 23:21:23.941 pid=6734 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=300 pss=15MB rss=109MB description=stop com.nvidia.geforcenow due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-07 23:21:23.939 pid=6682 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=14MB rss=109MB description=stop com.nvidia.geforcenow due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-11-23 22:41:43.957 pid=6613 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=18MB rss=111MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-11-23 22:41:43.905 pid=6675 realUid=10138 packageUid=10138 definingUid=10138 user=0
+          process=com.nvidia.geforcenow:workManager reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=15MB rss=111MB description=null state=empty trace=null
+-- com.rfandango.haku_x
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.rfandango.haku_x
+    Historical Process Exit for uid=10142
+        ApplicationExitInfo #0:
+          timestamp=2026-12-14 00:20:56.627 pid=14469 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=9,2MB rss=100MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-13 12:30:08.289 pid=15031 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-13 12:29:04.169 pid=14512 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-20 00:12:13.122 pid=7674 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-20 00:07:53.869 pid=32677 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=30MB rss=119MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-19 09:47:43.809 pid=300 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-19 09:47:13.413 pid=30892 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=33MB rss=128MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-19 09:46:48.053 pid=31298 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-19 09:46:43.942 pid=31207 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-19 09:46:40.485 pid=31025 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x:native reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-11-19 09:41:41.519 pid=25274 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=com.rfandango.haku_x reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=31MB rss=132MB description=null state=empty trace=null
+-- com.playdead.inside.full
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+-- com.libertyrecomp
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.libertyrecomp
+    Historical Process Exit for uid=10143
+        ApplicationExitInfo #0:
+          timestamp=2026-11-25 12:52:47.321 pid=23623 realUid=10143 packageUid=10143 definingUid=10143 user=0
+          process=com.libertyrecomp reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=33MB rss=127MB description=stop com.libertyrecomp due to from pid 2989 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-11-25 12:52:47.318 pid=23776 realUid=10143 packageUid=10143 definingUid=10143 user=0
+          process=com.libertyrecomp:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=1,6GB rss=1,8GB description=stop com.libertyrecomp due to from pid 2989 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-23 22:41:06.143 pid=4007 realUid=10143 packageUid=10143 definingUid=10143 user=0
+          process=com.libertyrecomp reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=4,4MB rss=85MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-19 23:48:12.854 pid=983 realUid=10143 packageUid=10143 definingUid=10143 user=0
+          process=com.libertyrecomp reason=9 (EXCESSIVE RESOURCE USAGE) subreason=7 (EXCESSIVE CPU USAGE) status=0
+          importance=400 pss=35MB rss=114MB description=excessive cpu 11760 during 300049 dur=3311372 limit=2 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-19 09:47:13.144 pid=29152 realUid=10143 packageUid=10143 definingUid=10143 user=0
+          process=com.libertyrecomp reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=37MB rss=110MB description=null state=empty trace=null
+-- org.mupen64plusae.v3.fzurita
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: org.mupen64plusae.v3.fzurita
+    Historical Process Exit for uid=10135
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:21:40.613 pid=6662 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=42MB rss=152MB description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-12 12:01:13.512 pid=6382 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=39MB rss=124MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-11 23:23:53.948 pid=6797 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=44MB rss=158MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-09 20:18:15.561 pid=6550 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=44MB rss=148MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-07 23:30:19.709 pid=6780 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=43MB rss=156MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-23 22:41:06.131 pid=6735 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=42MB rss=147MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-22 16:57:26.507 pid=6773 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=44MB rss=151MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-18 23:42:02.072 pid=6439 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=47MB rss=168MB description=stop com.google.android.gms due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-12 22:44:02.064 pid=6303 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=44MB rss=146MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-05 23:47:36.149 pid=6467 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=47MB rss=150MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-10-31 04:46:50.568 pid=6489 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=38MB rss=155MB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-10-18 00:00:12.462 pid=6685 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=43MB rss=148MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-01 00:42:45.231 pid=6851 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=39MB rss=142MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-09-30 21:58:30.240 pid=6442 realUid=10135 packageUid=10135 definingUid=10135 user=0
+          process=org.mupen64plusae.v3.fzurita reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=37MB rss=142MB description=too many empty state=empty trace=null
+-- xyz.aethersx2.android
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: xyz.aethersx2.android
+    Historical Process Exit for uid=10121
+        ApplicationExitInfo #0:
+          timestamp=2026-11-23 22:41:06.142 pid=4051 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=8,7MB rss=89MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-11-12 23:47:30.605 pid=13386 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=541MB rss=700MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-10-31 16:15:14.381 pid=4380 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=8,2MB rss=90MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-10-19 00:56:14.859 pid=18921 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=635MB rss=776MB description=stop xyz.aethersx2.android due to from pid 13506 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-10-19 00:53:38.884 pid=15793 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=526MB rss=668MB description=stop xyz.aethersx2.android due to from pid 13506 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-10-19 00:44:28.238 pid=6837 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=52MB rss=120MB description=stop xyz.aethersx2.android due to from pid 13506 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-10-11 23:46:41.288 pid=10449 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=353MB rss=194MB description=stop xyz.aethersx2.android due to from pid 1458 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-10-10 18:40:39.523 pid=24577 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=624MB rss=762MB description=stop xyz.aethersx2.android due to from pid 11250 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-10-10 15:59:21.314 pid=898 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=393MB rss=273MB description=stop xyz.aethersx2.android due to from pid 11250 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-10-08 21:11:52.573 pid=12456 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=490MB rss=326MB description=stop xyz.aethersx2.android due to from pid 11250 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-10-01 18:45:48.318 pid=30038 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=554MB rss=359MB description=stop xyz.aethersx2.android due to from pid 29014 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-10-01 16:03:29.191 pid=30209 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-09-18 00:49:12.665 pid=5260 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=69MB rss=115MB description=stop xyz.aethersx2.android due to from pid 2810 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-09-16 09:24:40.048 pid=27220 realUid=10121 packageUid=10121 definingUid=10121 user=0
+          process=xyz.aethersx2.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=71MB rss=164MB description=null state=empty trace=null
+-- dev.nxnative.android.peanuts
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: dev.nxnative.android.peanuts
+    Historical Process Exit for uid=10144
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:36:09.518 pid=17485 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=17MB rss=119MB description=stop dev.nxnative.android.peanuts due to from pid 3000 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-13 12:36:09.513 pid=17531 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=1,2GB rss=1,3GB description=stop dev.nxnative.android.peanuts due to from pid 3000 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-12 11:31:39.954 pid=6580 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=58MB rss=152MB description=stop dev.nxnative.android.peanuts due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-12 11:31:39.949 pid=6655 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=2,6GB rss=2,8GB description=stop dev.nxnative.android.peanuts due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-11 23:18:26.662 pid=8507 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=82MB rss=210MB description=stop dev.nxnative.android.peanuts due to from pid 2916 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-11 23:18:26.661 pid=8603 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:pack reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=44MB rss=98MB description=stop dev.nxnative.android.peanuts due to from pid 2916 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-11 23:18:26.657 pid=8627 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=1,4GB rss=1,5GB description=stop dev.nxnative.android.peanuts due to from pid 2916 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-11 23:17:45.965 pid=7212 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=120MB rss=246MB description=stop dev.nxnative.android.peanuts due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-09 22:11:17.451 pid=11631 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=65MB rss=147MB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-09 22:11:17.432 pid=13072 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=3,2GB rss=3,3GB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-09 21:14:17.657 pid=9996 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=51MB rss=146MB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-09 21:14:17.630 pid=10059 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=2,6GB rss=2,7GB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-09 20:26:54.014 pid=6894 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=51MB rss=146MB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-09 20:26:53.997 pid=6971 realUid=10144 packageUid=10144 definingUid=10144 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=2,9GB rss=3,0GB description=stop dev.nxnative.android.peanuts due to from pid 2873 state=empty trace=null
+-- org.ppsspp.ppsspp
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: org.ppsspp.ppsspp
+    Historical Process Exit for uid=10118
+        ApplicationExitInfo #0:
+          timestamp=2026-10-01 18:45:48.287 pid=322 realUid=10118 packageUid=10118 definingUid=10118 user=0
+          process=org.ppsspp.ppsspp reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=77MB rss=135MB description=stop org.ppsspp.ppsspp due to from pid 29014 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-09-16 09:31:02.212 pid=3852 realUid=10118 packageUid=10118 definingUid=10118 user=0
+          process=org.ppsspp.ppsspp reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=88MB rss=123MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-09-15 23:58:41.160 pid=21436 realUid=10118 packageUid=10118 definingUid=10118 user=0
+          process=org.ppsspp.ppsspp reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=60MB rss=143MB description=too many empty state=empty trace=null
+-- com.playstation.remoteplay
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+-- com.retroarch
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.retroarch
+    Historical Process Exit for uid=10113
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:08.224 pid=10347 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=6,1MB rss=85MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-07 23:42:55.933 pid=12744 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=6,9MB rss=85MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-23 22:41:06.141 pid=4721 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=6,0MB rss=89MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-22 17:05:10.606 pid=12345 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=6,2MB rss=86MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-19 00:01:28.711 pid=13350 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=6,1MB rss=81MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-13 00:40:55.134 pid=19167 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=157MB rss=255MB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-13 00:34:45.236 pid=11851 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-13 00:24:19.919 pid=9325 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-12 22:45:35.281 pid=8843 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=6,8MB rss=85MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-05 22:08:16.345 pid=7269 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=203MB rss=315MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-10-31 16:15:14.362 pid=7439 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=6,9MB rss=89MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-10-18 01:09:54.401 pid=27271 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=7,8MB rss=64MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-18 00:48:28.450 pid=22151 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=11
+          importance=100 pss=0,00 rss=0,00 description=crash state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-10-18 00:48:21.041 pid=21861 realUid=10113 packageUid=10113 definingUid=10113 user=0
+          process=com.retroarch reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=11
+          importance=100 pss=0,00 rss=0,00 description=crash state=empty trace=null
+-- com.devolverdigital.com.rtmi
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.devolverdigital.com.rtmi
+    Historical Process Exit for uid=10127
+        ApplicationExitInfo #0:
+          timestamp=2026-12-08 00:14:05.756 pid=6397 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=703MB rss=818MB description=stop com.devolverdigital.com.rtmi due to from pid 3242 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-11-25 09:57:54.400 pid=5072 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0,90GB rss=1,0GB description=stop com.devolverdigital.com.rtmi due to from pid 2989 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-20 00:05:33.736 pid=8035 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=720MB rss=819MB description=stop com.devolverdigital.com.rtmi due to from pid 31859 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-12 23:47:31.542 pid=15865 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=409MB rss=185MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-01 00:17:06.134 pid=14511 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=491MB rss=578MB description=stop com.devolverdigital.com.rtmi due to from pid 18804 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-10-31 16:23:37.407 pid=19739 realUid=10127 packageUid=10127 definingUid=10127 user=0
+          process=com.devolverdigital.com.rtmi reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=388MB rss=486MB description=stop com.devolverdigital.com.rtmi due to from pid 18804 state=empty trace=null
+-- xendroid.compose
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: xendroid.compose
+    Historical Process Exit for uid=10141
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 12:30:26.943 pid=10411 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=18MB rss=101MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-07 23:39:35.494 pid=12677 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=14MB rss=96MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-23 22:41:06.142 pid=4019 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=18MB rss=108MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-20 00:15:30.287 pid=8715 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose:emu reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=400 pss=1,5GB rss=1,8GB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-20 00:13:46.395 pid=7966 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose:emu reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=400 pss=1,3GB rss=1,6GB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-20 00:06:59.629 pid=31421 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=40MB rss=122MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-11-19 09:47:21.860 pid=32480 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose:emu reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0,00 rss=0,00 description=crash state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-11-19 09:47:17.835 pid=31901 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose:emu reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0,00 rss=0,00 description=crash state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-11-19 09:47:14.004 pid=31735 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose:emu reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=565MB rss=800MB description=crash state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-11-19 00:01:28.488 pid=13310 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=14MB rss=92MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-11-12 23:47:33.301 pid=28631 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=xendroid.compose reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=19MB rss=99MB description=null state=empty trace=null
+-- com.android.chrome
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: com.android.chrome
+    Historical Process Exit for uid=0
+        ApplicationExitInfo #0:
+          timestamp=2026-12-08 00:15:34.256 pid=29435 realUid=90017 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17 reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=102MB rss=173MB description=null state=empty trace=null
+    Historical Process Exit for uid=10078
+        ApplicationExitInfo #0:
+          timestamp=2026-12-14 00:33:29.186 pid=29014 realUid=90001 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-14 00:32:57.492 pid=19849 realUid=90007 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=170MB rss=329MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-14 00:32:57.490 pid=17151 realUid=10078 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome reason=8 (PERMISSION CHANGE) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=266MB rss=384MB description=one-time permission revoked state=72 bytes trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-14 00:32:57.486 pid=18573 realUid=10078 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:privileged_process0 reason=8 (PERMISSION CHANGE) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=73MB rss=223MB description=one-time permission revoked state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-14 00:32:02.854 pid=18557 realUid=90000 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=74MB rss=189MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-14 00:32:02.838 pid=19133 realUid=90003 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=56MB rss=176MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-14 00:25:35.804 pid=18951 realUid=90001 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=25MB rss=147MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-14 00:22:05.047 pid=20809 realUid=90013 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-14 00:22:04.875 pid=20787 realUid=90012 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-14 00:22:04.675 pid=20765 realUid=90011 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-14 00:22:04.473 pid=20743 realUid=90010 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-14 00:22:04.387 pid=20716 realUid=90009 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0,00 rss=0,00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-14 00:22:04.312 pid=20692 realUid=90008 packageUid=10078 definingUid=10078 user=0
+          process=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+-- org.es_de.frontend
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: org.es_de.frontend
+    Historical Process Exit for uid=10123
+        ApplicationExitInfo #0:
+          timestamp=2026-12-12 12:43:51.120 pid=14637 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=447MB rss=552MB description=stop org.es_de.frontend due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-12 11:57:59.210 pid=10647 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=449MB rss=555MB description=stop org.es_de.frontend due to from pid 2885 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-11-23 22:52:38.115 pid=22153 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=401MB rss=498MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-11-13 00:40:55.815 pid=5609 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=468MB rss=158MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-11-12 23:47:34.695 pid=29565 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=449MB rss=555MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-11-01 22:14:30.678 pid=20995 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=9,5MB rss=71MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-10-31 23:57:59.751 pid=14367 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0,00 rss=0,00 description=stop org.es_de.frontend due to from pid 18804 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-10-31 23:57:56.019 pid=14249 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0,00 rss=0,00 description=stop org.es_de.frontend due to from pid 18804 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-10-31 22:48:42.907 pid=21112 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=444MB rss=534MB description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-10-31 16:16:17.133 pid=14449 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=8,4MB rss=92MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-10-31 16:15:14.364 pid=7325 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=8,4MB rss=93MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-10-29 02:05:14.369 pid=26225 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=7,7MB rss=64MB description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-10-28 09:33:59.203 pid=25276 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=452MB rss=538MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-10-28 09:33:26.029 pid=17659 realUid=10123 packageUid=10123 definingUid=10123 user=0
+          process=org.es_de.frontend reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=443MB rss=524MB description=null state=empty trace=null
+-- com.odin.odinlauncher
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+-- io.wallpaperengine.weclient
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-12 14:50:33.125
+  package: io.wallpaperengine.weclient
+    Historical Process Exit for uid=10133
+        ApplicationExitInfo #0:
+          timestamp=2026-11-23 22:41:46.250 pid=13930 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-11-23 22:41:44.991 pid=3798 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=279MB rss=367MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-10-31 16:20:01.772 pid=17297 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-10-31 16:20:00.526 pid=4377 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=295MB rss=405MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-10-27 14:52:09.734 pid=17521 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-10-27 14:52:08.613 pid=4331 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=302MB rss=378MB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-10-21 08:36:13.917 pid=30200 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0,00 rss=0,00 description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-10-21 08:36:12.751 pid=1520 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=373MB rss=379MB description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-10-20 09:41:21.264 pid=29817 realUid=10133 packageUid=10133 definingUid=10133 user=0
+          process=io.wallpaperengine.weclient reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=407MB rss=517MB description=crash state=empty trace=null
+
+== recent kills (who closed what, newest last)
+12-14 00:21:19.713  2192  6880 I am_kill : [0,19631,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,isolated not needed]
+12-14 00:21:19.919  2192  6880 I am_kill : [0,19232,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,0,isolated not needed]
+12-14 00:21:51.880  2192  2425 I am_kill : [0,17002,com.google.android.apps.wellbeing,985,empty #17]
+12-14 00:21:51.883  2192  2425 I am_kill : [0,14628,system:ui,985,empty #18]
+12-14 00:21:51.899  2192  2425 I am_kill : [0,4313,com.android.externalstorage,995,empty #19]
+12-14 00:21:51.900  2192  2425 I am_kill : [0,10387,org.dolphinemu.dolphinemu,995,empty #20]
+12-14 00:22:04.312  2192  6132 I am_kill : [0,20692,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8,0,isolated not needed]
+12-14 00:22:04.387  2192  6132 I am_kill : [0,20716,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9,0,isolated not needed]
+12-14 00:22:04.473  2192  2947 I am_kill : [0,20743,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10,0,isolated not needed]
+12-14 00:22:04.675  2192  6132 I am_kill : [0,20765,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,0,isolated not needed]
+12-14 00:22:04.875  2192  6132 I am_kill : [0,20787,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,0,isolated not needed]
+12-14 00:22:05.047  2192  2947 I am_kill : [0,20809,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13,0,isolated not needed]
+12-14 00:23:43.234  2192  2192 I am_kill : [0,18365,com.android.deskclock,985,empty #17]
+12-14 00:25:21.849  2192  2220 I am_kill : [0,19112,com.android.providers.partnerbookmarks,975,empty #17]
+12-14 00:25:22.380  2192  2220 I am_kill : [0,18235,com.android.providers.calendar,985,empty #17]
+12-14 00:25:35.804  2192  2603 I am_kill : [0,18951,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,isolated not needed]
+12-14 00:28:21.704  2192  2220 I am_kill : [0,18785,com.apkvision.apps,985,empty #17]
+12-14 00:28:21.704  2192  2220 I am_kill : [0,18862,io.github.kalasyan.recompa,985,empty #18]
+12-14 00:28:21.704  2192  2220 I am_kill : [0,18093,com.google.android.partnersetup,995,empty #19]
+12-14 00:28:21.756  2192  2206 I am_kill : [0,16470,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,isolated not needed]
+12-14 00:31:51.284  2192  2220 I am_kill : [0,4883,com.google.android.gms.unstable,985,empty #17]
+12-14 00:31:54.932  2192  2220 I am_kill : [0,15479,com.google.process.gapps,985,empty #17]
+12-14 00:32:02.838  2192 14339 I am_kill : [0,19133,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,0,isolated not needed]
+12-14 00:32:02.854  2192 14339 I am_kill : [0,18557,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-14 00:32:57.486  2192  2391 I am_kill : [0,18573,com.android.chrome:privileged_process0,930,one-time permission revoked]
+12-14 00:32:57.490  2192  2391 I am_kill : [0,17151,com.android.chrome,910,one-time permission revoked]
+12-14 00:32:57.492  2192  2391 I am_kill : [0,19849,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7,0,isolated not needed]
+12-14 00:33:06.789  2192  2207 I am_kill : [0,14385,com.android.documentsui,700,stop com.android.documentsui due to from pid 3000]
+12-14 00:33:06.797  2192  2207 I am_kill : [0,28105,com.android.documentsui:com.android.documentsui.services,915,stop com.android.documentsui due to from pid 3000]
+12-14 00:33:29.186  2192  2514 I am_kill : [0,29014,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,isolated not needed]
+12-14 00:20:56.655  2192  2230 I ActivityManager: Process PhantomProcessRecord {4f800f 14496:14469:logcat/u0a142} died
+12-14 00:33:59.899   751   751 D lowmemorykiller: critical pressure event triggered
+12-14 00:33:59.900   751   751 E lowmemorykiller: zoneinfo_parse_node per-node stats not found in zone DMA32; moving to next zone
+12-14 00:33:59.900   751   751 E lowmemorykiller: calc_zone_watermarks pgskip_deltas_val: 0 pgskip_deltas[PGSKIP_IDX(i++)]: 0
+12-14 00:33:59.900   751   751 D lowmemorykiller: Not killing for critical pressure event trigger
+12-14 00:33:59.900   751   751 D lowmemorykiller: medium pressure event triggered
+12-14 00:33:59.901   751   751 D lowmemorykiller: Ignoring medium pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.001   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.001   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.101   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.102   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.202   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.202   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.302   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.303   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.403   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.403   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.503   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.504   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.604   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.604   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.704   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.705   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.805   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.805   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+12-14 00:34:00.905   751   751 D lowmemorykiller: critical pressure event polling check
+12-14 00:34:00.906   751   751 D lowmemorykiller: Ignoring critical pressure event; system is not in reclaim or compaction and no refaults
+
+== the window, last time (with timings)
+12-14 00:26:09 the window, from /sdcard/Download/AYNRAMSCRIPT
+waited for the search for a newer copy: 6 ms, app_process started at clock 4326182
+window open until the answer: 42838 ms
+  +0 ms main, clock 4326484
+  +71 ms fonts loaded
+  +239 ms settings provider true
+  +245 ms dark mode true
+  +245 ms context android
+  +286 ms 41 apps
+  +286 ms building the window
+  +304 ms search bar ok
+  +338 ms list ok
+  +341 ms views ready
+  +357 ms window type 2017 shown
+  +469 ms window focus true
+  +469 ms window type 2017 has focus, staying with it
+  +469 ms waiting for an answer
+  +623 ms icons loaded
+
+== log
+12-13 12:25:54 start v9.0 8gb plus=1 zone=normal restore=1 uid=0 pid=11819 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-13 12:25:54 ram 7363628kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher org.chromium.webapk.ac6961b2a4513057d_v2 come.nanodata.armsx2 org.dolphinemu.dolphinemu com.github.stenzek.duckstation dev.eden.eden_emulator dev.eden.eden_emulator.nightly app.gamenative com.nvidia.geforcenow com.rfandango.haku_x com.playdead.inside.full com.libertyrecomp org.mupen64plusae.v3.fzurita xyz.aethersx2.android dev.nxnative.android.peanuts org.ppsspp.ppsspp com.playstation.remoteplay com.retroarch com.devolverdigital.com.rtmi xendroid.compose
+12-13 12:25:54 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 302508kB
+12-13 12:25:55 org.dolphinemu.dolphinemu started (pid 10387): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-13 12:25:55 hb free 285588kB filecache 3161088kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 normal_free 285084kB io_some10 0.00
+12-13 12:25:55 drop(cache): free 285588kB -> 2132988kB  filecache 3161088kB -> 1324600kB  psi_full10 0.00 normal_free 286160kB
+12-13 12:26:15 stopped (pid 11819)
+12-13 12:26:15 start v9.0 8gb plus=1 zone=normal restore=1 uid=0 pid=12220 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-13 12:26:15 ram 7363628kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher org.chromium.webapk.ac6961b2a4513057d_v2 come.nanodata.armsx2 org.dolphinemu.dolphinemu com.github.stenzek.duckstation dev.eden.eden_emulator dev.eden.eden_emulator.nightly app.gamenative com.nvidia.geforcenow com.rfandango.haku_x com.playdead.inside.full com.libertyrecomp org.mupen64plusae.v3.fzurita xyz.aethersx2.android dev.nxnative.android.peanuts org.ppsspp.ppsspp com.playstation.remoteplay com.retroarch com.devolverdigital.com.rtmi xendroid.compose
+12-13 12:26:15 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 2023940kB
+12-13 12:26:37 stopped (pid 12220)
+12-13 12:26:38 start v9.0 8gb plus=1 zone=normal restore=1 uid=0 pid=12569 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-13 12:26:38 ram 7363628kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher org.chromium.webapk.ac6961b2a4513057d_v2 come.nanodata.armsx2 org.dolphinemu.dolphinemu com.github.stenzek.duckstation dev.eden.eden_emulator dev.eden.eden_emulator.nightly app.gamenative com.nvidia.geforcenow com.rfandango.haku_x com.playdead.inside.full com.libertyrecomp org.mupen64plusae.v3.fzurita xyz.aethersx2.android dev.nxnative.android.peanuts org.ppsspp.ppsspp com.playstation.remoteplay com.retroarch com.devolverdigital.com.rtmi xendroid.compose
+12-13 12:26:38 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 1975012kB
+12-14 00:26:10 stopped (pid 12569)
+12-14 00:26:10 start v9.0 8gb plus=1 zone=normal restore=1 uid=0 pid=23745 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-14 00:26:10 ram 7363628kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher org.chromium.webapk.ac6961b2a4513057d_v2 come.nanodata.armsx2 org.dolphinemu.dolphinemu com.github.stenzek.duckstation dev.eden.eden_emulator dev.eden.eden_emulator.nightly app.gamenative com.nvidia.geforcenow com.rfandango.haku_x com.playdead.inside.full com.libertyrecomp org.mupen64plusae.v3.fzurita xyz.aethersx2.android dev.nxnative.android.peanuts org.ppsspp.ppsspp com.playstation.remoteplay com.retroarch com.devolverdigital.com.rtmi xendroid.compose com.android.chrome org.es_de.frontend com.odin.odinlauncher io.wallpaperengine.weclient
+12-14 00:26:10 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 216072kB
+12-14 00:26:12 com.android.chrome started (pid 17151): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-14 00:26:12 hb free 202136kB filecache 2779700kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 normal_free 202136kB io_some10 0.00
+12-14 00:26:12 drop(cache): free 202136kB -> 1771004kB  filecache 2779700kB -> 1213860kB  psi_full10 0.00 normal_free 202136kB
+12-14 00:27:14 hb free 636144kB filecache 1468252kB psi_full10 0.00 stall 12ms drops 1 offline_blocks 0 normal_free 636144kB io_some10 0.01
+12-14 00:27:51 drop(low): free 508756kB -> 764320kB  filecache 1471460kB -> 1214756kB  psi_full10 0.00 normal_free 508756kB
+12-14 00:28:40 org.dolphinemu.dolphinemu started (pid 24384): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-14 00:28:40 hb free 493320kB filecache 1426748kB psi_full10 0.00 stall 0ms drops 2 offline_blocks 0 normal_free 493320kB io_some10 0.51
+12-14 00:28:40 drop(low): free 493320kB -> 706620kB  filecache 1426748kB -> 1209584kB  psi_full10 0.00 normal_free 492592kB
+12-14 00:29:35 drop(low): free 339032kB -> 457844kB  filecache 1340732kB -> 1215588kB  psi_full10 0.00 normal_free 339032kB
+12-14 00:29:41 hb free 456844kB filecache 1217352kB psi_full10 0.00 stall 50ms drops 4 offline_blocks 0 normal_free 456844kB io_some10 0.00
+12-14 00:30:42 hb free 374468kB filecache 1226896kB psi_full10 0.00 stall 13ms drops 4 offline_blocks 0 normal_free 374468kB io_some10 0.00
+12-14 00:31:43 hb free 389836kB filecache 1238648kB psi_full10 0.00 stall 1ms drops 4 offline_blocks 0 normal_free 389836kB io_some10 0.08
+12-14 00:31:52 com.android.chrome started (pid 17151): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-14 00:32:17 org.dolphinemu.dolphinemu started (pid 24384): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-14 00:33:34 com.android.chrome started (pid 28866): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-14 00:33:34 hb free 182740kB filecache 1551892kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 normal_free 182740kB io_some10 0.36
+12-14 00:33:35 drop(floor): free 182740kB -> 539864kB  filecache 1551892kB -> 1195644kB  psi_full10 0.00 normal_free 182488kB
