@@ -24,7 +24,7 @@
 #                  5 the decision   6 acting   7 only one copy   8 the notification
 #                  9 the main loop
 
-VERSION=9.1
+VERSION=9.2
 umask 022                         # the log has to be readable over adb
 
 # ---- 1. Paths -------------------------------------------------------------------------
@@ -376,9 +376,9 @@ online_parked_blocks() {
 # plus, second part (PLUS_ZONE=normal only): blocks that are already on in the Movable
 # zone, as after a fresh boot or once the driver switched them on, are moved to Normal one
 # at a time: switched off, which makes the kernel move their data elsewhere, and switched
-# back on as Normal. The lowest 8 blocks of the Movable zone (1 GB with the 128 MB blocks
-# of the Thor) stay as they are; the driver never parks those either. A block the kernel
-# refuses to switch off stays where it is. -> $moved_normal, $move_refused
+# back on as Normal. Only the lowest block of the Movable zone stays as it is, so the way
+# back still finds where the Movable zone starts, and gives the rest back as usual. A block
+# the kernel refuses to switch off stays where it is. -> $moved_normal, $move_refused
 move_movable_blocks() {
   moved_normal=0; move_refused=0
   [ "$PLUS_ZONE" = normal ] || return 0
@@ -387,8 +387,8 @@ move_movable_blocks() {
              read -r state < "$block/state"; read -r zones < "$block/valid_zones"
              [ "$state" = online ] && [ "$zones" = Movable ] && echo "${block##*/memory}"
            done | sort -n)
-  [ $# -gt 8 ] || return 0
-  shift 8
+  [ $# -gt 1 ] || return 0
+  shift
   for n in "$@"; do
     if block_off "$n" online_movable; then
       if { echo online_kernel > "$MEMSYS/memory$n/state"; } 2>/dev/null; then

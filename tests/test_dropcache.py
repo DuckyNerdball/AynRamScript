@@ -411,16 +411,16 @@ def loop_tests(shell):
     clean(e)
 
     # T21c plus with no parked blocks (fresh boot): Movable blocks that are on are moved to
-    # Normal one by one, except the lowest 8; a block the kernel refuses stays as it was
+    # Normal one by one, except the lowest one; a block the kernel refuses stays as it was
     e = Env(free=3 * GB)
     e.blocks = {n: ("online", "Movable") for n in range(352, 364)}
     e.blocks[362] = ("online", "Movable", "ro")
     e.blocks[200] = ("online", "Normal")
     e = run(e, 30, args=("plus",), shell=shell)
     st_ = {n: open(os.path.join(e.wd, "sys", f"memory{n}", "state")).read().strip() for n in range(352, 364)}
-    check("T21c plus on a fresh boot: on Movable blocks above the lowest 8 move to Normal, a refused one stays" + sfx,
-          all(st_[n] == "online" for n in range(352, 360)) and st_[360] == st_[361] == st_[363] == "online_kernel"
-          and st_[362] == "online" and "moved 3 from Movable to Normal (1 refused)" in e.log and not e.stderr.strip(),
+    check("T21c plus on a fresh boot: on Movable blocks above the lowest one move to Normal, a refused one stays" + sfx,
+          st_[352] == "online" and all(st_[n] == "online_kernel" for n in range(353, 364) if n != 362)
+          and st_[362] == "online" and "moved 10 from Movable to Normal (1 refused)" in e.log and not e.stderr.strip(),
           f"states={st_} log={[l for l in e.log.splitlines() if 'moved' in l]} err={e.stderr.strip()[:80]}")
     clean(e)
 
@@ -460,25 +460,24 @@ def loop_tests(shell):
     def states(wd, ns):
         return {n: open(os.path.join(wd, "sys", f"memory{n}", "state")).read().strip() for n in ns}
     e = Env(free=3 * GB)
-    e.blocks = {200: ("online", "Normal")}
-    e.blocks.update({n: ("online", "Movable") for n in range(352, 360)})
-    e.blocks.update({n: ("online", "Normal") for n in range(360, 368)})
+    e.blocks = {200: ("online", "Normal"), 352: ("online", "Movable")}
+    e.blocks.update({n: ("online", "Normal") for n in range(353, 368)})
     e.blocks[368] = ("online", "Normal", "ro")
     e.at(60.0, lambda s: setattr(s, "alive", False))
     e.at(200.0, lambda s: os.chmod(os.path.join(s.wd, "sys", "memory368", "state"), 0o644))
     e = run(e, 500, args=("plus",), shell=shell)
-    st_ = states(e.wd, [200, 352, 359, *range(360, 369)])
+    st_ = states(e.wd, [200, 352, *range(353, 369)])
     closed = [l for l in e.log.splitlines() if " closed: " in l]
     retry = [l for l in e.log.splitlines() if "retry:" in l]
     t_closed = int(closed[0].split()[0][2:]) - 100000 if closed else None
     t_retry = int(retry[0].split()[0][2:]) - 100000 if retry else None
     calls = read(J(e.wd, "dropall_calls")).split()
-    check("T26 way back: one check after the app closed, freed first, 8 blocks back, the refused one tried again 10 checks later" + sfx,
-          closed and "com.droiddeck.launcher closed: put 8 blocks back in Movable (1 refused, they stay in Normal)" in closed[0]
+    check("T26 way back: one check after the app closed, freed first, 15 blocks back, the refused one tried again 10 checks later" + sfx,
+          closed and "com.droiddeck.launcher closed: put 15 blocks back in Movable (1 refused, they stay in Normal)" in closed[0]
           and 80 <= t_closed <= 100 and retry and "put 1 more blocks back in Movable (0 still in Normal)" in retry[0]
           and 370 <= t_retry <= 410 and len(retry) == 1 and calls == ["dropall"]
-          and all(st_[n] == "online_movable" for n in range(360, 369))
-          and st_[200] == st_[352] == st_[359] == "online" and "restore=1" in e.log and not e.stderr.strip(),
+          and all(st_[n] == "online_movable" for n in range(353, 369))
+          and st_[200] == st_[352] == "online" and "restore=1" in e.log and not e.stderr.strip(),
           f"closed={closed} t={t_closed} retry={retry} t={t_retry} calls={calls} states={st_} err={e.stderr.strip()[:80]}")
     clean(e)
 
@@ -503,21 +502,20 @@ def loop_tests(shell):
     # T26f stopped before the way back (the app closed at 60 s, the RAM would go back at
     # 80-100 s, the stop comes at 70 s): the RAM goes back on the way out, freed first
     e = Env(free=3 * GB)
-    e.blocks = {200: ("online", "Normal")}
-    e.blocks.update({n: ("online", "Movable") for n in range(352, 360)})
-    e.blocks.update({n: ("online", "Normal") for n in range(360, 368)})
+    e.blocks = {200: ("online", "Normal"), 352: ("online", "Movable")}
+    e.blocks.update({n: ("online", "Normal") for n in range(353, 368)})
     e.at(60.0, lambda s: setattr(s, "alive", False))
     e = run(e, 70, args=("plus",), shell=shell)
-    st_ = states(e.wd, [200, 352, 359, *range(360, 368)])
+    st_ = states(e.wd, [200, 352, *range(353, 368)])
     lines = e.log.splitlines()
     gone = [l for l in lines if "stopped: put" in l]
     calls = read(J(e.wd, "dropall_calls")).split()
     check("T26f stopped before the way back: the RAM goes back on the way out, freed first" + sfx,
-          gone and "stopped: put 8 blocks back in Movable (0 refused)" in gone[0]
+          gone and "stopped: put 15 blocks back in Movable (0 refused)" in gone[0]
           and lines.index(gone[0]) > max(i for i, l in enumerate(lines) if l.endswith(" stopped"))
           and not any(" closed: " in l for l in lines) and calls == ["dropall"]
-          and all(st_[n] == "online_movable" for n in range(360, 368))
-          and st_[200] == st_[352] == st_[359] == "online" and e.exit == 0 and not e.lock_left and not e.stderr.strip(),
+          and all(st_[n] == "online_movable" for n in range(353, 368))
+          and st_[200] == st_[352] == "online" and e.exit == 0 and not e.lock_left and not e.stderr.strip(),
           f"gone={gone} calls={calls} states={st_} exit={e.exit} err={e.stderr.strip()[:80]}")
     clean(e)
 
