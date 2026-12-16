@@ -1,0 +1,501 @@
+AYNRAMSCRIPT report, 2026-12-16 12:04:08
+
+== state
+running (pid 8641)
+last start: plus
+autostart: on
+installed: VERSION=9.2 TUNING=16gb
+
+== device
+ro.product.manufacturer=AYN
+ro.product.model=AYN Thor
+ro.product.device=kalama
+ro.build.display.id=Thor_V1.0.0.492_20261211_194829_user
+ro.build.version.release=13
+ro.soc.model=QCS8550
+
+== memory
+MemTotal:       15621188 kB
+MemFree:        11444324 kB
+MemAvailable:   12789760 kB
+Cached:          1284304 kB
+SwapCached:         3368 kB
+Active(file):     358720 kB
+Inactive(file):   779200 kB
+SwapTotal:       4194300 kB
+SwapFree:        3710972 kB
+some avg10=0.00 avg60=0.00 avg300=0.00 total=253161
+full avg10=0.00 avg60=0.00 avg300=0.00 total=185169
+memory blocks: 128, offline: 0
+boot memory settings: mem=12587761664B memhp_default_state=online movable_node 
+memory blocks by state and zones:
+     27 online Movable
+    101 online Normal
+
+== zones and watermarks (what lmkd compares free memory with)
+Node 0, zone    DMA32
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+Node 0, zone   Normal
+  pages free     2016963
+        min      2679
+        low      10834
+        high     18989
+        present  3237024
+        managed  3020561
+        protection: (0, 0, 27648)
+      nr_free_cma  100026
+Node 0, zone  Movable
+  pages free     839422
+        min      784
+        low      3172
+        high     5560
+        present  884736
+        managed  884736
+        protection: (0, 0, 0)
+      nr_free_cma  0
+watermark_scale_factor=27 min_free_kbytes=13859
+-- vendor lmkd settings
+Name="ro.lmk.kill_heaviest_task_dup" Value="true"
+Name="ro.lmk.kill_timeout_ms_dup" Value="100"
+Name="ro.lmk.thrashing_threshold" Value="30"
+Name="ro.lmk.thrashing_decay" Value="5"
+Name="ro.lmk.nstrat_low_swap" Value="10"
+Name="ro.lmk.nstrat_psi_partial_ms" Value="70"
+Name="ro.lmk.nstrat_psi_complete_ms" Value="70"
+Name="ro.lmk.psi_scrit_complete_stall_ms" Value="400"
+Name="ro.lmk.nstrat_wmark_boost_factor" Value="4"
+Name="ro.lmk.enable_preferred_apps" Value="true"
+Name="ro.lmk.enable_userspace_lmk" Value="true"
+
+== graphics memory (what can keep the RAM from going back)
+freed graphics memory kept in the pools: 515176 kB
+DMA-BUF:   272,548K (    9,384K mapped +   263,164K unmapped)
+DMA-BUF Heaps:   272,548K
+DMA-BUF Heaps pool:   533,664K
+      GPU:         0K
+ Lost RAM:   400,955K
+     ZRAM:   111,688K physical used for   463,872K in swap (4,194,300K total swap)
+
+== developer options and what Android may close
+development_settings_enabled=1
+settings_enable_monitor_phantom_procs=false
+always_finish_activities=0
+max_phantom_processes=null
+
+== dropcache.conf
+# Optional settings. The menu that opens when you start the script writes APPS and
+# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
+# in the same folder (if the menu has not made it yet), remove the # in front of the line
+# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Delete dropcache.conf to go back to the defaults.
+
+# Apps to watch, by package name, separated by commas. The script only acts while one of
+# them is open. The default is DroidDeck, the only one tested. The second name below
+# is a made-up example. The menu writes this line for you.
+
+# Start by itself after every reboot: on or off. The menu writes this line for you.
+
+# The menu at the start: on (the default) or off. With off, the start files start right
+# away with the apps and autostart set above. Remove the line to get the menu back.
+#WINDOW=off
+
+# The notification while the script runs: on (the default) or off. Tap it to open the
+# menu, swipe it away to close the script completely.
+#NOTIFY=off
+
+# Limits in MB. Leave them alone unless you know why you are changing one.
+# The numbers shown are the ones for 16 GB of RAM. The log line that starts with "ram"
+# shows the values in use on your device.
+#
+# Rule "cache": free memory is below HIGH_MB and more than CAP_MB of new cache is there.
+#HIGH_MB=2560
+#CAP_MB=768
+# Rule "low": free memory is below LOW_MB and at least LOW_NEW_MB of new cache is there.
+#LOW_MB=1024
+#LOW_NEW_MB=128
+# Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
+#FLOOR_MB=384
+#FLOOR_NEW_MB=64
+
+# Two extras, off unless you switch them on here. They come from real logs but have only
+# been tried in one short session.
+# Check every second, instead of every 3, while free memory is below LOW_MB:
+#FAST_POLL=1
+# Do not repeat a drop that freed less than this many MB for the same files:
+#REREAD_MB=128
+
+# Where dropcache_run_plus.sh puts the parked RAM. normal (the default) is the zone the GPU
+# can take memory from; RAM that is already on in the Movable zone is moved there too.
+# movable is how it was up to 8.1: the RAM is switched on, but only app data and file cache
+# can use it.
+#PLUS_ZONE=movable
+
+# Once the watched app is closed, dropcache_run_plus.sh gives that RAM back to the Movable
+# zone, where Qualcomm's power saving can park it again while the handheld sleeps.
+# 0 keeps it in the Normal zone until a reboot, as in 8.2.
+#PLUS_RESTORE=0
+APPS=com.droiddeck.launcher,dev.eden.eden_emulator.nightly
+AUTOSTART=on
+
+== why Android last closed the watched apps
+-- com.droiddeck.launcher
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-16 11:54:35.969
+  package: com.droiddeck.launcher
+    Historical Process Exit for uid=10145
+        ApplicationExitInfo #0:
+          timestamp=2026-12-16 12:03:14.770 pid=7785 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=238MB rss=379MB description=stop com.droiddeck.launcher due to from pid 3100 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-16 11:57:37.492 pid=5413 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=42MB rss=136MB description=stop com.droiddeck.launcher due to from pid 3056 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-16 09:03:43.880 pid=20435 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g39 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=12MB rss=102MB description=stop com.droiddeck.launcher due to from pid 3014 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-16 09:03:43.873 pid=27009 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g23 reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop com.droiddeck.launcher due to from pid 3014 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-16 09:03:43.868 pid=14439 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=338MB rss=486MB description=stop com.droiddeck.launcher due to from pid 3014 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-16 09:03:40.082 pid=17080 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g0 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0.90MB rss=3.6MB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-16 09:03:40.056 pid=17344 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g8 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=5.5MB rss=14MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-16 09:03:40.053 pid=17310 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g6 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=3.3MB rss=9.1MB description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-16 09:03:40.050 pid=17242 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g4 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=1.3MB rss=5.9MB description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-16 09:03:40.049 pid=17273 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g5 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=841KB rss=4.1MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-16 09:03:40.025 pid=17218 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g3 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=750KB rss=4.0MB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-16 09:03:39.818 pid=17452 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g7 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=60MB rss=78MB description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-16 09:03:39.790 pid=17877 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g20 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=1
+          importance=100 pss=0.94MB rss=4.9MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-16 09:03:39.787 pid=17502 realUid=10145 packageUid=10145 definingUid=10145 user=0
+          process=com.droiddeck.launcher:g10 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=1
+          importance=100 pss=67MB rss=126MB description=null state=empty trace=null
+-- dev.eden.eden_emulator.nightly
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-16 11:54:35.969
+  package: dev.eden.eden_emulator.nightly
+    Historical Process Exit for uid=10142
+        ApplicationExitInfo #0:
+          timestamp=2026-12-16 11:57:37.587 pid=4375 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=29MB rss=128MB description=stop dev.eden.eden_emulator.nightly due to from pid 3056 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-16 11:44:42.125 pid=7397 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=30MB rss=122MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-16 08:42:23.914 pid=6795 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=5.6GB rss=8.0GB description=stop dev.eden.eden_emulator.nightly due to from pid 3014 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-16 07:41:08.326 pid=28646 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=28MB rss=122MB description=stop dev.eden.eden_emulator.nightly due to from pid 2767 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-16 07:31:29.303 pid=27524 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=5.6GB rss=7.9GB description=stop dev.eden.eden_emulator.nightly due to from pid 2991 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-14 07:46:30.237 pid=8843 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=29MB rss=121MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-11 14:10:47.164 pid=18913 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=31MB rss=120MB description=stop dev.eden.eden_emulator.nightly due to from pid 2758 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-11 10:11:23.592 pid=6683 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=28MB rss=120MB description=stop dev.eden.eden_emulator.nightly due to from pid 2877 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-11 08:51:24.507 pid=17939 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=28MB rss=119MB description=stop dev.eden.eden_emulator.nightly due to from pid 2877 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-11 08:22:45.072 pid=32626 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=30MB rss=120MB description=stop dev.eden.eden_emulator.nightly due to from pid 2877 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-10 10:29:49.710 pid=10751 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=5.0GB rss=5.1GB description=stop dev.eden.eden_emulator.nightly due to from pid 3060 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-10 10:23:53.868 pid=8350 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=4.6GB rss=4.7GB description=stop dev.eden.eden_emulator.nightly due to from pid 3060 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-10 10:19:00.044 pid=7927 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=181MB rss=316MB description=stop dev.eden.eden_emulator.nightly due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-10 07:27:06.592 pid=11695 realUid=10142 packageUid=10142 definingUid=10142 user=0
+          process=dev.eden.eden_emulator.nightly reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=31MB rss=122MB description=too many empty state=empty trace=null
+
+== recent kills (who closed what, newest last)
+12-16 11:57:37.362  2316  3181 I am_kill : [0,5207,com.aure.clustertune,925,stop com.aure.clustertune due to from pid 3056]
+12-16 11:57:37.371  2316  5404 I am_kill : [0,6243,rip.moth.cocoonshell,935,stop rip.moth.cocoonshell due to from pid 3056]
+12-16 11:57:37.384  2316  5404 I am_kill : [0,6181,org.localsend.localsend_app,935,stop org.localsend.localsend_app due to from pid 3056]
+12-16 11:57:37.397  2316  7174 I am_kill : [0,6091,io.github.asa07_salihg.petds,935,stop io.github.asa07_salihg.petds due to from pid 3056]
+12-16 11:57:37.410  2316  5404 I am_kill : [0,6039,dev.imranr.obtainium,250,stop dev.imranr.obtainium due to from pid 3056]
+12-16 11:57:37.421  2316  3181 I am_kill : [0,5813,com.med.sleepmanager,200,stop com.med.sleepmanager due to from pid 3056]
+12-16 11:57:37.441  2316  3181 I am_kill : [0,5955,com.urbandroid.kinestop,945,stop com.urbandroid.kinestop due to from pid 3056]
+12-16 11:57:37.457  2316  3593 I am_kill : [0,5689,com.google.android.verifier,945,stop com.google.android.verifier due to from pid 3056]
+12-16 11:57:37.467  2316  7175 I am_kill : [0,5897,com.moonbench.bifrost,945,stop com.moonbench.bifrost due to from pid 3056]
+12-16 11:57:37.478  2316  3593 I am_kill : [0,5444,com.digibites.accubattery,200,stop com.digibites.accubattery due to from pid 3056]
+12-16 11:57:37.485  2316  3593 I am_kill : [0,5521,com.retroarch.aarch64,945,stop com.retroarch.aarch64 due to from pid 3056]
+12-16 11:57:37.492  2316  3593 I am_kill : [0,5413,com.droiddeck.launcher,945,stop com.droiddeck.launcher due to from pid 3056]
+12-16 11:57:37.519  2316  2753 I am_kill : [0,4919,com.esde.companion,945,stop com.esde.companion due to from pid 3056]
+12-16 11:57:37.520  2316  2753 I am_kill : [0,5114,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-16 11:57:37.531  2316  2880 I am_kill : [0,5216,info.cemu.cemu,955,stop info.cemu.cemu due to from pid 3056]
+12-16 11:57:37.540  2316  7175 I am_kill : [0,5094,it.ottaviomiele.chd,965,stop it.ottaviomiele.chd due to from pid 3056]
+12-16 11:57:37.550  2316  7175 I am_kill : [0,4975,dev.eden.eden_emulator,985,stop dev.eden.eden_emulator due to from pid 3056]
+12-16 11:57:37.553  2316  7175 I am_kill : [0,4897,org.vita3k.emulator,985,stop org.vita3k.emulator due to from pid 3056]
+12-16 11:57:37.574  2316  4829 I am_kill : [0,4531,org.dolphinemu.dolphinemu,999,stop org.dolphinemu.dolphinemu due to from pid 3056]
+12-16 11:57:37.587  2316  3600 I am_kill : [0,4375,dev.eden.eden_emulator.nightly,999,stop dev.eden.eden_emulator.nightly due to from pid 3056]
+12-16 11:58:15.502  2316  2359 I am_kill : [0,5467,com.android.chrome,965,cached idle & background restricted]
+12-16 11:59:20.272  2316  2359 I am_kill : [0,6497,com.android.vending:quick_launch,915,cached idle & background restricted]
+12-16 11:59:32.390  2316  2359 I am_kill : [0,5075,com.android.vending,905,cached idle & background restricted]
+12-16 11:59:40.606  2316  2359 I am_kill : [0,7766,it.ottaviomiele.chd,945,cached idle & background restricted]
+12-16 12:00:32.452  2316  2359 I am_kill : [0,5663,com.android.vending:background,905,cached idle & background restricted]
+12-16 12:03:14.770  2316  2586 I am_kill : [0,7785,com.droiddeck.launcher,700,stop com.droiddeck.launcher due to from pid 3100]
+12-16 11:56:54.423  2316  2361 I ActivityManager: Connection with lmkd established
+
+== the window, last time (with timings)
+12-16 11:58:37 the window, from /sdcard/Download/AYNRAMSCRIPT
+waited for the search for a newer copy: 22 ms, app_process started at clock 18707277
+window open until the answer: 9815 ms
+  +0 ms main, clock 18707589
+  +82 ms fonts loaded
+  +171 ms settings provider true
+  +179 ms dark mode false
+  +179 ms context android
+  +214 ms 47 apps
+  +214 ms building the window
+  +226 ms search bar ok
+  +259 ms list ok
+  +271 ms views ready
+  +284 ms window type 2017 shown
+  +561 ms window focus true
+  +561 ms window type 2017 has focus, staying with it
+  +562 ms waiting for an answer
+  +728 ms icons loaded
+
+== log
+12-14 11:20:22 update: 9.0 -> 9.1 (16gb package)
+12-14 11:20:32 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=17563 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=8
+12-14 11:20:32 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher
+12-14 11:20:32 lmkd line 682288kB = boost 4 x (high 18067 + protection 24576 pages), free outside Movable 1959020kB
+12-14 11:23:05 closed (notification swiped away)
+12-16 07:26:53 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=27390 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=8
+12-16 07:26:53 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 07:26:53 lmkd line 682288kB = boost 4 x (high 18067 + protection 24576 pages), free outside Movable 1440676kB
+12-16 07:27:26 dev.eden.eden_emulator.nightly started (pid 27524): onlined 8 blocks as Normal and 0 as Movable, moved 16 from Movable to Normal (0 refused), offline now 0
+12-16 07:27:26 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 3349308kB
+12-16 07:27:26 hb free 4395880kB filecache 7704300kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 802792kB normal_free 3348816kB io_some10 1.67
+12-16 07:28:04 drop(floor): free 277384kB -> 7090188kB  filecache 7798292kB -> 911232kB  psi_full10 0.00 pools 862976kB normal_free 190976kB
+12-16 07:28:28 hb free 6071860kB filecache 1464436kB psi_full10 0.00 stall 20ms drops 1 offline_blocks 0 pools 830208kB normal_free 6064328kB io_some10 5.80
+12-16 07:29:29 hb free 5143640kB filecache 1873888kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 819520kB normal_free 5139888kB io_some10 0.07
+12-16 07:30:29 hb free 4827536kB filecache 1906364kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 819520kB normal_free 4823784kB io_some10 0.00
+12-16 07:31:29 hb free 7556612kB filecache 1915732kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 764944kB normal_free 6644360kB io_some10 0.00
+12-16 07:32:05 dev.eden.eden_emulator.nightly closed: put 23 blocks back in Movable (1 refused, they stay in Normal), graphics pools 760 -> 0 MB
+12-16 07:32:05 lmkd line 797648kB = boost 4 x (high 18109 + protection 31744 pages), free outside Movable 8468644kB
+12-16 07:32:38 com.droiddeck.launcher started (pid 26904): onlined 0 blocks as Normal and 0 as Movable, moved 23 from Movable to Normal (0 refused), offline now 0
+12-16 07:32:38 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 10791088kB
+12-16 07:32:38 hb free 10947684kB filecache 1206052kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 554224kB normal_free 10791372kB io_some10 1.06
+12-16 07:33:39 hb free 8775720kB filecache 2498572kB psi_full10 0.00 stall 1ms drops 1 offline_blocks 0 pools 269960kB normal_free 8771096kB io_some10 0.44
+12-16 07:34:25 com.droiddeck.launcher:g36 started (pid 302): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 07:34:40 hb free 3094884kB filecache 5955188kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 226752kB normal_free 3091268kB io_some10 0.68
+12-16 07:34:44 drop(cache): free 2001300kB -> 5651876kB  filecache 6262176kB -> 2089880kB  psi_full10 0.00 pools 316480kB normal_free 1997684kB
+12-16 07:35:18 drop(cache): free 2262292kB -> 3613356kB  filecache 3023796kB -> 1669696kB  psi_full10 0.00 pools 510240kB normal_free 2258428kB
+12-16 07:35:42 hb free 2550240kB filecache 2445868kB psi_full10 0.00 stall 49ms drops 3 offline_blocks 0 pools 502928kB normal_free 2546624kB io_some10 0.38
+12-16 07:36:39 drop(cache): free 2463120kB -> 3255172kB  filecache 2465504kB -> 1670688kB  psi_full10 0.00 pools 502928kB normal_free 2459504kB
+12-16 07:36:42 hb free 3237864kB filecache 1675340kB psi_full10 0.00 stall 52ms drops 4 offline_blocks 0 pools 513872kB normal_free 3234248kB io_some10 0.00
+12-16 07:36:49 com.droiddeck.launcher:g37 started (pid 327): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 07:36:55 com.droiddeck.launcher:g25 started (pid 3056): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 07:37:43 hb free 6106868kB filecache 2118836kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 689760kB normal_free 5675104kB io_some10 0.00
+12-16 07:38:25 com.droiddeck.launcher started (pid 4319): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 07:38:43 hb free 6575928kB filecache 2122260kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 768424kB normal_free 5818580kB io_some10 0.03
+12-16 07:39:29 closed (notification swiped away)
+12-16 07:39:36 stopped: put 19 blocks back in Movable (5 refused, they stay in Normal), graphics pools 770 -> 0 MB
+12-16 07:39:36 lmkd line 746192kB = boost 4 x (high 18989 + protection 27648 pages), free outside Movable 9016992kB
+12-16 07:49:21 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=7990 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 07:49:21 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 07:49:21 lmkd line 746192kB = boost 4 x (high 18989 + protection 27648 pages), free outside Movable 8808680kB
+12-16 07:49:22 com.droiddeck.launcher started (pid 7503): onlined 0 blocks as Normal and 0 as Movable, moved 19 from Movable to Normal (0 refused), offline now 0
+12-16 07:49:22 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 11296548kB
+12-16 07:49:22 hb free 11461252kB filecache 1256560kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 508640kB normal_free 11296548kB io_some10 0.21
+12-16 07:50:08 com.droiddeck.launcher:fakegame started (pid 8682): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 07:50:23 hb free 7746020kB filecache 1257008kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 389312kB normal_free 7583584kB io_some10 0.00
+12-16 07:51:23 hb free 4315704kB filecache 1257044kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 389312kB normal_free 4116224kB io_some10 0.00
+12-16 07:52:23 hb free 4303692kB filecache 1257076kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14807232kB normal_free 4117064kB io_some10 0.00
+12-16 07:53:24 hb free 4297420kB filecache 1257044kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14807232kB normal_free 4119108kB io_some10 0.00
+12-16 07:54:24 hb free 12125076kB filecache 963132kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9185196kB io_some10 0.00
+12-16 07:55:24 hb free 12134720kB filecache 963208kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9192228kB io_some10 0.00
+12-16 07:56:25 hb free 12117640kB filecache 963240kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9189128kB io_some10 0.00
+12-16 07:57:25 hb free 12107352kB filecache 963244kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9189244kB io_some10 0.00
+12-16 07:58:25 hb free 12108372kB filecache 963580kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9187284kB io_some10 0.00
+12-16 07:59:25 hb free 12091924kB filecache 970432kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 0kB normal_free 9174156kB io_some10 0.00
+12-16 08:00:26 hb free 11526772kB filecache 1124908kB psi_full10 0.00 stall 12ms drops 0 offline_blocks 0 pools 533664kB normal_free 8630392kB io_some10 0.01
+12-16 08:01:26 hb free 8036228kB filecache 1124912kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 410784kB normal_free 5151240kB io_some10 0.00
+12-16 08:02:26 hb free 4490720kB filecache 1125228kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 152736kB normal_free 1613364kB io_some10 0.00
+12-16 08:03:27 hb free 4489680kB filecache 1125224kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14570656kB normal_free 1612756kB io_some10 0.00
+12-16 08:04:27 hb free 4490192kB filecache 1125228kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14570656kB normal_free 1612556kB io_some10 0.00
+12-16 08:04:46 com.droiddeck.launcher:fakegame started (pid 14562): onlined 0 blocks as Normal and 0 as Movable, moved 21 from Movable to Normal (0 refused), offline now 0
+12-16 08:04:46 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 4362520kB
+12-16 08:05:28 hb free 4451872kB filecache 1140352kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14537272kB normal_free 4337868kB io_some10 0.00
+12-16 08:06:28 hb free 4478348kB filecache 1140676kB psi_full10 0.00 stall 1ms drops 0 offline_blocks 0 pools 14519328kB normal_free 4339396kB io_some10 0.00
+12-16 08:07:06 stopped while com.droiddeck.launcher:fakegame is open: the RAM stays in Normal until the next start
+12-16 08:07:07 stopped (pid 7990)
+12-16 08:07:35 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=18853 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 08:07:35 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 08:07:35 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 4222324kB
+12-16 08:07:36 com.droiddeck.launcher:fakegame started (pid 14562): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 08:07:36 hb free 4369772kB filecache 1216928kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 14510816kB normal_free 4221584kB io_some10 0.19
+12-16 08:08:28 com.droiddeck.launcher:fakegame started (pid 19486): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 08:08:37 hb free 4473968kB filecache 1217016kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 10387512kB normal_free 4243792kB io_some10 0.00
+12-16 08:09:37 hb free 4391856kB filecache 1217052kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 454712kB normal_free 4172012kB io_some10 0.00
+12-16 08:10:28 com.droiddeck.launcher:fakegame closed: put 21 blocks back in Movable (3 refused, they stay in Normal), graphics pools 14524 -> 0 MB
+12-16 08:10:28 lmkd line 771920kB = boost 4 x (high 18549 + protection 29696 pages), free outside Movable 9338400kB
+12-16 08:29:15 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=7612 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 08:29:15 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 08:29:15 lmkd line 804992kB = boost 4 x (high 17544 + protection 32768 pages), free outside Movable 4638164kB
+12-16 08:29:47 com.droiddeck.launcher:fakegame started (pid 8220): onlined 0 blocks as Normal and 0 as Movable, moved 24 from Movable to Normal (0 refused), offline now 0
+12-16 08:29:47 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 7653960kB
+12-16 08:29:47 hb free 7784312kB filecache 3265480kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 450912kB normal_free 7653960kB io_some10 0.00
+12-16 08:30:05 drop(cache): free 2597484kB -> 4599404kB  filecache 3265196kB -> 1168276kB  psi_full10 0.00 pools 315744kB normal_free 2477464kB
+12-16 08:30:48 hb free 2840544kB filecache 1171056kB psi_full10 0.00 stall 1ms drops 1 offline_blocks 0 pools 315744kB normal_free 2661304kB io_some10 0.00
+12-16 08:31:46 com.droiddeck.launcher:fakegame closed: put 24 blocks back in Movable (0 refused), graphics pools 14388 -> 0 MB
+12-16 08:31:46 lmkd line 810528kB = boost 4 x (high 17890 + protection 32768 pages), free outside Movable 8807320kB
+12-16 08:38:18 dev.eden.eden_emulator.nightly started (pid 6795): onlined 0 blocks as Normal and 0 as Movable, moved 24 from Movable to Normal (0 refused), offline now 0
+12-16 08:38:18 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 10675980kB
+12-16 08:38:18 hb free 10706296kB filecache 1698916kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 627840kB normal_free 10675224kB io_some10 2.71
+12-16 08:39:18 hb free 4259712kB filecache 2791224kB psi_full10 0.00 stall 2ms drops 1 offline_blocks 0 pools 528168kB normal_free 4255944kB io_some10 0.77
+12-16 08:40:19 hb free 3854496kB filecache 2899072kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 495336kB normal_free 3850892kB io_some10 0.00
+12-16 08:41:19 hb free 3764848kB filecache 2960152kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 495336kB normal_free 3760488kB io_some10 0.00
+12-16 08:42:20 hb free 3651916kB filecache 2994136kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 495336kB normal_free 3648312kB io_some10 0.00
+12-16 08:43:03 dev.eden.eden_emulator.nightly closed: put 24 blocks back in Movable (0 refused), graphics pools 374 -> 1 MB
+12-16 08:43:03 lmkd line 810528kB = boost 4 x (high 17890 + protection 32768 pages), free outside Movable 8671576kB
+12-16 08:46:35 com.droiddeck.launcher started (pid 14439): onlined 0 blocks as Normal and 0 as Movable, moved 24 from Movable to Normal (0 refused), offline now 0
+12-16 08:46:35 lmkd line 502608kB = boost 4 x (high 23221 + protection 8192 pages), free outside Movable 9317540kB
+12-16 08:46:35 hb free 9333664kB filecache 2439344kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 516752kB normal_free 9317540kB io_some10 3.95
+12-16 08:47:24 drop(cache): free 789880kB -> 4049592kB  filecache 6060612kB -> 2418856kB  psi_full10 0.00 pools 401752kB normal_free 786104kB
+12-16 08:47:36 hb free 4304452kB filecache 2433036kB psi_full10 0.00 stall 36ms drops 2 offline_blocks 0 pools 418272kB normal_free 4300408kB io_some10 0.55
+12-16 08:48:28 drop(cache): free 2485456kB -> 3998512kB  filecache 3260460kB -> 1714592kB  psi_full10 0.07 pools 418272kB normal_free 2480672kB
+12-16 08:48:37 hb free 3293644kB filecache 2268252kB psi_full10 0.02 stall 139ms drops 3 offline_blocks 0 pools 418272kB normal_free 3286364kB io_some10 1.07
+12-16 08:48:46 drop(cache): free 1745460kB -> 3105324kB  filecache 3045424kB -> 1734596kB  psi_full10 0.00 pools 418272kB normal_free 1741192kB
+12-16 08:49:38 hb free 1790824kB filecache 2180028kB psi_full10 0.00 stall 48ms drops 4 offline_blocks 0 pools 418272kB normal_free 1787048kB io_some10 0.00
+12-16 08:50:38 hb free 1799168kB filecache 2187028kB psi_full10 0.00 stall 8ms drops 4 offline_blocks 0 pools 418272kB normal_free 1795392kB io_some10 0.00
+12-16 08:51:39 hb free 1742040kB filecache 2210768kB psi_full10 0.00 stall 5ms drops 4 offline_blocks 0 pools 418272kB normal_free 1738264kB io_some10 0.00
+12-16 08:52:39 hb free 1694412kB filecache 2223484kB psi_full10 0.00 stall 5ms drops 4 offline_blocks 0 pools 418272kB normal_free 1690636kB io_some10 0.00
+12-16 08:52:54 drop(cache): free 642368kB -> 1654708kB  filecache 2744648kB -> 1735004kB  psi_full10 0.00 pools 418272kB normal_free 638592kB
+12-16 08:53:40 hb free 1911800kB filecache 1762360kB psi_full10 0.00 stall 39ms drops 5 offline_blocks 0 pools 418272kB normal_free 1908024kB io_some10 0.00
+12-16 08:54:40 hb free 1250424kB filecache 2281784kB psi_full10 0.00 stall 16ms drops 5 offline_blocks 0 pools 418272kB normal_free 1246648kB io_some10 0.00
+12-16 08:54:44 drop(cache): free 1001388kB -> 1745696kB  filecache 2561136kB -> 1743360kB  psi_full10 0.00 pools 418272kB normal_free 997612kB
+12-16 08:55:41 hb free 1256480kB filecache 1782156kB psi_full10 0.00 stall 25ms drops 6 offline_blocks 0 pools 418288kB normal_free 1252704kB io_some10 0.00
+12-16 08:56:41 hb free 1186160kB filecache 1833804kB psi_full10 0.00 stall 1ms drops 6 offline_blocks 0 pools 418288kB normal_free 1182620kB io_some10 0.00
+12-16 08:57:42 hb free 1068516kB filecache 1916096kB psi_full10 0.00 stall 1ms drops 6 offline_blocks 0 pools 418288kB normal_free 1064740kB io_some10 0.00
+12-16 08:58:06 drop(low): free 954556kB -> 1101284kB  filecache 1935496kB -> 1746476kB  psi_full10 0.00 pools 418288kB normal_free 950024kB
+12-16 08:58:42 hb free 1096840kB filecache 1770744kB psi_full10 0.00 stall 7ms drops 7 offline_blocks 0 pools 418288kB normal_free 1092900kB io_some10 0.00
+12-16 08:59:43 hb free 832068kB filecache 1816020kB psi_full10 0.00 stall 0ms drops 7 offline_blocks 0 pools 595232kB normal_free 828292kB io_some10 0.00
+12-16 09:00:43 hb free 785144kB filecache 1865876kB psi_full10 0.00 stall 0ms drops 7 offline_blocks 0 pools 595232kB normal_free 781368kB io_some10 0.00
+12-16 09:00:58 drop(low): free 766956kB -> 896468kB  filecache 1878944kB -> 1746596kB  psi_full10 0.00 pools 595232kB normal_free 763180kB
+12-16 09:01:05 drop(low): free 692388kB -> 776672kB  filecache 1932280kB -> 1846316kB  psi_full10 0.00 pools 595232kB normal_free 688612kB
+12-16 09:01:44 hb free 645540kB filecache 1916424kB psi_full10 0.00 stall 39ms drops 9 offline_blocks 0 pools 595232kB normal_free 641008kB io_some10 0.01
+12-16 09:02:32 drop(floor): free 319840kB -> 794304kB  filecache 2310292kB -> 1827512kB  psi_full10 0.00 pools 595232kB normal_free 306384kB
+12-16 09:02:39 drop(floor): free 389180kB -> 833816kB  filecache 2207016kB -> 1748132kB  psi_full10 0.00 pools 595232kB normal_free 385404kB
+12-16 09:02:45 hb free 551832kB filecache 1781800kB psi_full10 0.00 stall 21ms drops 11 offline_blocks 0 pools 221328kB normal_free 548056kB io_some10 0.18
+12-16 09:03:18 drop(floor): free 290560kB -> 629880kB  filecache 2087400kB -> 1749508kB  psi_full10 0.00 pools 221328kB normal_free 285508kB
+12-16 09:04:16 com.droiddeck.launcher started (pid 27383): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 09:04:16 hb free 4932168kB filecache 1988892kB psi_full10 0.00 stall 0ms drops 12 offline_blocks 0 pools 646256kB normal_free 4708984kB io_some10 0.48
+12-16 09:05:16 hb free 4942088kB filecache 1988940kB psi_full10 0.00 stall 0ms drops 12 offline_blocks 0 pools 646256kB normal_free 4710740kB io_some10 0.00
+12-16 09:06:16 hb free 4933180kB filecache 1988968kB psi_full10 0.00 stall 0ms drops 12 offline_blocks 0 pools 646256kB normal_free 4711244kB io_some10 0.00
+12-16 09:07:19 com.droiddeck.launcher closed: put 1 blocks back in Movable (23 refused, they stay in Normal), graphics pools 707 -> 0 MB
+12-16 09:07:19 lmkd line 515408kB = boost 4 x (high 22997 + protection 9216 pages), free outside Movable 11821716kB
+12-16 09:37:30 retry: put 2 more blocks back in Movable (21 still in Normal), graphics pools 565 -> 0 MB
+12-16 09:37:30 lmkd line 540992kB = boost 4 x (high 22548 + protection 11264 pages), free outside Movable 11689948kB
+12-16 10:18:46 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=14066 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=16
+12-16 10:18:46 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 10:18:46 lmkd line 554496kB = boost 4 x (high 18272 + protection 16384 pages), free outside Movable 4572216kB
+12-16 10:19:19 com.droiddeck.launcher started (pid 13481): onlined 16 blocks as Normal and 0 as Movable, moved 15 from Movable to Normal (0 refused), offline now 0
+12-16 10:19:19 lmkd line 413184kB = boost 4 x (high 24800 + protection 1024 pages), free outside Movable 7663332kB
+12-16 10:19:19 hb free 7662828kB filecache 3493340kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 331456kB normal_free 7662828kB io_some10 0.01
+12-16 10:20:20 hb free 7631016kB filecache 3493340kB psi_full10 0.00 stall 1ms drops 0 offline_blocks 0 pools 331456kB normal_free 7630764kB io_some10 0.00
+12-16 10:21:20 hb free 7583160kB filecache 3493340kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 320512kB normal_free 7582908kB io_some10 0.00
+12-16 10:22:29 com.droiddeck.launcher closed: put 31 blocks back in Movable (0 refused), graphics pools 323 -> 0 MB
+12-16 10:22:29 lmkd line 810528kB = boost 4 x (high 17890 + protection 32768 pages), free outside Movable 8390660kB
+12-16 10:32:24 stopped (pid 14066)
+12-16 11:16:45 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=11206 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:16:45 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:16:45 lmkd line 804992kB = boost 4 x (high 17544 + protection 32768 pages), free outside Movable 4073260kB
+12-16 11:18:14 stopped (pid 11206)
+12-16 11:18:14 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=13009 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:18:14 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:18:14 lmkd line 804992kB = boost 4 x (high 17544 + protection 32768 pages), free outside Movable 4217912kB
+12-16 11:20:52 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=1486 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:20:52 ram 15585348kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:20:52 lmkd line 847568kB = boost 4 x (high 20205 + protection 32768 pages), free outside Movable 9828768kB
+12-16 11:21:55 com.droiddeck.launcher started (pid 6712): onlined 0 blocks as Normal and 0 as Movable, moved 31 from Movable to Normal (0 refused), offline now 0
+12-16 11:21:55 lmkd line 413184kB = boost 4 x (high 24800 + protection 1024 pages), free outside Movable 7842944kB
+12-16 11:21:56 hb free 7844312kB filecache 3148500kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 478768kB normal_free 7842244kB io_some10 0.37
+12-16 11:22:48 com.droiddeck.launcher closed: put 31 blocks back in Movable (0 refused), graphics pools 452 -> 0 MB
+12-16 11:22:48 lmkd line 810528kB = boost 4 x (high 17890 + protection 32768 pages), free outside Movable 7822348kB
+12-16 11:24:29 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=1458 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:24:29 ram 15585348kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:24:29 lmkd line 847568kB = boost 4 x (high 20205 + protection 32768 pages), free outside Movable 9836868kB
+12-16 11:56:47 start v9.1 16gb plus=1 zone=normal restore=1 uid=0 pid=1632 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:56:47 ram 15585348kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:56:47 lmkd line 847568kB = boost 4 x (high 20205 + protection 32768 pages), free outside Movable 6332328kB
+12-16 11:58:22 com.droiddeck.launcher started (pid 7785): onlined 0 blocks as Normal and 0 as Movable, moved 31 from Movable to Normal (0 refused), offline now 0
+12-16 11:58:22 lmkd line 413184kB = boost 4 x (high 24800 + protection 1024 pages), free outside Movable 6829632kB
+12-16 11:58:22 hb free 6839680kB filecache 4697408kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 384168kB normal_free 6829632kB io_some10 0.04
+12-16 11:58:37 stopped while com.droiddeck.launcher is open: the RAM stays in Normal until the next start
+12-16 11:58:38 stopped (pid 1632)
+12-16 11:58:38 start v9.2 16gb plus=1 zone=normal restore=1 uid=0 pid=8641 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-16 11:58:38 ram 15621188kB limits 16gb high 2621440 cap 786432 low 1048576/131072 floor 393216/65536 apps com.droiddeck.launcher dev.eden.eden_emulator.nightly
+12-16 11:58:38 lmkd line 413184kB = boost 4 x (high 24800 + protection 1024 pages), free outside Movable 6666540kB
+12-16 11:58:39 com.droiddeck.launcher started (pid 7785): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 11:58:39 hb free 6662220kB filecache 4735540kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 471200kB normal_free 6661744kB io_some10 0.07
+12-16 11:59:13 com.droiddeck.launcher started (pid 7785): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-16 11:59:40 hb free 5757592kB filecache 5453632kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 537176kB normal_free 5757124kB io_some10 0.11
+12-16 12:00:40 hb free 3975516kB filecache 7211840kB psi_full10 0.00 stall 1ms drops 0 offline_blocks 0 pools 542736kB normal_free 3974544kB io_some10 0.16
+12-16 12:01:41 hb free 3646484kB filecache 7602660kB psi_full10 0.00 stall 1ms drops 0 offline_blocks 0 pools 542736kB normal_free 3646016kB io_some10 0.16
+12-16 12:02:15 drop(cache): free 2482764kB -> 9158876kB  filecache 8742556kB -> 2090408kB  psi_full10 0.00 pools 546992kB normal_free 2481568kB
+12-16 12:02:42 hb free 8759812kB filecache 2595580kB psi_full10 0.00 stall 1ms drops 1 offline_blocks 0 pools 546992kB normal_free 8759072kB io_some10 0.44
+12-16 12:03:54 com.droiddeck.launcher closed: put 26 blocks back in Movable (5 refused, they stay in Normal), graphics pools 539 -> 0 MB
+12-16 12:03:54 lmkd line 746192kB = boost 4 x (high 18989 + protection 27648 pages), free outside Movable 8750884kB

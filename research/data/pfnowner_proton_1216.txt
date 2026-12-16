@@ -1,0 +1,152 @@
+pfnowner 2026-12-16 12:07:46, kernel 5.15.123-android13-8-gb1b7ee769df1-dirty
+Normal blocks above the lowest Movable: 362 364 365 366 367
+block 362 (pfn 11862016): free 13126, LRU 19187, kept by the kernel 455: slab 187 pagetable 1 mapped 210 compound 0 other 57
+  memory cgroup (inode: pages): 0: 455
+  pages kept, first 30 (pfn flags kind cgroup):
+    11862485 0000000000000000 other 0
+    11864200 0000002800000800 mapped 0
+    11864246 0000002800000800 mapped 0
+    11864397 0000000000000800 mapped 0
+    11864622 0000000000000800 mapped 0
+    11865281 0000002800000800 mapped 0
+    11865282 0000000000000800 mapped 0
+    11867755 0000000800000800 mapped 0
+    11868201 0000000000000000 other 0
+    11868353 0000000800000800 mapped 0
+    11869278 0000002800000800 mapped 0
+    11869279 0000002800000800 mapped 0
+    11869299 0000002800000800 mapped 0
+    11869565 0000002800000800 mapped 0
+    11869566 0000002800000800 mapped 0
+    11869584 0000002800000800 mapped 0
+    11869585 0000002800000800 mapped 0
+    11871105 0000000000000000 other 0
+    11871194 0000000800000800 mapped 0
+    11871195 0000000800000800 mapped 0
+    11871196 0000000000000800 mapped 0
+    11871197 0000002800000800 mapped 0
+    11871829 0000000000000000 other 0
+    11871944 0000000000000000 other 0
+    11872111 0000000800000800 mapped 0
+    11872151 0000000000000800 mapped 0
+    11872427 0000000800000800 mapped 0
+    11873962 0000000000000000 other 0
+    11874363 0000000000000800 mapped 0
+    11874457 0000000000000000 other 0
+block 364 (pfn 11927552): free 32168, LRU 0, kept by the kernel 600: slab 40 pagetable 0 mapped 0 compound 560 other 0
+  memory cgroup (inode: pages): 0: 600
+  pages kept, first 30 (pfn flags kind cgroup):
+    11954176 0000000000008000 compound 0
+    11955008 0000000000008000 compound 0
+    11955032 0000000000008000 compound 0
+    11955040 0000000000008000 compound 0
+    11955048 0000000000008000 compound 0
+    11955056 0000000000008000 compound 0
+    11958432 0000000000008080 slab 0
+    11958440 0000000000008080 slab 0
+    11958448 0000000000008080 slab 0
+    11958456 0000000000008080 slab 0
+    11958464 0000000000008080 slab 0
+block 365 (pfn 11960320): free 31334, LRU 775, kept by the kernel 659: slab 1 pagetable 0 mapped 97 compound 512 other 49
+  memory cgroup (inode: pages): 0: 659
+  pages kept, first 30 (pfn flags kind cgroup):
+    11969558 0000000800000800 mapped 0
+    11969559 0000000800000800 mapped 0
+    11969560 0000000000000800 mapped 0
+    11969563 0000000800000800 mapped 0
+    11969564 0000000800000800 mapped 0
+    11969575 0000000000000800 mapped 0
+    11969606 0000000800000800 mapped 0
+    11969611 0000000000000800 mapped 0
+    11969612 0000000000000800 mapped 0
+    11969613 0000000000000800 mapped 0
+    11969621 0000000000000800 mapped 0
+    11969628 0000000000000800 mapped 0
+    11969637 0000000800000800 mapped 0
+    11969638 0000000000000800 mapped 0
+    11969639 0000000800000800 mapped 0
+    11969650 0000000800000800 mapped 0
+    11969656 0000000800000800 mapped 0
+    11969657 0000000000000800 mapped 0
+    11969659 0000000000000800 mapped 0
+    11969664 0000000800000800 mapped 0
+    11969677 0000000800000800 mapped 0
+    11969679 0000000000000800 mapped 0
+    11969682 0000000000000800 mapped 0
+    11969684 0000000000000000 other 0
+    11969711 0000000800000800 mapped 0
+    11969727 0000000000000800 mapped 0
+    11969733 0000000000000000 other 0
+    11969739 0000000000000800 mapped 0
+    11969746 0000000000000800 mapped 0
+    11969747 0000000000000800 mapped 0
+block 366 (pfn 11993088): free 31878, LRU 649, kept by the kernel 241: slab 64 pagetable 0 mapped 91 compound 0 other 86
+  memory cgroup (inode: pages): 0: 240 1: 1
+  pages kept, first 30 (pfn flags kind cgroup):
+    11997190 0000000000000800 mapped 0
+    11997192 0000000000000800 mapped 0
+    11997196 0000000000000000 other 0
+    11997199 0000000000000000 other 0
+    11997200 0000000000000000 other 0
+    11997211 0000000000000000 other 0
+    11997224 0000000000000000 other 0
+    11997225 0000000000000000 other 0
+    11997234 0000000000000000 other 0
+    11997237 0000000000000000 other 0
+    11997242 0000000000000000 other 0
+    11997252 0000000000000800 mapped 0
+    11997254 0000000000000000 other 0
+    11997255 0000000000000000 other 0
+    11997259 0000000000000000 other 0
+    11997260 0000000000000000 other 0
+    11997261 0000000000000000 other 0
+    11997262 0000000000000000 other 0
+    11997263 0000000000000000 other 0
+    11997264 0000000000000000 other 0
+    11997265 0000000000000000 other 0
+    11997270 0000000000000000 other 0
+    11997271 0000000000000000 other 0
+    11997272 0000000000000000 other 0
+    11997273 0000000000000000 other 0
+    11997276 0000000000000000 other 0
+    11997278 0000000000000000 other 0
+    11997288 0000000000000000 other 0
+    11997289 0000000000000000 other 0
+    11997290 0000000000000000 other 0
+block 367 (pfn 12025856): free 32764, LRU 3, kept by the kernel 1: slab 1 pagetable 0 mapped 0 compound 0 other 0
+  memory cgroup (inode: pages): 0: 1
+  pages kept, first 30 (pfn flags kind cgroup):
+    12027936 0000000000000080 slab 0
+
+processes that map those pages (627 processes looked at):
+  block 366: android.vending (pid 11925) 1 pages, flags 0000000000000000, [anon:stack_and_tls:11974]
+  block 366: ding:background (pid 11983) 1 pages, flags 0000000000000000, [anon:dalvik-/system/framework/boot.art]
+  block 366: sh (pid 12095) 1 pages, flags 0000000000005808, [anon:.bss]
+
+graphics buffers (dma-buf) held open, 464.0 MB in all, the 40 biggest holders:
+     160.4 MB    72 buffers  qcom,system              surfaceflinger (pid 2436)
+      97.9 MB    56 buffers  qcom,system              composer-servic (pid 1353)
+      59.5 MB   118 buffers  qcom,system              droid.launcher3 (pid 3100)
+      43.0 MB    30 buffers  qcom,system              system_server (pid 2316)
+      36.8 MB    64 buffers  qcom,system              ndroid.systemui (pid 2771)
+      32.2 MB     8 buffers  qcom,system              m.odin.settings (pid 3015)
+      32.2 MB     8 buffers  qcom,system              n.gameassistant (pid 2932)
+       1.1 MB    10 buffers  qcom,qseecom             qseecomd (pid 806)
+       0.3 MB     3 buffers  system                   adsprpcd (pid 1986)
+       0.2 MB     2 buffers  system                   audioadsprpcd (pid 722)
+       0.1 MB     2 buffers  qcom,qseecom             android.hardwar (pid 1287)
+       0.1 MB     3 buffers  qcom,sp-hlos             sec_nvm (pid 1075)
+       0.0 MB     1 buffers  qcom,qseecom             keymaster@4.0-s (pid 804)
+       0.0 MB     1 buffers  qcom,qseecom             android.hardwar (pid 805)
+       0.0 MB     2 buffers  system                   sscrpcd (pid 1084)
+       0.0 MB     1 buffers  qcom,qseecom             gatekeeper@1.0- (pid 1853)
+       0.0 MB     1 buffers  system                   binder:2420_2 (pid 2420)
+       0.0 MB     1 buffers  qcom,secure-sp-tz        gatekeeper@1.0- (pid 1853)
+       0.0 MB     1 buffers  qcom,qseecom             soter@1.0-servi (pid 1399)
+       0.0 MB     1 buffers  qcom,qseecom             feature_enabler (pid 1855)
+pfnowner exit 0 after 2 s
+
+the memory cgroups named above:
+  0: not charged to any cgroup (the kernel's own)
+  1: /sys/fs/cgroup /dev/memcg 
+done 12:07:48

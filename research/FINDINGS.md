@@ -334,3 +334,50 @@ gave it back; after Eden was force-stopped the RAM went back as it should. 8.4 s
 process whose `oom_score_adj` is 900 or higher, Android's range for cached processes, both
 when it looks for an app and every check while one is watched. A game left in the
 background long enough to be cached counts as closed, and the RAM goes back.
+
+## 10. What keeps a block in Normal (9.2)
+
+`ramload/pfnowner.c` reads every page of the blocks it is given from `/proc/kpageflags` and
+`/proc/kpagecgroup` and counts the pages that are neither free nor on the LRU lists. Those
+are the pages a switch-off can't move. It also lists the processes that map them, device
+mappings included, and the graphics buffers every process holds. It is built like `ramload`.
+
+**After a game that used up the RAM** (`data/pfnowner_unbeatable_1216.txt`,
+`data/report_unbeatable_v91_1216.txt`). UNBEATABLE through DroidDeck with 9.1, free memory in
+Normal down to 285 MB. When DroidDeck closed, 1 block went back and 23 stayed, and none came
+back in the next 15 minutes. In those 23 blocks 48,695 pages (190 MB) were the kernel's own,
+none of them charged to a memory cgroup. 42,524 were parts of larger allocations (compound
+pages), the rest slab (495), page tables (24), pages mapped by processes (2,589) and other
+kernel memory (3,063). The system UI, Odin Settings and the file manager mapped GPU memory
+(`/dev/kgsl-3d0`) in block 382. The graphics pools were empty by then.
+
+**After a Proton update** (`data/pfnowner_proton_1216.txt`, `data/report_proton_v92_1216.txt`).
+Firmware V1.0.0.492 with 9.2. DroidDeck downloaded and unpacked its Proton files, no game ran,
+and free memory in Normal never went below 2.4 GB. When it closed, 26 of 31 blocks went back
+and 5 stayed (362 and 364 to 367), all in the same 1 GB segment. Together they held 1,956
+kernel pages (7.6 MB). Block 367 was held by a single slab page.
+
+So a block doesn't need full RAM to get stuck. One page the kernel can't move is enough, and
+the kernel puts such pages wherever Normal has free room. The longer the blocks stay in
+Normal and the more the system does meanwhile, the more of them stay. Waiting doesn't help,
+a reboot does.
+
+**9.2 keeps only the lowest Movable block.** 8.2 to 9.1 left the lowest 8 blocks in Movable.
+The way back only needs the lowest one, to know where the Movable zone starts, so 9.2 moves
+the other 31. On the Thor Max (V1.0.0.492) all 31 moved with none refused, and lmkd's line
+went from 847 to 413 MB, because with one block left in Movable the protection term fell
+from 32,768 to 1,024 pages. The 7 extra blocks (353 to 359) went back every time.
+
+**The driver and sleep** (`data/battest_movable_1216.txt`). In a 30 minute sleep with all
+blocks given back, the driver kept the 1 GB it had parked earlier and parked nothing more.
+It also switched the segment 352-359 off and on again within 7 seconds, so it does touch
+the lowest segment too. The battery counter is too coarse to show what a stuck segment
+costs. It started near full and changed once in those 30 minutes. In my own check with
+blocks stuck, the battery went down at most about 1% more during sleep, which may as well
+have been Wi-Fi or a background app.
+
+To build `pfnowner` (from this folder):
+
+```
+python3 -m ziglang cc -target aarch64-linux-musl -static -O2 -s -o ramload/pfnowner ramload/pfnowner.c
+```

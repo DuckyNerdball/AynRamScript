@@ -1,0 +1,22 @@
+battest movable, 30 min asleep, 2026-12-16 10:33:23, kernel 5.15.123-android13-8-gafd857749d1f
+blocks before:  8 offline Movable Normal, 24 online Movable, 96 online Normal,
+blocks now:  8 offline Movable Normal, 24 online Movable, 96 online Normal,
+MemFree: 11319160 kB MemAvailable: 12145992 kB 
+pools: 0 kB
+power supplies with a charge counter: /sys/class/power_supply/battery/charge_counter 
+ready 10:33:29. Unplug the charger and let it sleep.
+readings: time charge_counter(uAh) capacity current_now(uA) voltage_now(uV) temp status
+  1797413609 5613588 99 89723 4356987 280 Charging
+  1797413614 5613588 99 -325935 4338497 280 Discharging
+  1797413619 5613588 99 -369149 4335188 280 Discharging
+start (last reading before sleep): 1797413619 5613588 99 -369149 4335188 280 Discharging
+asleep 597 s, then awake at 10:43:41: 1797414221 5614154 99 -16479 4350564 280 Discharging
+asleep 1214 s, then awake at 11:04:01: 1797415440 5614154 99 -212407 4340249 270 Discharging
+end: 1797415440 5614154 99 -212407 4340249 270 Discharging
+RESULT: -0.57 mAh used in 30.4 min (30.2 min asleep), -1.12 mA on average
+capacity 99% -> 99%, woke 2 times, suspends: 0 -> 6
+blocks at the end:  8 offline Movable Normal, 24 online Movable, 96 online Normal,
+driver messages since ready (segments parked = offline, switched on = online):
+[ 2920.371707] mem-offline: sent msg successfully to offline segment at phys addr 0xb00000000
+[ 2927.875901] mem-offline: sent msg successfully to online segment at phys addr 0xb00000000
+done 11:04:04
