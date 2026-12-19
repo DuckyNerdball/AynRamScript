@@ -16,6 +16,12 @@
 # away with the apps and autostart set above. Remove the line to get the menu back.
 #WINDOW=off
 
+# Where Android refuses the menu its window (Android 15 and later), it is drawn on a layer of
+# its own instead, used with the controller or by touch, with a small keyboard of its own for
+# the search bar. With layer it is drawn that way on every handheld, to try it where the
+# window works.
+#MENU=layer
+
 # The notification while the script runs: on (the default) or off. Tap it to open the
 # menu, swipe it away to close the script completely.
 #NOTIFY=off

@@ -381,3 +381,38 @@ To build `pfnowner` (from this folder):
 ```
 python3 -m ziglang cc -target aarch64-linux-musl -static -O2 -s -o ramload/pfnowner ramload/pfnowner.c
 ```
+
+## 11. The menu on Android 15 and later (9.3)
+
+On the Odin 3 (Android 15) and the Retroid Pocket Duo (Android 16) Android refuses every
+window type the menu tries, with `IllegalStateException: Unknown pid=... uid=0`
+(`data/report_odin3_v86_1209.txt`). The window manager opens a session for each process that
+adds a window, and there it looks the process up among the ones the activity manager started.
+A process started with app_process is not among them, root or not. On the Thor (Android 13)
+the window still works.
+
+SurfaceFlinger itself lets a privileged caller put a layer of its own on a display. Root has
+the permission it asks for. A probe on the Thor Max drew a box that way, above everything,
+and read the controller and both touch screens from `/dev/input`, grabbed so the app behind
+got none of it. 9.3 draws the menu's views on such a layer when no window type works. The
+controller is read from `/dev/input` and named by its own key layout file
+(`Vendor_2020_Product_0111.kl` on the Thor), and the left stick counts as the d-pad past half
+way, as Android makes of it for an app. Touches come through a gesture monitor of the input
+manager, the way the system UI watches for its gestures, and are taken from the app below as
+they start. Views in no window keep what they post (a click after a touch, the frames of a
+tick box) in a queue of their own, so the layer hands those queues to the main thread after
+every input and frame. Android's keyboard needs a window, so the search bar gets a small
+keyboard of the menu's own.
+
+On the Retroid Pocket Duo (Android 16, `data/report_rpduo_v93_1218.txt`) the test build of
+9.3 was refused all ten window types as before and then drew the menu on the layer. It named
+the Retroid Pocket Controller by its own key layout file (25 buttons), read the stick,
+grabbed the controller and got touches through the gesture monitor. The owner ticked his
+apps in it and pressed Start, and the script started with them.
+
+On the Thor, Run script as Root runs in the SELinux domain `pservice`, and the binder calls
+between it and SurfaceFlinger are logged as denials with `permissive=1`. The Thor boots
+permissive while Force SELinux in its settings is off, which is the default. The Duo report
+shows the same: permissive, and the script in `pservice`. Whether the layer works with Force
+SELinux on, or on firmware that enforces SELinux, is not known yet. From 9.3 the report
+shows the SELinux mode and the domain the script runs in.

@@ -1,0 +1,856 @@
+AYNRAMSCRIPT report, 2026-12-18 15:25:28
+
+== state
+running (pid 32558)
+last start: plus
+autostart: on
+installed: VERSION=9.2 TUNING=8gb
+
+== device
+ro.product.manufacturer=AYN
+ro.product.model=AYN Thor
+ro.product.device=kalama
+ro.build.display.id=Thor_V1.0.0.377_20260206_165408_user
+ro.build.version.release=13
+ro.soc.model=QCS8550
+
+== memory
+MemTotal:        7363580 kB
+MemFree:         1851708 kB
+MemAvailable:    4669676 kB
+Cached:           877712 kB
+SwapCached:        26192 kB
+Active(file):     348496 kB
+Inactive(file):   383524 kB
+SwapTotal:       4194300 kB
+SwapFree:        3334024 kB
+some avg10=0.00 avg60=0.00 avg300=0.00 total=137466310
+full avg10=0.00 avg60=0.00 avg300=0.00 total=117139496
+memory blocks: 64, offline: 0
+boot memory settings: mem=8338931712B memhp_default_state=online movable_node 
+memory blocks by state and zones:
+     64 online Normal
+
+== zones and watermarks (what lmkd compares free memory with)
+Node 0, zone    DMA32
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+Node 0, zone   Normal
+  pages free     442059
+        min      2896
+        low      13573
+        high     24250
+        present  2035872
+        managed  1840895
+        protection: (0, 0, 0)
+      nr_free_cma  1
+Node 0, zone  Movable
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0)
+watermark_scale_factor=58 min_free_kbytes=11584
+-- vendor lmkd settings
+Name="ro.lmk.kill_heaviest_task_dup" Value="true"
+Name="ro.lmk.kill_timeout_ms_dup" Value="100"
+Name="ro.lmk.thrashing_threshold" Value="30"
+Name="ro.lmk.thrashing_decay" Value="5"
+Name="ro.lmk.nstrat_low_swap" Value="10"
+Name="ro.lmk.nstrat_psi_partial_ms" Value="70"
+Name="ro.lmk.nstrat_psi_complete_ms" Value="70"
+Name="ro.lmk.psi_scrit_complete_stall_ms" Value="400"
+Name="ro.lmk.nstrat_wmark_boost_factor" Value="4"
+Name="ro.lmk.enable_preferred_apps" Value="true"
+Name="ro.lmk.enable_userspace_lmk" Value="true"
+
+== graphics memory (what can keep the RAM from going back)
+freed graphics memory kept in the pools: 237808 kB
+DMA-BUF:   251,540K (   48,084K mapped +   203,456K unmapped)
+DMA-BUF Heaps:   251,540K
+DMA-BUF Heaps pool:   239,792K
+      GPU:         0K
+ Lost RAM:   373,230K
+     ZRAM:   227,856K physical used for   840,564K in swap (4,194,300K total swap)
+
+== developer options and what Android may close
+development_settings_enabled=1
+settings_enable_monitor_phantom_procs=null
+always_finish_activities=0
+max_phantom_processes=null
+
+== dropcache.conf
+# Optional settings. The menu that opens when you start the script writes APPS and
+# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
+# in the same folder (if the menu has not made it yet), remove the # in front of the line
+# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Delete dropcache.conf to go back to the defaults.
+
+# Apps to watch, by package name, separated by commas. The script only acts while one of
+# them is open. The default is DroidDeck, the only one tested. The second name below
+# is a made-up example. The menu writes this line for you.
+
+# Start by itself after every reboot: on or off. The menu writes this line for you.
+
+# The menu at the start: on (the default) or off. With off, the start files start right
+# away with the apps and autostart set above. Remove the line to get the menu back.
+#WINDOW=off
+
+# The notification while the script runs: on (the default) or off. Tap it to open the
+# menu, swipe it away to close the script completely.
+#NOTIFY=off
+
+# Limits in MB. Leave them alone unless you know why you are changing one.
+# The numbers shown are the ones for 16 GB of RAM. The log line that starts with "ram"
+# shows the values in use on your device.
+#
+# Rule "cache": free memory is below HIGH_MB and more than CAP_MB of new cache is there.
+#HIGH_MB=2560
+#CAP_MB=768
+# Rule "low": free memory is below LOW_MB and at least LOW_NEW_MB of new cache is there.
+#LOW_MB=1024
+#LOW_NEW_MB=128
+# Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
+#FLOOR_MB=384
+#FLOOR_NEW_MB=64
+
+# Two extras, off unless you switch them on here. They come from real logs but have only
+# been tried in one short session.
+# Check every second, instead of every 3, while free memory is below LOW_MB:
+#FAST_POLL=1
+# Do not repeat a drop that freed less than this many MB for the same files:
+#REREAD_MB=128
+
+# Where dropcache_run_plus.sh puts the parked RAM. normal (the default) is the zone the GPU
+# can take memory from; RAM that is already on in the Movable zone is moved there too.
+# movable is how it was up to 8.1: the RAM is switched on, but only app data and file cache
+# can use it.
+#PLUS_ZONE=movable
+
+# Once the watched app is closed, dropcache_run_plus.sh gives that RAM back to the Movable
+# zone, where Qualcomm's power saving can park it again while the handheld sleeps.
+# 0 keeps it in the Normal zone until a reboot, as in 8.2.
+#PLUS_RESTORE=0
+APPS=com.efootball73.revival.app,dev.nxnative.android.peanuts
+AUTOSTART=on
+
+== why Android last closed the watched apps
+-- com.efootball73.revival.app
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-18 14:58:20.887
+  package: com.efootball73.revival.app
+    Historical Process Exit for uid=0
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 09:19:05.761 pid=8683 realUid=99289 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=564MB rss=456MB description=null state=empty trace=null
+    Historical Process Exit for uid=10224
+        ApplicationExitInfo #0:
+          timestamp=2026-12-18 15:25:06.898 pid=5447 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=36MB rss=106MB description=stop com.efootball73.revival.app due to from pid 2818 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-18 15:09:02.132 pid=4322 realUid=99064 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=263MB rss=321MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-18 15:09:02.130 pid=1768 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=2.1GB rss=2.3GB description=stop com.efootball73.revival.app due to from pid 20249 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-18 13:27:46.271 pid=1923 realUid=99063 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=72MB rss=108MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-18 13:27:15.798 pid=32599 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=461MB rss=582MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-18 13:27:15.794 pid=32731 realUid=99062 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=74MB rss=110MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-18 12:54:16.107 pid=31833 realUid=99061 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=65MB rss=101MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-18 12:54:16.095 pid=31729 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=570MB rss=690MB description=stop com.efootball73.revival.app due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-18 12:53:30.845 pid=31345 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop com.efootball73.revival.app due to from pid 20249 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-18 11:19:20.853 pid=22508 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=9 (EXCESSIVE RESOURCE USAGE) subreason=7 (EXCESSIVE CPU USAGE) status=0
+          importance=400 pss=2.0GB rss=2.1GB description=excessive cpu 114710 during 300000 dur=217326 limit=25 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-18 06:14:48.886 pid=22577 realUid=99059 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=92MB rss=129MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-18 06:14:35.780 pid=21075 realUid=10224 packageUid=10224 definingUid=10224 user=0
+          process=com.efootball73.revival.app reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0
+          importance=400 pss=34MB rss=106MB description=too many empty state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-17 23:44:34.949 pid=20005 realUid=99058 packageUid=10224 definingUid=10073 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+-- dev.nxnative.android.peanuts
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-18 14:58:20.887
+  package: dev.nxnative.android.peanuts
+    Historical Process Exit for uid=10116
+        ApplicationExitInfo #0:
+          timestamp=2026-12-18 15:25:06.874 pid=3747 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=69MB rss=159MB description=stop dev.nxnative.android.peanuts due to from pid 2818 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-18 15:24:59.377 pid=3973 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=4.0GB rss=4.1GB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-18 06:14:39.064 pid=19640 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=3.2GB rss=3.3GB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-18 06:14:38.822 pid=19196 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=70MB rss=129MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-17 22:57:08.798 pid=26615 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=9 (EXCESSIVE RESOURCE USAGE) subreason=7 (EXCESSIVE CPU USAGE) status=0
+          importance=400 pss=58MB rss=118MB description=excessive cpu 6910 during 300038 dur=1125061 limit=2 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-17 20:30:16.906 pid=26718 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=3.4GB rss=3.5GB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-17 20:16:58.509 pid=24506 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=80MB rss=174MB description=stop dev.nxnative.android.peanuts due to from pid 2818 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-17 20:16:58.484 pid=24938 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=3.6GB rss=3.7GB description=stop dev.nxnative.android.peanuts due to from pid 2818 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-17 13:51:51.002 pid=11091 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=91MB rss=184MB description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-17 13:43:09.683 pid=8183 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=3.9GB rss=3.6GB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-17 13:43:09.008 pid=30720 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=108MB rss=141MB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-17 13:43:08.770 pid=1568 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:pack reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=196MB rss=70MB description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-17 09:30:55.691 pid=12366 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=74MB rss=139MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-16 22:38:35.649 pid=10672 realUid=10116 packageUid=10116 definingUid=10116 user=0
+          process=dev.nxnative.android.peanuts:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=3.6GB rss=3.7GB description=null state=empty trace=null
+
+== recent kills (who closed what, newest last)
+12-18 13:55:41.232  2186  2227 I am_kill : [0,9208,com.google.android.gms.unstable,-10000,start timeout]
+12-18 13:56:25.521  2186 27928 I am_kill : [0,31611,nextapp.fx,955,empty #17]
+12-18 14:01:42.008  2186  2221 I am_kill : [0,31612,org.es_de.frontend,985,empty #17]
+12-18 14:04:32.484  2186 27957 I am_kill : [0,31627,com.android.documentsui,975,empty #17]
+12-18 14:54:08.147  2186 15976 I am_kill : [0,31868,com.android.webview:webview_apk,975,empty #17]
+12-18 14:54:08.156  2186 27976 I am_kill : [0,32171,com.google.android.apps.restore,915,empty #17]
+12-18 14:56:39.272  2186  2227 I am_kill : [0,15722,com.google.android.gms.unstable,-10000,start timeout]
+12-18 14:58:12.656  2186  4576 I am_kill : [0,32471,com.android.packageinstaller,965,empty #17]
+12-18 15:09:02.130  2186 27957 I am_kill : [0,1768,com.efootball73.revival.app,700,stop com.efootball73.revival.app due to from pid 20249]
+12-18 15:09:02.132  2186 27957 I am_kill : [0,4322,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,isolated not needed]
+12-18 15:09:02.144  2186 27957 I am_kill : [0,9209,com.google.process.gapps,985,empty #17]
+12-18 15:09:02.145  2186 27957 I am_kill : [0,32568,com.android.keychain,985,empty #18]
+12-18 15:09:02.148  2186  4469 I am_kill : [0,2545,com.brave.browser,900,stop com.brave.browser due to from pid 20249]
+12-18 15:09:02.150  2186  4469 I am_kill : [0,3126,com.brave.browser:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,isolated not needed]
+12-18 15:09:02.170  2186  4469 I am_kill : [0,2796,com.brave.browser:privileged_process0,0,stop com.brave.browser due to from pid 20249]
+12-18 15:09:02.174  2186  2221 I am_kill : [0,10434,com.touchtype.swiftkey,985,empty #17]
+12-18 15:09:35.461  2186 12723 I am_kill : [0,15684,app.revanced.unstable,925,stop app.revanced.android.gms due to from pid 2818]
+12-18 15:09:35.467  2186 12723 I am_kill : [0,30927,app.morphe.android.youtube,925,stop app.revanced.android.gms due to from pid 2818]
+12-18 15:09:35.469  2186 12723 I am_kill : [0,16681,app.revanced.android.gms,915,stop app.revanced.android.gms due to from pid 2818]
+12-18 15:09:35.486  2186  2598 I am_kill : [0,9143,de.danoeh.antennapod,925,stop de.danoeh.antennapod due to from pid 2818]
+12-18 15:09:35.492  2186  2598 I am_kill : [0,11499,org.es_de.frontend,935,stop org.es_de.frontend due to from pid 2818]
+12-18 15:09:35.495  2186  2598 I am_kill : [0,13056,nextapp.fx,955,stop nextapp.fx due to from pid 2818]
+12-18 15:25:06.874  2186 21122 I am_kill : [0,3747,dev.nxnative.android.peanuts,700,stop dev.nxnative.android.peanuts due to from pid 2818]
+12-18 15:25:06.898  2186 21122 I am_kill : [0,5447,com.efootball73.revival.app,905,stop com.efootball73.revival.app due to from pid 2818]
+12-18 15:25:06.901  2186 27976 I am_kill : [0,5441,org.es_de.frontend,915,stop org.es_de.frontend due to from pid 2818]
+12-18 15:25:06.903  2186 27976 I am_kill : [0,5439,nextapp.fx,915,stop nextapp.fx due to from pid 2818]
+12-18 11:05:35.443  2186  2229 I ActivityManager: Process PhantomProcessRecord {e647e 19774:22508:cat/u0a224} died
+12-18 11:19:21.068  2186  2229 I ActivityManager: Process PhantomProcessRecord {27c6cb3 22555:22508:logcat/u0a224} died
+12-18 13:27:15.786  2186  2229 I ActivityManager: Process PhantomProcessRecord {e780981 32722:32599:logcat/u0a224} died
+12-18 15:09:02.395  2186  2229 I ActivityManager: Process PhantomProcessRecord {bcbaa1f 1905:1768:logcat/u0a224} died
+
+== the window, last time (with timings)
+12-17 20:31:42 the window, from /sdcard/Download/AYNRAMSCRIPT
+waited for the search for a newer copy: 4 ms, app_process started at clock 68296725
+window open until the answer: 5899 ms
+  +0 ms main, clock 68296902
+  +62 ms fonts loaded
+  +126 ms settings provider true
+  +130 ms dark mode true
+  +130 ms context android
+  +164 ms 58 apps
+  +165 ms building the window
+  +173 ms search bar ok
+  +206 ms list ok
+  +214 ms views ready
+  +221 ms window type 2017 shown
+  +308 ms window focus true
+  +308 ms window type 2017 has focus, staying with it
+  +308 ms waiting for an answer
+  +337 ms icons loaded
+
+== log
+12-17 20:11:49 start v9.2 8gb plus=1 zone=normal restore=1 uid=0 pid=24257 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-17 20:11:49 ram 7363580kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.efootball73.revival.app dev.nxnative.android.peanuts
+12-17 20:11:49 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 304984kB
+12-17 20:12:20 dev.nxnative.android.peanuts started (pid 24506): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 20:12:20 hb free 360220kB filecache 2929932kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 466080kB normal_free 360448kB io_some10 0.08
+12-17 20:12:21 drop(cache): free 360220kB -> 2781368kB  filecache 2929932kB -> 540544kB  psi_full10 0.00 pools 465984kB normal_free 360472kB
+12-17 20:12:37 drop(cache): free 1230840kB -> 1753936kB  filecache 1312104kB -> 778624kB  psi_full10 0.12 pools 374560kB normal_free 1230840kB
+12-17 20:12:46 drop(low): free 391832kB -> 702188kB  filecache 1098708kB -> 782244kB  psi_full10 0.04 pools 374560kB normal_free 391832kB
+12-17 20:13:22 hb free 220536kB filecache 805572kB psi_full10 0.00 stall 34ms drops 3 offline_blocks 0 pools 363616kB normal_free 220536kB io_some10 0.31
+12-17 20:13:26 drop(floor): free 153812kB -> 252740kB  filecache 850832kB -> 752412kB  psi_full10 0.00 pools 363616kB normal_free 153812kB
+12-17 20:13:44 drop(floor): free 72532kB -> 145060kB  filecache 831760kB -> 754520kB  psi_full10 0.00 pools 363616kB normal_free 72532kB
+12-17 20:13:59 drop(floor): free 101332kB -> 134824kB  filecache 820260kB -> 783088kB  psi_full10 0.00 pools 344160kB normal_free 101332kB
+12-17 20:14:24 hb free 113752kB filecache 824884kB psi_full10 0.00 stall 24ms drops 6 offline_blocks 0 pools 344352kB normal_free 113752kB io_some10 0.02
+12-17 20:14:36 drop(floor): free 103572kB -> 189408kB  filecache 861028kB -> 774152kB  psi_full10 0.00 pools 282912kB normal_free 103572kB
+12-17 20:15:25 hb free 213092kB filecache 792004kB psi_full10 0.00 stall 12ms drops 7 offline_blocks 0 pools 283040kB normal_free 213092kB io_some10 0.00
+12-17 20:16:07 drop(floor): free 102936kB -> 243784kB  filecache 891648kB -> 745492kB  psi_full10 0.00 pools 248224kB normal_free 101928kB
+12-17 20:16:10 drop(floor): free 95648kB -> 228252kB  filecache 884388kB -> 747784kB  psi_full10 0.00 pools 248224kB normal_free 95648kB
+12-17 20:16:26 hb free 134320kB filecache 794812kB psi_full10 0.00 stall 12ms drops 9 offline_blocks 0 pools 185952kB normal_free 134320kB io_some10 1.19
+12-17 20:16:29 drop(floor): free 80096kB -> 178520kB  filecache 833588kB -> 733404kB  psi_full10 0.00 pools 185952kB normal_free 80096kB
+12-17 20:16:53 drop(floor): free 110456kB -> 300972kB  filecache 843624kB -> 653316kB  psi_full10 0.36 pools 27904kB normal_free 110456kB
+12-17 20:17:29 dev.nxnative.android.peanuts started (pid 26615): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 20:17:29 hb free 2263872kB filecache 727244kB psi_full10 0.00 stall 0ms drops 11 offline_blocks 0 pools 125688kB normal_free 2263872kB io_some10 0.31
+12-17 20:17:36 drop(cache): free 1217928kB -> 1618628kB  filecache 1056392kB -> 648832kB  psi_full10 0.00 pools 167624kB normal_free 1217928kB
+12-17 20:17:54 drop(low): free 238068kB -> 562876kB  filecache 981468kB -> 653208kB  psi_full10 0.00 pools 211184kB normal_free 238068kB
+12-17 20:18:24 drop(low): free 208028kB -> 425824kB  filecache 823256kB -> 604748kB  psi_full10 0.00 pools 201176kB normal_free 208028kB
+12-17 20:18:30 hb free 389144kB filecache 652676kB psi_full10 0.00 stall 12ms drops 14 offline_blocks 0 pools 201176kB normal_free 389144kB io_some10 1.13
+12-17 20:18:49 drop(floor): free 162636kB -> 392788kB  filecache 831016kB -> 600976kB  psi_full10 0.00 pools 201176kB normal_free 162636kB
+12-17 20:19:31 hb free 314124kB filecache 690520kB psi_full10 0.00 stall 1ms drops 15 offline_blocks 0 pools 201176kB normal_free 314124kB io_some10 0.22
+12-17 20:19:37 drop(floor): free 94232kB -> 297836kB  filecache 870472kB -> 666196kB  psi_full10 0.00 pools 201176kB normal_free 94232kB
+12-17 20:20:02 drop(floor): free 161936kB -> 215288kB  filecache 763456kB -> 705672kB  psi_full10 0.00 pools 201176kB normal_free 161936kB
+12-17 20:20:32 hb free 268600kB filecache 735296kB psi_full10 0.00 stall 6ms drops 17 offline_blocks 0 pools 201176kB normal_free 268600kB io_some10 0.19
+12-17 20:21:08 drop(floor): free 152256kB -> 225384kB  filecache 786976kB -> 713384kB  psi_full10 0.00 pools 201176kB normal_free 151500kB
+12-17 20:21:33 hb free 194312kB filecache 749224kB psi_full10 0.00 stall 0ms drops 18 offline_blocks 0 pools 201176kB normal_free 194312kB io_some10 0.12
+12-17 20:22:30 drop(floor): free 117140kB -> 217652kB  filecache 779404kB -> 683872kB  psi_full10 0.00 pools 201176kB normal_free 117368kB
+12-17 20:22:33 hb free 211732kB filecache 686696kB psi_full10 0.00 stall 0ms drops 19 offline_blocks 0 pools 201176kB normal_free 211732kB io_some10 0.22
+12-17 20:23:34 hb free 227324kB filecache 718356kB psi_full10 0.00 stall 0ms drops 19 offline_blocks 0 pools 201176kB normal_free 227324kB io_some10 0.01
+12-17 20:23:43 drop(floor): free 172040kB -> 218968kB  filecache 759964kB -> 715544kB  psi_full10 0.00 pools 200984kB normal_free 172040kB
+12-17 20:24:34 hb free 65556kB filecache 777636kB psi_full10 0.00 stall 15ms drops 20 offline_blocks 0 pools 189720kB normal_free 67684kB io_some10 0.18
+12-17 20:25:05 drop(floor): free 97608kB -> 170900kB  filecache 784448kB -> 707264kB  psi_full10 0.00 pools 164120kB normal_free 97608kB
+12-17 20:25:35 hb free 110016kB filecache 743652kB psi_full10 0.00 stall 14ms drops 21 offline_blocks 0 pools 164120kB normal_free 110016kB io_some10 0.00
+12-17 20:25:50 drop(floor): free 82484kB -> 161004kB  filecache 781672kB -> 706712kB  psi_full10 0.00 pools 152856kB normal_free 82484kB
+12-17 20:26:36 hb free 202432kB filecache 725544kB psi_full10 0.00 stall 10ms drops 22 offline_blocks 0 pools 152856kB normal_free 202432kB io_some10 0.00
+12-17 20:27:15 drop(floor): free 99608kB -> 222476kB  filecache 800468kB -> 674464kB  psi_full10 0.00 pools 104664kB normal_free 99224kB
+12-17 20:27:37 hb free 171556kB filecache 722260kB psi_full10 0.00 stall 9ms drops 23 offline_blocks 0 pools 137496kB normal_free 171556kB io_some10 0.29
+12-17 20:28:13 drop(floor): free 60452kB -> 185696kB  filecache 796996kB -> 674688kB  psi_full10 0.00 pools 137496kB normal_free 60452kB
+12-17 20:28:31 drop(floor): free 138488kB -> 204308kB  filecache 742052kB -> 674916kB  psi_full10 0.00 pools 137496kB normal_free 138488kB
+12-17 20:28:37 hb free 162868kB filecache 710728kB psi_full10 0.00 stall 0ms drops 25 offline_blocks 0 pools 137496kB normal_free 162868kB io_some10 0.62
+12-17 20:28:43 drop(floor): free 183808kB -> 278144kB  filecache 773008kB -> 676868kB  psi_full10 0.00 pools 137496kB normal_free 183808kB
+12-17 20:29:38 hb free 191824kB filecache 687704kB psi_full10 0.00 stall 0ms drops 26 offline_blocks 0 pools 104664kB normal_free 191824kB io_some10 0.00
+12-17 20:30:39 hb free 1922756kB filecache 1019276kB psi_full10 0.00 stall 18ms drops 26 offline_blocks 0 pools 255424kB normal_free 1922756kB io_some10 0.62
+12-17 20:31:30 update: 9.2 is up to date (newest release 9.2)
+12-17 20:31:33 stopped (pid 24257)
+12-17 20:31:33 start v9.2 8gb plus=1 zone=normal restore=1 uid=0 pid=32558 sh=@(#)MIRBSD KSH R59 2020/05/16 Android offline_blocks=0
+12-17 20:31:33 ram 7363580kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.efootball73.revival.app dev.nxnative.android.peanuts
+12-17 20:31:33 lmkd line 388000kB = boost 4 x (high 24250 + protection 0 pages), free outside Movable 1653860kB
+12-17 20:31:34 dev.nxnative.android.peanuts started (pid 26615): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 20:31:34 hb free 1694272kB filecache 1271964kB psi_full10 0.00 stall 0ms drops 0 offline_blocks 0 pools 267920kB normal_free 1694272kB io_some10 0.32
+12-17 22:27:02 com.efootball73.revival.app started (pid 8224): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:27:02 hb free 213428kB filecache 3407208kB psi_full10 0.20 stall 0ms drops 0 offline_blocks 0 pools 25664kB normal_free 213428kB io_some10 0.75
+12-17 22:27:03 drop(cache): free 213428kB -> 2853840kB  filecache 3407208kB -> 772236kB  psi_full10 0.20 pools 25664kB normal_free 211160kB
+12-17 22:28:03 hb free 1839544kB filecache 1132784kB psi_full10 0.00 stall 25ms drops 1 offline_blocks 0 pools 174256kB normal_free 1839544kB io_some10 0.14
+12-17 22:29:21 back after 32 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:29:21 hb free 1744032kB filecache 1198324kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 174256kB normal_free 1743276kB io_some10 0.03
+12-17 22:31:02 back after 101 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:31:02 hb free 1648304kB filecache 1270076kB psi_full10 0.00 stall 0ms drops 1 offline_blocks 0 pools 174256kB normal_free 1617592kB io_some10 0.02
+12-17 22:31:12 drop(cache): free 1085796kB -> 1903884kB  filecache 1784916kB -> 969208kB  psi_full10 0.00 pools 174256kB normal_free 1086256kB
+12-17 22:35:11 back after 115 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:35:11 hb free 1901332kB filecache 980932kB psi_full10 0.00 stall 31ms drops 2 offline_blocks 0 pools 174256kB normal_free 1897804kB io_some10 2.52
+12-17 22:43:29 back after 498 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:43:29 hb free 1885796kB filecache 986128kB psi_full10 0.00 stall 1ms drops 2 offline_blocks 0 pools 174256kB normal_free 1884536kB io_some10 1.69
+12-17 22:44:37 hb free 1588928kB filecache 1143884kB psi_full10 0.00 stall 12ms drops 2 offline_blocks 0 pools 117672kB normal_free 1588928kB io_some10 0.24
+12-17 22:49:24 back after 284 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:49:24 hb free 1576720kB filecache 1151352kB psi_full10 0.00 stall 0ms drops 2 offline_blocks 0 pools 117672kB normal_free 1576468kB io_some10 0.25
+12-17 22:52:09 back after 165 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 22:52:09 hb free 1595312kB filecache 1159036kB psi_full10 0.00 stall 0ms drops 2 offline_blocks 0 pools 200456kB normal_free 1592316kB io_some10 0.39
+12-17 22:53:10 hb free 909400kB filecache 1198040kB psi_full10 0.00 stall 8ms drops 2 offline_blocks 0 pools 200392kB normal_free 909400kB io_some10 0.00
+12-17 22:54:10 hb free 775872kB filecache 1329784kB psi_full10 0.00 stall 5ms drops 2 offline_blocks 0 pools 233400kB normal_free 775872kB io_some10 0.04
+12-17 22:54:41 drop(cache): free 550328kB -> 934980kB  filecache 1404988kB -> 1024648kB  psi_full10 0.00 pools 233400kB normal_free 550328kB
+12-17 22:54:53 drop(low): free 488872kB -> 698248kB  filecache 1225640kB -> 1017248kB  psi_full10 0.00 pools 233400kB normal_free 488872kB
+12-17 22:55:11 hb free 651868kB filecache 1042836kB psi_full10 0.00 stall 6ms drops 4 offline_blocks 0 pools 233400kB normal_free 651868kB io_some10 0.17
+12-17 22:56:12 hb free 668696kB filecache 1061748kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 233400kB normal_free 668696kB io_some10 0.00
+12-17 22:57:12 hb free 639904kB filecache 1098904kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 233400kB normal_free 639904kB io_some10 0.02
+12-17 22:58:13 hb free 640332kB filecache 1119260kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 233400kB normal_free 640332kB io_some10 0.00
+12-17 22:59:13 hb free 640180kB filecache 1138508kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 233400kB normal_free 640180kB io_some10 0.00
+12-17 23:00:14 hb free 529408kB filecache 1190252kB psi_full10 0.00 stall 0ms drops 4 offline_blocks 0 pools 233400kB normal_free 529408kB io_some10 0.00
+12-17 23:00:20 drop(low): free 521348kB -> 685484kB  filecache 1190284kB -> 1020880kB  psi_full10 0.00 pools 233400kB normal_free 521348kB
+12-17 23:01:14 hb free 710276kB filecache 1058568kB psi_full10 0.00 stall 0ms drops 5 offline_blocks 0 pools 233400kB normal_free 710276kB io_some10 0.00
+12-17 23:02:15 hb free 616040kB filecache 1091336kB psi_full10 0.00 stall 0ms drops 5 offline_blocks 0 pools 233400kB normal_free 616040kB io_some10 0.00
+12-17 23:03:15 hb free 586400kB filecache 1152540kB psi_full10 0.00 stall 0ms drops 5 offline_blocks 0 pools 233400kB normal_free 586400kB io_some10 0.00
+12-17 23:04:16 hb free 551840kB filecache 1181388kB psi_full10 0.00 stall 1ms drops 5 offline_blocks 0 pools 233400kB normal_free 551840kB io_some10 0.00
+12-17 23:05:16 hb free 634800kB filecache 1255836kB psi_full10 0.00 stall 0ms drops 5 offline_blocks 0 pools 201112kB normal_free 635260kB io_some10 0.00
+12-17 23:05:38 drop(low): free 499956kB -> 756952kB  filecache 1270216kB -> 1020152kB  psi_full10 0.00 pools 201112kB normal_free 499956kB
+12-17 23:06:17 hb free 511160kB filecache 1161960kB psi_full10 0.00 stall 19ms drops 6 offline_blocks 0 pools 201048kB normal_free 510840kB io_some10 0.08
+12-17 23:06:17 drop(low): free 511160kB -> 670296kB  filecache 1161960kB -> 1010112kB  psi_full10 0.00 pools 201048kB normal_free 510884kB
+12-17 23:06:48 drop(low): free 512008kB -> 721300kB  filecache 1167936kB -> 1009608kB  psi_full10 0.00 pools 250624kB normal_free 511504kB
+12-17 23:07:12 drop(low): free 474744kB -> 624400kB  filecache 1208972kB -> 1061360kB  psi_full10 0.00 pools 234120kB normal_free 474744kB
+12-17 23:07:18 hb free 388932kB filecache 1216296kB psi_full10 0.00 stall 13ms drops 9 offline_blocks 0 pools 234120kB normal_free 388908kB io_some10 2.15
+12-17 23:07:18 drop(low): free 388932kB -> 545692kB  filecache 1216296kB -> 1055792kB  psi_full10 0.00 pools 234120kB normal_free 387628kB
+12-17 23:08:19 hb free 444660kB filecache 1120796kB psi_full10 0.00 stall 1ms drops 10 offline_blocks 0 pools 234120kB normal_free 444660kB io_some10 0.00
+12-17 23:09:19 hb free 489032kB filecache 1145732kB psi_full10 0.00 stall 3ms drops 10 offline_blocks 0 pools 234120kB normal_free 489032kB io_some10 0.00
+12-17 23:10:20 hb free 429004kB filecache 1166292kB psi_full10 0.00 stall 0ms drops 10 offline_blocks 0 pools 234120kB normal_free 429004kB io_some10 0.00
+12-17 23:11:14 drop(low): free 406912kB -> 565804kB  filecache 1187956kB -> 1022688kB  psi_full10 0.00 pools 234120kB normal_free 406912kB
+12-17 23:11:20 hb free 552972kB filecache 1028624kB psi_full10 0.00 stall 0ms drops 11 offline_blocks 0 pools 234120kB normal_free 552972kB io_some10 0.00
+12-17 23:12:21 hb free 475248kB filecache 1083164kB psi_full10 0.00 stall 0ms drops 11 offline_blocks 0 pools 234120kB normal_free 475248kB io_some10 0.00
+12-17 23:13:21 hb free 452700kB filecache 1120080kB psi_full10 0.00 stall 0ms drops 11 offline_blocks 0 pools 234120kB normal_free 452700kB io_some10 0.04
+12-17 23:14:22 hb free 368776kB filecache 1148360kB psi_full10 0.00 stall 0ms drops 11 offline_blocks 0 pools 234120kB normal_free 368776kB io_some10 0.00
+12-17 23:14:31 drop(low): free 320592kB -> 459456kB  filecache 1161736kB -> 1024284kB  psi_full10 0.00 pools 234120kB normal_free 320592kB
+12-17 23:15:22 hb free 517444kB filecache 1076816kB psi_full10 0.00 stall 0ms drops 12 offline_blocks 0 pools 234120kB normal_free 517444kB io_some10 0.00
+12-17 23:16:23 hb free 445860kB filecache 1113516kB psi_full10 0.00 stall 2ms drops 12 offline_blocks 0 pools 234120kB normal_free 445860kB io_some10 0.00
+12-17 23:17:23 hb free 433024kB filecache 1147860kB psi_full10 0.00 stall 0ms drops 12 offline_blocks 0 pools 234120kB normal_free 433024kB io_some10 0.00
+12-17 23:17:36 drop(low): free 487956kB -> 642684kB  filecache 1181680kB -> 1025308kB  psi_full10 0.00 pools 234120kB normal_free 487956kB
+12-17 23:18:24 hb free 617168kB filecache 1074928kB psi_full10 0.00 stall 0ms drops 13 offline_blocks 0 pools 184608kB normal_free 617168kB io_some10 0.00
+12-17 23:19:25 hb free 581412kB filecache 1105952kB psi_full10 0.00 stall 0ms drops 13 offline_blocks 0 pools 184608kB normal_free 581412kB io_some10 0.00
+12-17 23:20:25 hb free 527692kB filecache 1132352kB psi_full10 0.00 stall 0ms drops 13 offline_blocks 0 pools 184528kB normal_free 527692kB io_some10 0.00
+12-17 23:21:05 drop(low): free 410188kB -> 640012kB  filecache 1252048kB -> 1023796kB  psi_full10 0.00 pools 184608kB normal_free 410188kB
+12-17 23:21:26 hb free 678044kB filecache 1035884kB psi_full10 0.00 stall 4ms drops 14 offline_blocks 0 pools 184608kB normal_free 678044kB io_some10 0.04
+12-17 23:22:27 hb free 557420kB filecache 1070700kB psi_full10 0.00 stall 2ms drops 14 offline_blocks 0 pools 184608kB normal_free 557420kB io_some10 0.00
+12-17 23:23:27 hb free 578524kB filecache 1096700kB psi_full10 0.00 stall 0ms drops 14 offline_blocks 0 pools 184608kB normal_free 578524kB io_some10 0.00
+12-17 23:24:22 drop(low): free 231584kB -> 494720kB  filecache 1271844kB -> 1056780kB  psi_full10 0.00 pools 234056kB normal_free 231292kB
+12-17 23:24:28 hb free 485964kB filecache 1065240kB psi_full10 0.00 stall 4ms drops 15 offline_blocks 0 pools 234120kB normal_free 485964kB io_some10 0.37
+12-17 23:25:28 hb free 434424kB filecache 1181172kB psi_full10 0.00 stall 3ms drops 15 offline_blocks 0 pools 234120kB normal_free 434424kB io_some10 0.00
+12-17 23:25:50 drop(low): free 471740kB -> 601672kB  filecache 1188056kB -> 1052304kB  psi_full10 0.00 pools 234120kB normal_free 471740kB
+12-17 23:26:14 drop(low): free 370744kB -> 519820kB  filecache 1205332kB -> 1056920kB  psi_full10 0.00 pools 234120kB normal_free 370744kB
+12-17 23:26:20 drop(low): free 281992kB -> 420136kB  filecache 1199164kB -> 1062776kB  psi_full10 0.00 pools 234120kB normal_free 281992kB
+12-17 23:26:29 hb free 390284kB filecache 1082316kB psi_full10 0.00 stall 6ms drops 18 offline_blocks 0 pools 234120kB normal_free 390284kB io_some10 0.88
+12-17 23:27:30 hb free 371876kB filecache 1120728kB psi_full10 0.00 stall 0ms drops 18 offline_blocks 0 pools 234120kB normal_free 369608kB io_some10 0.00
+12-17 23:28:30 hb free 295532kB filecache 1150228kB psi_full10 0.00 stall 0ms drops 18 offline_blocks 0 pools 234120kB normal_free 295532kB io_some10 0.00
+12-17 23:29:31 hb free 263644kB filecache 1171868kB psi_full10 0.00 stall 0ms drops 18 offline_blocks 0 pools 234120kB normal_free 263644kB io_some10 0.00
+12-17 23:30:31 hb free 305464kB filecache 1191544kB psi_full10 0.00 stall 0ms drops 18 offline_blocks 0 pools 234120kB normal_free 305464kB io_some10 0.00
+12-17 23:30:38 drop(low): free 267448kB -> 395960kB  filecache 1195024kB -> 1055272kB  psi_full10 0.00 pools 234120kB normal_free 264676kB
+12-17 23:31:32 hb free 352552kB filecache 1117004kB psi_full10 0.00 stall 0ms drops 19 offline_blocks 0 pools 234120kB normal_free 352552kB io_some10 0.00
+12-17 23:32:33 hb free 274656kB filecache 1151740kB psi_full10 0.00 stall 0ms drops 19 offline_blocks 0 pools 234120kB normal_free 274656kB io_some10 0.00
+12-17 23:33:33 hb free 292636kB filecache 1183360kB psi_full10 0.00 stall 0ms drops 19 offline_blocks 0 pools 234120kB normal_free 292636kB io_some10 0.00
+12-17 23:33:52 drop(low): free 280912kB -> 412472kB  filecache 1187432kB -> 1057308kB  psi_full10 0.00 pools 234120kB normal_free 280912kB
+12-17 23:34:34 hb free 353260kB filecache 1078440kB psi_full10 0.00 stall 0ms drops 20 offline_blocks 0 pools 234120kB normal_free 353260kB io_some10 0.00
+12-17 23:35:35 hb free 345780kB filecache 1137288kB psi_full10 0.00 stall 2ms drops 20 offline_blocks 0 pools 234120kB normal_free 345780kB io_some10 0.06
+12-17 23:36:05 drop(low): free 209692kB -> 426520kB  filecache 1268900kB -> 1052300kB  psi_full10 0.00 pools 234120kB normal_free 209692kB
+12-17 23:36:35 hb free 396264kB filecache 1066704kB psi_full10 0.00 stall 3ms drops 21 offline_blocks 0 pools 234120kB normal_free 396264kB io_some10 0.01
+12-17 23:37:36 hb free 285044kB filecache 1121812kB psi_full10 0.00 stall 2ms drops 21 offline_blocks 0 pools 234120kB normal_free 285072kB io_some10 0.00
+12-17 23:38:00 drop(low): free 312928kB -> 451320kB  filecache 1189728kB -> 1054088kB  psi_full10 0.00 pools 184608kB normal_free 312928kB
+12-17 23:38:37 hb free 477544kB filecache 1087716kB psi_full10 0.00 stall 0ms drops 22 offline_blocks 0 pools 184608kB normal_free 477544kB io_some10 0.01
+12-17 23:39:55 dev.nxnative.android.peanuts started (pid 19196): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 23:39:55 hb free 1874876kB filecache 1257992kB psi_full10 0.00 stall 0ms drops 22 offline_blocks 0 pools 275128kB normal_free 1874876kB io_some10 0.11
+12-17 23:40:29 drop(cache): free 1126100kB -> 1858332kB  filecache 1595964kB -> 835956kB  psi_full10 0.00 pools 277112kB normal_free 1125848kB
+12-17 23:40:35 drop(cache): free 750720kB -> 1057636kB  filecache 1402212kB -> 1059652kB  psi_full10 0.00 pools 276832kB normal_free 750720kB
+12-17 23:40:41 drop(cache): free 416812kB -> 895808kB  filecache 1453524kB -> 957696kB  psi_full10 0.00 pools 40192kB normal_free 416812kB
+12-17 23:40:48 drop(cache): free 232000kB -> 871732kB  filecache 1619324kB -> 979132kB  psi_full10 0.29 pools 177400kB normal_free 232000kB
+12-17 23:40:57 hb free 574748kB filecache 1213600kB psi_full10 0.13 stall 79ms drops 26 offline_blocks 0 pools 240552kB normal_free 574748kB io_some10 4.43
+12-17 23:41:18 com.efootball73.revival.app started (pid 19938): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 23:41:18 drop(low): free 521792kB -> 803184kB  filecache 1225468kB -> 943188kB  psi_full10 0.01 pools 240552kB normal_free 521792kB
+12-17 23:41:58 hb free 787716kB filecache 951308kB psi_full10 0.00 stall 0ms drops 27 offline_blocks 0 pools 240552kB normal_free 787716kB io_some10 0.00
+12-17 23:42:52 drop(low): free 211848kB -> 451228kB  filecache 1172744kB -> 907600kB  psi_full10 0.00 pools 257016kB normal_free 211080kB
+12-17 23:42:58 hb free 212852kB filecache 922604kB psi_full10 0.00 stall 3ms drops 28 offline_blocks 0 pools 255992kB normal_free 212852kB io_some10 1.76
+12-17 23:43:35 drop(floor): free 67872kB -> 232008kB  filecache 996736kB -> 829156kB  psi_full10 0.00 pools 95104kB normal_free 67872kB
+12-17 23:43:44 drop(floor): free 147388kB -> 220156kB  filecache 906544kB -> 829468kB  psi_full10 0.00 pools 95104kB normal_free 147388kB
+12-17 23:43:59 hb free 138376kB filecache 867884kB psi_full10 0.00 stall 25ms drops 30 offline_blocks 0 pools 95104kB normal_free 138448kB io_some10 0.48
+12-17 23:44:36 dev.nxnative.android.peanuts:game started (pid 19640): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 23:54:16 back after 577 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-17 23:59:23 hb free 328720kB filecache 879152kB psi_full10 0.00 stall 0ms drops 30 offline_blocks 0 pools 61600kB normal_free 327208kB io_some10 0.13
+12-18 00:19:09 back after 1186 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 00:19:09 hb free 191620kB filecache 1002932kB psi_full10 0.00 stall 31ms drops 30 offline_blocks 0 pools 61600kB normal_free 189352kB io_some10 1.38
+12-18 00:19:09 drop(floor): free 191620kB -> 540736kB  filecache 1002932kB -> 650912kB  psi_full10 0.00 pools 61600kB normal_free 188848kB
+12-18 00:29:23 back after 614 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 00:29:23 hb free 453868kB filecache 705300kB psi_full10 0.14 stall 14ms drops 31 offline_blocks 0 pools 61600kB normal_free 450844kB io_some10 1.73
+12-18 00:31:20 back after 117 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 00:31:20 hb free 412316kB filecache 721060kB psi_full10 0.28 stall 21ms drops 31 offline_blocks 0 pools 61600kB normal_free 411056kB io_some10 1.49
+12-18 00:49:24 back after 1069 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 00:49:24 hb free 469040kB filecache 727100kB psi_full10 0.04 stall 8ms drops 31 offline_blocks 0 pools 88656kB normal_free 466772kB io_some10 0.79
+12-18 01:18:59 back after 1775 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 01:18:59 hb free 431944kB filecache 750980kB psi_full10 0.03 stall 0ms drops 31 offline_blocks 0 pools 88656kB normal_free 428920kB io_some10 0.64
+12-18 01:29:43 back after 624 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 01:29:43 hb free 207844kB filecache 963836kB psi_full10 0.00 stall 15ms drops 31 offline_blocks 0 pools 88656kB normal_free 197048kB io_some10 0.78
+12-18 01:29:44 drop(low): free 207844kB -> 355512kB  filecache 963836kB -> 786956kB  psi_full10 0.00 pools 88656kB normal_free 192260kB
+12-18 01:40:33 back after 649 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 01:40:33 hb free 150348kB filecache 959116kB psi_full10 0.00 stall 31ms drops 32 offline_blocks 0 pools 88656kB normal_free 149480kB io_some10 2.45
+12-18 01:40:33 drop(floor): free 150348kB -> 309540kB  filecache 959116kB -> 797508kB  psi_full10 0.00 pools 88656kB normal_free 149484kB
+12-18 01:59:23 back after 1112 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 01:59:23 hb free 234552kB filecache 877168kB psi_full10 0.00 stall 33ms drops 33 offline_blocks 0 pools 88656kB normal_free 233292kB io_some10 0.57
+12-18 02:29:23 back after 1800 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 02:29:23 hb free 232340kB filecache 880324kB psi_full10 0.00 stall 0ms drops 33 offline_blocks 0 pools 88656kB normal_free 229784kB io_some10 0.38
+12-18 02:38:24 back after 357 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 02:38:24 hb free 189232kB filecache 920092kB psi_full10 0.00 stall 18ms drops 33 offline_blocks 0 pools 88656kB normal_free 186488kB io_some10 0.73
+12-18 02:38:24 drop(floor): free 189232kB -> 278552kB  filecache 920092kB -> 828208kB  psi_full10 0.00 pools 88656kB normal_free 185984kB
+12-18 02:47:30 back after 546 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 02:47:30 hb free 276248kB filecache 834364kB psi_full10 0.00 stall 2ms drops 34 offline_blocks 0 pools 88656kB normal_free 274988kB io_some10 0.78
+12-18 02:59:23 back after 698 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 02:59:23 hb free 247932kB filecache 840128kB psi_full10 0.00 stall 7ms drops 34 offline_blocks 0 pools 88656kB normal_free 247428kB io_some10 0.17
+12-18 03:29:23 back after 1800 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 03:29:23 hb free 237908kB filecache 848120kB psi_full10 0.00 stall 0ms drops 34 offline_blocks 0 pools 88656kB normal_free 236172kB io_some10 0.29
+12-18 03:39:23 back after 600 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 03:39:23 hb free 220176kB filecache 859548kB psi_full10 0.00 stall 1ms drops 34 offline_blocks 0 pools 88656kB normal_free 216396kB io_some10 0.52
+12-18 03:51:44 back after 741 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 03:51:44 hb free 85680kB filecache 1006372kB psi_full10 0.36 stall 56ms drops 34 offline_blocks 0 pools 78336kB normal_free 74980kB io_some10 1.33
+12-18 03:51:44 drop(floor): free 85680kB -> 178280kB  filecache 1006372kB -> 891228kB  psi_full10 0.36 pools 78336kB normal_free 74204kB
+12-18 03:59:23 back after 444 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 04:04:56 hb free 187216kB filecache 898164kB psi_full10 0.09 stall 51ms drops 35 offline_blocks 0 pools 78336kB normal_free 185452kB io_some10 0.44
+12-18 04:04:56 drop(floor): free 187216kB -> 206784kB  filecache 898164kB -> 872452kB  psi_full10 0.09 pools 78336kB normal_free 184472kB
+12-18 04:31:20 back after 1584 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 04:31:20 hb free 276696kB filecache 875896kB psi_full10 0.06 stall 1ms drops 36 offline_blocks 0 pools 78336kB normal_free 274204kB io_some10 0.59
+12-18 04:39:23 back after 474 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 04:39:23 hb free 268176kB filecache 896220kB psi_full10 0.01 stall 20ms drops 36 offline_blocks 0 pools 78336kB normal_free 266916kB io_some10 0.31
+12-18 05:02:38 back after 1395 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 05:02:38 hb free 247572kB filecache 903528kB psi_full10 0.01 stall 0ms drops 36 offline_blocks 0 pools 78336kB normal_free 245332kB io_some10 0.38
+12-18 05:07:01 back after 248 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 05:07:01 hb free 227748kB filecache 906724kB psi_full10 0.00 stall 0ms drops 36 offline_blocks 0 pools 78336kB normal_free 226740kB io_some10 0.06
+12-18 05:31:28 back after 1467 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 05:31:28 hb free 190256kB filecache 938420kB psi_full10 0.00 stall 12ms drops 36 offline_blocks 0 pools 78336kB normal_free 181940kB io_some10 0.41
+12-18 05:31:28 drop(floor): free 190256kB -> 243480kB  filecache 938420kB -> 877056kB  psi_full10 0.00 pools 78336kB normal_free 178160kB
+12-18 06:09:24 back after 2276 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 06:09:24 hb free 216804kB filecache 897336kB psi_full10 0.00 stall 0ms drops 37 offline_blocks 0 pools 78336kB normal_free 214564kB io_some10 0.53
+12-18 06:09:27 drop(floor): free 183736kB -> 230520kB  filecache 932284kB -> 881444kB  psi_full10 0.00 pools 78336kB normal_free 183736kB
+12-18 06:14:35 back after 293 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 06:14:35 hb free 174464kB filecache 914688kB psi_full10 0.00 stall 22ms drops 38 offline_blocks 0 pools 132696kB normal_free 164132kB io_some10 0.19
+12-18 06:14:36 drop(floor): free 174464kB -> 183336kB  filecache 914688kB -> 886188kB  psi_full10 0.00 pools 132696kB normal_free 150368kB
+12-18 06:14:39 com.efootball73.revival.app started (pid 22508): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 06:14:48 drop(cache): free 1061240kB -> 2561640kB  filecache 2022752kB -> 529332kB  psi_full10 0.76 pools 136544kB normal_free 1060736kB
+12-18 06:14:54 drop(cache): free 1290208kB -> 1723384kB  filecache 1021436kB -> 586184kB  psi_full10 0.34 pools 127664kB normal_free 1290208kB
+12-18 06:15:25 drop(cache): free 1196696kB -> 1504504kB  filecache 979916kB -> 675396kB  psi_full10 0.01 pools 85328kB normal_free 1196696kB
+12-18 06:15:37 hb free 1489008kB filecache 739604kB psi_full10 0.00 stall 0ms drops 42 offline_blocks 0 pools 85328kB normal_free 1489008kB io_some10 0.51
+12-18 06:16:37 hb free 1257944kB filecache 868236kB psi_full10 0.00 stall 11ms drops 42 offline_blocks 0 pools 121888kB normal_free 1257944kB io_some10 0.00
+12-18 06:17:38 hb free 1234116kB filecache 917144kB psi_full10 0.00 stall 11ms drops 42 offline_blocks 0 pools 219272kB normal_free 1234108kB io_some10 0.00
+12-18 06:18:39 hb free 1222264kB filecache 937288kB psi_full10 0.00 stall 0ms drops 42 offline_blocks 0 pools 219272kB normal_free 1222264kB io_some10 0.00
+12-18 06:19:40 hb free 1124300kB filecache 973736kB psi_full10 0.00 stall 6ms drops 42 offline_blocks 0 pools 219272kB normal_free 1123192kB io_some10 0.00
+12-18 06:20:10 drop(cache): free 797552kB -> 1202116kB  filecache 1095516kB -> 687200kB  psi_full10 0.00 pools 186376kB normal_free 797552kB
+12-18 06:20:40 hb free 872812kB filecache 956424kB psi_full10 0.00 stall 21ms drops 43 offline_blocks 0 pools 202944kB normal_free 872812kB io_some10 0.50
+12-18 06:21:41 hb free 684812kB filecache 1021716kB psi_full10 0.00 stall 0ms drops 43 offline_blocks 0 pools 202136kB normal_free 684588kB io_some10 0.00
+12-18 06:22:41 hb free 685456kB filecache 1048864kB psi_full10 0.00 stall 0ms drops 43 offline_blocks 0 pools 202136kB normal_free 685456kB io_some10 0.00
+12-18 06:23:42 hb free 589888kB filecache 1079060kB psi_full10 0.00 stall 0ms drops 43 offline_blocks 0 pools 202136kB normal_free 589888kB io_some10 0.00
+12-18 06:23:51 drop(cache): free 585436kB -> 991280kB  filecache 1083304kB -> 682512kB  psi_full10 0.00 pools 202136kB normal_free 585436kB
+12-18 06:24:43 hb free 938032kB filecache 706544kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 938032kB io_some10 0.00
+12-18 06:25:43 hb free 984540kB filecache 754352kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 984540kB io_some10 0.00
+12-18 06:26:44 hb free 906076kB filecache 787388kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 906076kB io_some10 0.00
+12-18 06:27:44 hb free 845068kB filecache 848048kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 845068kB io_some10 0.00
+12-18 06:28:45 hb free 827564kB filecache 880228kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 827564kB io_some10 0.00
+12-18 06:29:45 hb free 822072kB filecache 907772kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 822072kB io_some10 0.00
+12-18 06:30:46 hb free 752052kB filecache 937264kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 202136kB normal_free 752052kB io_some10 0.00
+12-18 06:31:47 hb free 871996kB filecache 1007076kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 169128kB normal_free 871996kB io_some10 0.00
+12-18 06:32:47 hb free 781396kB filecache 1030884kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 169128kB normal_free 781396kB io_some10 0.00
+12-18 06:33:48 hb free 793144kB filecache 1053588kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 169128kB normal_free 793144kB io_some10 0.00
+12-18 06:34:51 hb free 1089844kB filecache 1070636kB psi_full10 0.00 stall 27ms drops 44 offline_blocks 0 pools 98960kB normal_free 1089844kB io_some10 0.00
+12-18 06:35:51 back after 57 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 06:35:51 hb free 1075452kB filecache 1077548kB psi_full10 0.00 stall 0ms drops 44 offline_blocks 0 pools 98960kB normal_free 1074696kB io_some10 0.00
+12-18 06:35:51 drop(cache): free 1075452kB -> 1467812kB  filecache 1077548kB -> 678312kB  psi_full10 0.00 pools 98960kB normal_free 1074444kB
+12-18 06:59:23 back after 1412 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 06:59:23 hb free 1448308kB filecache 682644kB psi_full10 0.00 stall 6ms drops 45 offline_blocks 0 pools 98960kB normal_free 1446544kB io_some10 0.18
+12-18 07:10:00 back after 637 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 07:10:00 hb free 1103704kB filecache 953752kB psi_full10 0.00 stall 7ms drops 45 offline_blocks 0 pools 98960kB normal_free 1088336kB io_some10 0.12
+12-18 07:10:04 drop(cache): free 461588kB -> 959280kB  filecache 1459560kB -> 959764kB  psi_full10 0.00 pools 98960kB normal_free 461588kB
+12-18 07:14:02 back after 226 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 07:14:02 hb free 948044kB filecache 971880kB psi_full10 0.00 stall 36ms drops 46 offline_blocks 0 pools 98960kB normal_free 945804kB io_some10 1.32
+12-18 07:29:24 back after 922 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 07:29:24 hb free 945180kB filecache 974280kB psi_full10 0.00 stall 0ms drops 46 offline_blocks 0 pools 98960kB normal_free 944172kB io_some10 0.88
+12-18 07:53:29 back after 1445 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 07:53:29 hb free 939948kB filecache 978380kB psi_full10 0.00 stall 0ms drops 46 offline_blocks 0 pools 98960kB normal_free 934168kB io_some10 0.77
+12-18 07:59:55 back after 386 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 07:59:55 hb free 955520kB filecache 981000kB psi_full10 0.00 stall 2ms drops 46 offline_blocks 0 pools 126016kB normal_free 954260kB io_some10 0.63
+12-18 08:09:23 back after 565 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 08:09:23 hb free 824968kB filecache 1050788kB psi_full10 0.00 stall 12ms drops 46 offline_blocks 0 pools 126016kB normal_free 822704kB io_some10 0.97
+12-18 08:17:36 back after 493 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 08:17:36 hb free 781956kB filecache 1083976kB psi_full10 0.00 stall 3ms drops 46 offline_blocks 0 pools 126016kB normal_free 780704kB io_some10 0.83
+12-18 08:29:12 back after 681 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 08:29:12 hb free 771928kB filecache 1086252kB psi_full10 0.00 stall 0ms drops 46 offline_blocks 0 pools 126016kB normal_free 770416kB io_some10 0.13
+12-18 08:49:23 back after 1211 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 08:49:23 hb free 765824kB filecache 1097132kB psi_full10 0.00 stall 6ms drops 46 offline_blocks 0 pools 126016kB normal_free 762048kB io_some10 0.27
+12-18 09:19:23 back after 1800 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 09:19:23 hb free 747792kB filecache 1109288kB psi_full10 0.00 stall 2ms drops 46 offline_blocks 0 pools 126016kB normal_free 743756kB io_some10 0.22
+12-18 09:26:55 back after 452 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 09:26:55 hb free 718808kB filecache 1116368kB psi_full10 0.00 stall 0ms drops 46 offline_blocks 0 pools 126016kB normal_free 715284kB io_some10 0.14
+12-18 09:39:21 back after 731 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 09:39:21 hb free 581796kB filecache 1210940kB psi_full10 0.00 stall 10ms drops 46 offline_blocks 0 pools 126016kB normal_free 592208kB io_some10 0.02
+12-18 09:49:20 back after 240 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 09:49:20 hb free 597396kB filecache 1246072kB psi_full10 0.00 stall 8ms drops 46 offline_blocks 0 pools 126016kB normal_free 595152kB io_some10 1.92
+12-18 10:07:06 back after 1066 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 10:07:06 hb free 637404kB filecache 1248536kB psi_full10 0.00 stall 10ms drops 46 offline_blocks 0 pools 126016kB normal_free 635388kB io_some10 1.57
+12-18 10:19:21 back after 735 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 10:19:21 hb free 634168kB filecache 1250520kB psi_full10 0.00 stall 0ms drops 46 offline_blocks 0 pools 126016kB normal_free 632404kB io_some10 1.05
+12-18 10:31:19 back after 718 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 10:31:19 hb free 584744kB filecache 1296576kB psi_full10 0.00 stall 7ms drops 46 offline_blocks 0 pools 125824kB normal_free 571416kB io_some10 0.89
+12-18 10:39:40 back after 482 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 10:39:40 hb free 548364kB filecache 1315048kB psi_full10 0.00 stall 19ms drops 46 offline_blocks 0 pools 125824kB normal_free 547356kB io_some10 0.17
+12-18 10:43:39 back after 239 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 10:43:39 hb free 307256kB filecache 1453148kB psi_full10 0.00 stall 16ms drops 46 offline_blocks 0 pools 235688kB normal_free 304816kB io_some10 0.66
+12-18 10:43:40 drop(cache): free 307256kB -> 655592kB  filecache 1453148kB -> 1101800kB  psi_full10 0.00 pools 235688kB normal_free 304984kB
+12-18 10:44:40 hb free 548056kB filecache 1141868kB psi_full10 0.00 stall 20ms drops 47 offline_blocks 0 pools 235688kB normal_free 548056kB io_some10 0.00
+12-18 10:45:10 drop(low): free 411708kB -> 563740kB  filecache 1277720kB -> 1131800kB  psi_full10 0.00 pools 251104kB normal_free 411708kB
+12-18 10:45:32 drop(low): free 285828kB -> 559544kB  filecache 1374096kB -> 1096040kB  psi_full10 0.00 pools 251104kB normal_free 285828kB
+12-18 10:45:41 hb free 444764kB filecache 1153088kB psi_full10 0.00 stall 12ms drops 49 offline_blocks 0 pools 251104kB normal_free 444836kB io_some10 0.27
+12-18 10:46:42 hb free 337212kB filecache 1206416kB psi_full10 0.00 stall 1ms drops 49 offline_blocks 0 pools 251104kB normal_free 337212kB io_some10 0.00
+12-18 10:47:39 drop(low): free 277652kB -> 407708kB  filecache 1227896kB -> 1096444kB  psi_full10 0.00 pools 251104kB normal_free 277652kB
+12-18 10:47:42 hb free 399352kB filecache 1099964kB psi_full10 0.00 stall 0ms drops 50 offline_blocks 0 pools 251104kB normal_free 399352kB io_some10 0.00
+12-18 10:48:43 hb free 389960kB filecache 1148692kB psi_full10 0.00 stall 1ms drops 50 offline_blocks 0 pools 251104kB normal_free 389960kB io_some10 0.00
+12-18 10:49:43 hb free 307304kB filecache 1168720kB psi_full10 0.00 stall 0ms drops 50 offline_blocks 0 pools 251104kB normal_free 307356kB io_some10 0.00
+12-18 10:50:35 drop(low): free 294320kB -> 432692kB  filecache 1230528kB -> 1093000kB  psi_full10 0.00 pools 251104kB normal_free 294320kB
+12-18 10:50:44 hb free 414636kB filecache 1115580kB psi_full10 0.00 stall 2ms drops 51 offline_blocks 0 pools 251104kB normal_free 414636kB io_some10 0.00
+12-18 10:51:45 hb free 386460kB filecache 1178316kB psi_full10 0.00 stall 0ms drops 51 offline_blocks 0 pools 251104kB normal_free 386532kB io_some10 0.00
+12-18 10:52:45 hb free 306512kB filecache 1200624kB psi_full10 0.00 stall 0ms drops 51 offline_blocks 0 pools 251104kB normal_free 306512kB io_some10 0.00
+12-18 10:53:22 drop(low): free 239080kB -> 371116kB  filecache 1224116kB -> 1097792kB  psi_full10 0.00 pools 251104kB normal_free 239080kB
+12-18 10:53:46 hb free 408644kB filecache 1112760kB psi_full10 0.00 stall 0ms drops 52 offline_blocks 0 pools 251104kB normal_free 408644kB io_some10 0.00
+12-18 10:54:47 hb free 313736kB filecache 1139444kB psi_full10 0.00 stall 6ms drops 52 offline_blocks 0 pools 251104kB normal_free 313736kB io_some10 0.00
+12-18 10:55:47 hb free 283952kB filecache 1203384kB psi_full10 0.00 stall 0ms drops 52 offline_blocks 0 pools 251104kB normal_free 283952kB io_some10 0.00
+12-18 10:56:21 drop(low): free 314204kB -> 445832kB  filecache 1229092kB -> 1097672kB  psi_full10 0.00 pools 251104kB normal_free 314052kB
+12-18 10:56:42 drop(low): free 385652kB -> 587768kB  filecache 1271828kB -> 1069092kB  psi_full10 0.00 pools 218160kB normal_free 385652kB
+12-18 10:56:48 hb free 585684kB filecache 1076864kB psi_full10 0.00 stall 4ms drops 54 offline_blocks 0 pools 218160kB normal_free 585684kB io_some10 0.12
+12-18 10:57:49 hb free 460204kB filecache 1112156kB psi_full10 0.00 stall 3ms drops 54 offline_blocks 0 pools 218160kB normal_free 460204kB io_some10 0.00
+12-18 10:58:49 hb free 444832kB filecache 1143348kB psi_full10 0.00 stall 0ms drops 54 offline_blocks 0 pools 218160kB normal_free 444904kB io_some10 0.00
+12-18 10:59:50 hb free 341708kB filecache 1167236kB psi_full10 0.00 stall 2ms drops 54 offline_blocks 0 pools 218160kB normal_free 341708kB io_some10 0.00
+12-18 11:00:50 hb free 299140kB filecache 1192028kB psi_full10 0.00 stall 0ms drops 54 offline_blocks 0 pools 218160kB normal_free 299140kB io_some10 0.00
+12-18 11:01:15 drop(low): free 361212kB -> 492492kB  filecache 1200416kB -> 1073876kB  psi_full10 0.00 pools 218160kB normal_free 361212kB
+12-18 11:01:51 hb free 429920kB filecache 1099936kB psi_full10 0.00 stall 0ms drops 55 offline_blocks 0 pools 218160kB normal_free 429920kB io_some10 0.00
+12-18 11:02:51 hb free 381376kB filecache 1142984kB psi_full10 0.00 stall 4ms drops 55 offline_blocks 0 pools 218160kB normal_free 381376kB io_some10 0.00
+12-18 11:03:52 hb free 384940kB filecache 1167212kB psi_full10 0.00 stall 0ms drops 55 offline_blocks 0 pools 218160kB normal_free 384940kB io_some10 0.00
+12-18 11:04:53 hb free 262940kB filecache 1193360kB psi_full10 0.00 stall 1ms drops 55 offline_blocks 0 pools 218160kB normal_free 262940kB io_some10 0.00
+12-18 11:05:20 drop(low): free 255812kB -> 505040kB  filecache 1211676kB -> 962288kB  psi_full10 0.00 pools 223368kB normal_free 255812kB
+12-18 11:05:26 drop(low): free 332004kB -> 434352kB  filecache 1121084kB -> 1014116kB  psi_full10 0.00 pools 208432kB normal_free 332004kB
+12-18 11:05:29 drop(floor): free 79520kB -> 209568kB  filecache 1256872kB -> 1141628kB  psi_full10 0.00 pools 172592kB normal_free 79520kB
+12-18 11:05:36 drop(floor): free 167864kB -> 192824kB  filecache 1261072kB -> 1216796kB  psi_full10 0.00 pools 139720kB normal_free 167360kB
+12-18 11:05:54 hb free 196188kB filecache 1281200kB psi_full10 0.00 stall 39ms drops 59 offline_blocks 0 pools 165096kB normal_free 196188kB io_some10 0.30
+12-18 11:05:57 drop(floor): free 177380kB -> 217528kB  filecache 1283468kB -> 1235472kB  psi_full10 0.00 pools 165096kB normal_free 177380kB
+12-18 11:06:49 drop(floor): free 129380kB -> 226260kB  filecache 1304096kB -> 1208192kB  psi_full10 0.00 pools 165096kB normal_free 129524kB
+12-18 11:06:55 hb free 211228kB filecache 1215836kB psi_full10 0.00 stall 3ms drops 61 offline_blocks 0 pools 165096kB normal_free 211228kB io_some10 0.00
+12-18 11:07:56 hb free 147612kB filecache 1263968kB psi_full10 0.00 stall 0ms drops 61 offline_blocks 0 pools 165096kB normal_free 147612kB io_some10 0.00
+12-18 11:08:23 drop(floor): free 124304kB -> 204528kB  filecache 1275916kB -> 1199612kB  psi_full10 0.00 pools 165096kB normal_free 124304kB
+12-18 11:08:57 hb free 180664kB filecache 1222128kB psi_full10 0.00 stall 0ms drops 62 offline_blocks 0 pools 165096kB normal_free 180664kB io_some10 0.00
+12-18 11:09:57 hb free 188204kB filecache 1255044kB psi_full10 0.00 stall 0ms drops 62 offline_blocks 0 pools 165096kB normal_free 188276kB io_some10 0.00
+12-18 11:10:25 drop(floor): free 133572kB -> 204540kB  filecache 1264888kB -> 1191340kB  psi_full10 0.00 pools 165584kB normal_free 132036kB
+12-18 11:12:25 back after 93 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 11:12:25 hb free 454344kB filecache 1219516kB psi_full10 0.00 stall 27ms drops 63 offline_blocks 0 pools 22056kB normal_free 453840kB io_some10 0.00
+12-18 11:14:44 back after 139 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 11:14:44 hb free 413140kB filecache 1221604kB psi_full10 0.00 stall 8ms drops 63 offline_blocks 0 pools 129728kB normal_free 411628kB io_some10 0.00
+12-18 11:15:11 drop(floor): free 102856kB -> 148876kB  filecache 1254644kB -> 1202888kB  psi_full10 0.00 pools 128256kB normal_free 102856kB
+12-18 11:15:39 drop(floor): free 145944kB -> 243688kB  filecache 1276736kB -> 1199136kB  psi_full10 0.00 pools 152320kB normal_free 166428kB
+12-18 11:15:45 hb free 103228kB filecache 1269912kB psi_full10 0.00 stall 39ms drops 65 offline_blocks 0 pools 65824kB normal_free 103228kB io_some10 0.28
+12-18 11:15:45 drop(floor): free 103228kB -> 169552kB  filecache 1269912kB -> 1198548kB  psi_full10 0.00 pools 65824kB normal_free 102976kB
+12-18 11:16:46 hb free 138140kB filecache 1222924kB psi_full10 0.00 stall 0ms drops 66 offline_blocks 0 pools 65824kB normal_free 138140kB io_some10 0.00
+12-18 11:17:46 hb free 169208kB filecache 1226956kB psi_full10 0.00 stall 1ms drops 66 offline_blocks 0 pools 92880kB normal_free 169208kB io_some10 0.00
+12-18 11:17:47 drop(floor): free 169208kB -> 216176kB  filecache 1226956kB -> 1176864kB  psi_full10 0.00 pools 92880kB normal_free 169208kB
+12-18 11:18:47 hb free 187524kB filecache 1182944kB psi_full10 0.00 stall 0ms drops 67 offline_blocks 0 pools 92880kB normal_free 187524kB io_some10 0.00
+12-18 12:53:44 com.efootball73.revival.app started (pid 31729): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 12:53:44 hb free 67112kB filecache 3003360kB psi_full10 0.00 stall 0ms drops 67 offline_blocks 0 pools 397064kB normal_free 66088kB io_some10 1.15
+12-18 12:53:45 drop(floor): free 67112kB -> 2290044kB  filecache 3003360kB -> 826436kB  psi_full10 0.00 pools 392968kB normal_free 70516kB
+12-18 12:54:03 drop(cache): free 923416kB -> 1867180kB  filecache 2088680kB -> 1146500kB  psi_full10 0.00 pools 386824kB normal_free 919888kB
+12-18 12:54:07 drop(cache): free 997136kB -> 1893640kB  filecache 2037400kB -> 1128404kB  psi_full10 0.00 pools 387616kB normal_free 996128kB
+12-18 12:54:10 drop(cache): free 367056kB -> 1806692kB  filecache 2639268kB -> 1200780kB  psi_full10 0.00 pools 387424kB normal_free 366900kB
+12-18 12:54:46 com.efootball73.revival.app started (pid 32599): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 12:54:46 hb free 126024kB filecache 3426172kB psi_full10 0.08 stall 0ms drops 71 offline_blocks 0 pools 219136kB normal_free 126024kB io_some10 1.86
+12-18 12:54:47 drop(floor): free 126024kB -> 2651056kB  filecache 3426172kB -> 894296kB  psi_full10 0.06 pools 219136kB normal_free 125976kB
+12-18 12:55:47 hb free 1886908kB filecache 1636104kB psi_full10 0.00 stall 4ms drops 72 offline_blocks 0 pools 219136kB normal_free 1886908kB io_some10 0.03
+12-18 12:55:54 drop(cache): free 1009508kB -> 2719924kB  filecache 2421896kB -> 707792kB  psi_full10 0.00 pools 219136kB normal_free 1009548kB
+12-18 12:56:48 hb free 2582056kB filecache 803404kB psi_full10 0.00 stall 6ms drops 73 offline_blocks 0 pools 220296kB normal_free 2582056kB io_some10 0.13
+12-18 12:57:50 back after 56 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 12:58:17 hb free 2498588kB filecache 815896kB psi_full10 0.00 stall 1ms drops 73 offline_blocks 0 pools 214376kB normal_free 2498332kB io_some10 0.04
+12-18 13:09:21 back after 664 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 13:09:21 hb free 2579816kB filecache 818628kB psi_full10 0.00 stall 0ms drops 73 offline_blocks 0 pools 214376kB normal_free 2577472kB io_some10 0.21
+12-18 13:27:12 back after 1071 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 13:27:12 hb free 2631872kB filecache 848484kB psi_full10 0.00 stall 6ms drops 73 offline_blocks 0 pools 339888kB normal_free 2630612kB io_some10 0.17
+12-18 13:27:18 com.efootball73.revival.app started (pid 1768): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 13:27:33 drop(cache): free 990020kB -> 2446892kB  filecache 2390904kB -> 904832kB  psi_full10 0.00 pools 434904kB normal_free 990020kB
+12-18 13:27:49 drop(cache): free 1027612kB -> 1306456kB  filecache 1510808kB -> 1184004kB  psi_full10 0.00 pools 352624kB normal_free 1026076kB
+12-18 13:28:13 hb free 1003460kB filecache 1373260kB psi_full10 0.00 stall 0ms drops 75 offline_blocks 0 pools 352624kB normal_free 1003208kB io_some10 1.29
+12-18 13:28:35 drop(cache): free 364996kB -> 904464kB  filecache 1665132kB -> 1092076kB  psi_full10 0.00 pools 270104kB normal_free 364996kB
+12-18 13:29:14 hb free 722344kB filecache 1223288kB psi_full10 0.00 stall 6ms drops 76 offline_blocks 0 pools 270104kB normal_free 722344kB io_some10 0.05
+12-18 13:30:15 hb free 642112kB filecache 1312296kB psi_full10 0.00 stall 2ms drops 76 offline_blocks 0 pools 267312kB normal_free 642108kB io_some10 0.00
+12-18 13:31:16 hb free 538380kB filecache 1334304kB psi_full10 0.00 stall 0ms drops 76 offline_blocks 0 pools 215048kB normal_free 538380kB io_some10 0.00
+12-18 13:31:31 drop(low): free 517896kB -> 784952kB  filecache 1340520kB -> 1076336kB  psi_full10 0.00 pools 268128kB normal_free 517968kB
+12-18 13:32:17 hb free 762908kB filecache 1112568kB psi_full10 0.00 stall 1ms drops 77 offline_blocks 0 pools 268128kB normal_free 762908kB io_some10 0.00
+12-18 13:33:17 hb free 726780kB filecache 1146604kB psi_full10 0.00 stall 4ms drops 77 offline_blocks 0 pools 268128kB normal_free 726756kB io_some10 0.00
+12-18 13:34:18 hb free 757568kB filecache 1170748kB psi_full10 0.00 stall 1ms drops 77 offline_blocks 0 pools 268128kB normal_free 757568kB io_some10 0.00
+12-18 13:35:19 hb free 455268kB filecache 1193596kB psi_full10 0.00 stall 0ms drops 77 offline_blocks 0 pools 268128kB normal_free 455268kB io_some10 0.00
+12-18 13:35:52 drop(low): free 237824kB -> 368580kB  filecache 1220652kB -> 1084492kB  psi_full10 0.00 pools 268064kB normal_free 237644kB
+12-18 13:36:20 hb free 388560kB filecache 1182392kB psi_full10 0.00 stall 11ms drops 78 offline_blocks 0 pools 268064kB normal_free 388560kB io_some10 0.09
+12-18 13:36:44 drop(low): free 394472kB -> 539272kB  filecache 1219164kB -> 1080800kB  psi_full10 0.00 pools 320648kB normal_free 394472kB
+12-18 13:36:50 drop(low): free 257236kB -> 374836kB  filecache 1228024kB -> 1092136kB  psi_full10 0.00 pools 319624kB normal_free 256724kB
+12-18 13:37:21 hb free 204196kB filecache 1198696kB psi_full10 0.00 stall 9ms drops 80 offline_blocks 0 pools 319624kB normal_free 204196kB io_some10 0.10
+12-18 13:37:24 drop(floor): free 195912kB -> 312040kB  filecache 1199960kB -> 1082760kB  psi_full10 0.00 pools 319624kB normal_free 195912kB
+12-18 13:38:00 drop(low): free 205952kB -> 363200kB  filecache 1241756kB -> 1085396kB  psi_full10 0.00 pools 319624kB normal_free 205952kB
+12-18 13:38:21 hb free 332620kB filecache 1096472kB psi_full10 0.00 stall 5ms drops 82 offline_blocks 0 pools 319624kB normal_free 332620kB io_some10 0.02
+12-18 13:39:22 hb free 259356kB filecache 1119628kB psi_full10 0.00 stall 6ms drops 82 offline_blocks 0 pools 319624kB normal_free 259356kB io_some10 0.00
+12-18 13:40:23 hb free 279752kB filecache 1142504kB psi_full10 0.00 stall 0ms drops 82 offline_blocks 0 pools 319624kB normal_free 279752kB io_some10 0.05
+12-18 13:41:23 hb free 224464kB filecache 1199476kB psi_full10 0.00 stall 0ms drops 82 offline_blocks 0 pools 319624kB normal_free 224464kB io_some10 0.00
+12-18 13:41:45 drop(floor): free 195584kB -> 314700kB  filecache 1204200kB -> 1089852kB  psi_full10 0.00 pools 319624kB normal_free 195584kB
+12-18 13:42:24 hb free 314816kB filecache 1132096kB psi_full10 0.00 stall 0ms drops 83 offline_blocks 0 pools 319624kB normal_free 314816kB io_some10 0.00
+12-18 13:43:25 hb free 230908kB filecache 1166284kB psi_full10 0.00 stall 0ms drops 83 offline_blocks 0 pools 319624kB normal_free 230908kB io_some10 0.00
+12-18 13:43:50 drop(floor): free 188156kB -> 280016kB  filecache 1176232kB -> 1089400kB  psi_full10 0.00 pools 319624kB normal_free 188156kB
+12-18 13:44:26 hb free 217300kB filecache 1114932kB psi_full10 0.00 stall 0ms drops 84 offline_blocks 0 pools 319624kB normal_free 217372kB io_some10 0.00
+12-18 13:45:06 drop(floor): free 192108kB -> 259440kB  filecache 1164712kB -> 1097724kB  psi_full10 0.00 pools 319624kB normal_free 192108kB
+12-18 13:45:27 hb free 219380kB filecache 1129200kB psi_full10 0.00 stall 0ms drops 85 offline_blocks 0 pools 319624kB normal_free 219380kB io_some10 0.03
+12-18 13:46:13 drop(floor): free 174436kB -> 247388kB  filecache 1163592kB -> 1089036kB  psi_full10 0.00 pools 319624kB normal_free 174436kB
+12-18 13:46:28 hb free 213296kB filecache 1102668kB psi_full10 0.00 stall 0ms drops 86 offline_blocks 0 pools 319624kB normal_free 213368kB io_some10 0.00
+12-18 13:47:29 hb free 199772kB filecache 1143684kB psi_full10 0.00 stall 2ms drops 86 offline_blocks 0 pools 319624kB normal_free 199772kB io_some10 0.00
+12-18 13:47:41 drop(floor): free 184196kB -> 278132kB  filecache 1178064kB -> 1089796kB  psi_full10 0.00 pools 319624kB normal_free 184196kB
+12-18 13:48:29 hb free 178652kB filecache 1140712kB psi_full10 0.00 stall 0ms drops 87 offline_blocks 0 pools 319624kB normal_free 178652kB io_some10 0.00
+12-18 13:49:09 drop(floor): free 194716kB -> 274516kB  filecache 1170000kB -> 1094368kB  psi_full10 0.00 pools 319624kB normal_free 194512kB
+12-18 13:49:30 hb free 238768kB filecache 1110860kB psi_full10 0.00 stall 0ms drops 88 offline_blocks 0 pools 319624kB normal_free 238768kB io_some10 0.00
+12-18 13:50:19 drop(floor): free 194980kB -> 267940kB  filecache 1166456kB -> 1094468kB  psi_full10 0.00 pools 319624kB normal_free 194980kB
+12-18 13:50:31 hb free 299060kB filecache 1159280kB psi_full10 0.00 stall 0ms drops 89 offline_blocks 0 pools 319624kB normal_free 298996kB io_some10 0.36
+12-18 13:51:32 hb free 478260kB filecache 1194400kB psi_full10 0.00 stall 0ms drops 89 offline_blocks 0 pools 270112kB normal_free 478260kB io_some10 0.00
+12-18 13:52:00 drop(floor): free 188272kB -> 299584kB  filecache 1205944kB -> 1095400kB  psi_full10 0.00 pools 214928kB normal_free 188272kB
+12-18 13:52:33 hb free 424344kB filecache 1115696kB psi_full10 0.00 stall 0ms drops 90 offline_blocks 0 pools 267392kB normal_free 423840kB io_some10 0.00
+12-18 13:53:00 drop(floor): free 170548kB -> 314560kB  filecache 1250604kB -> 1106552kB  psi_full10 0.00 pools 270400kB normal_free 170548kB
+12-18 13:53:34 hb free 380132kB filecache 1131192kB psi_full10 0.00 stall 3ms drops 91 offline_blocks 0 pools 270400kB normal_free 379516kB io_some10 0.01
+12-18 13:54:35 hb free 414304kB filecache 1159632kB psi_full10 0.00 stall 1ms drops 91 offline_blocks 0 pools 270400kB normal_free 414304kB io_some10 0.00
+12-18 13:55:32 drop(low): free 312364kB -> 457432kB  filecache 1268140kB -> 1124760kB  psi_full10 0.00 pools 270400kB normal_free 312124kB
+12-18 13:55:36 hb free 440252kB filecache 1130508kB psi_full10 0.00 stall 5ms drops 92 offline_blocks 0 pools 270400kB normal_free 440252kB io_some10 0.44
+12-18 13:56:36 hb free 288608kB filecache 1223836kB psi_full10 0.00 stall 27ms drops 92 offline_blocks 0 pools 270400kB normal_free 288608kB io_some10 0.05
+12-18 13:57:34 drop(floor): free 134360kB -> 239928kB  filecache 1253372kB -> 1151456kB  psi_full10 0.00 pools 270336kB normal_free 133332kB
+12-18 13:57:37 hb free 224648kB filecache 1156248kB psi_full10 0.00 stall 1ms drops 93 offline_blocks 0 pools 270336kB normal_free 224680kB io_some10 0.00
+12-18 13:57:52 drop(floor): free 176636kB -> 301556kB  filecache 1243348kB -> 1119548kB  psi_full10 0.00 pools 188672kB normal_free 176636kB
+12-18 13:59:00 back after 49 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 13:59:00 hb free 548424kB filecache 1214144kB psi_full10 0.00 stall 54ms drops 94 offline_blocks 0 pools 103264kB normal_free 545900kB io_some10 0.24
+12-18 14:00:52 back after 91 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:00:52 hb free 520676kB filecache 1221536kB psi_full10 0.00 stall 11ms drops 94 offline_blocks 0 pools 103264kB normal_free 519164kB io_some10 0.10
+12-18 14:01:41 back after 49 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:01:48 drop(low): free 379660kB -> 504904kB  filecache 1251788kB -> 1118100kB  psi_full10 0.00 pools 240328kB normal_free 379660kB
+12-18 14:01:54 hb free 475300kB filecache 1144496kB psi_full10 0.00 stall 20ms drops 95 offline_blocks 0 pools 240328kB normal_free 475300kB io_some10 0.08
+12-18 14:02:00 drop(floor): free 113564kB -> 345184kB  filecache 1351400kB -> 1120604kB  psi_full10 0.00 pools 223824kB normal_free 112868kB
+12-18 14:02:54 hb free 234604kB filecache 1203028kB psi_full10 0.00 stall 8ms drops 96 offline_blocks 0 pools 223824kB normal_free 234604kB io_some10 0.00
+12-18 14:03:19 drop(floor): free 191600kB -> 289608kB  filecache 1223516kB -> 1124436kB  psi_full10 0.00 pools 223824kB normal_free 191600kB
+12-18 14:03:55 hb free 236244kB filecache 1237388kB psi_full10 0.00 stall 9ms drops 97 offline_blocks 0 pools 240208kB normal_free 236244kB io_some10 0.17
+12-18 14:04:07 drop(low): free 200572kB -> 311536kB  filecache 1256556kB -> 1144228kB  psi_full10 0.00 pools 240208kB normal_free 200572kB
+12-18 14:04:56 hb free 223248kB filecache 1199520kB psi_full10 0.00 stall 3ms drops 98 offline_blocks 0 pools 240208kB normal_free 223248kB io_some10 0.00
+12-18 14:05:11 drop(floor): free 191612kB -> 278632kB  filecache 1212040kB -> 1129172kB  psi_full10 0.00 pools 240208kB normal_free 191848kB
+12-18 14:05:57 hb free 278416kB filecache 1182892kB psi_full10 0.00 stall 1ms drops 99 offline_blocks 0 pools 240208kB normal_free 278416kB io_some10 0.00
+12-18 14:06:57 hb free 280856kB filecache 1211548kB psi_full10 0.00 stall 3ms drops 99 offline_blocks 0 pools 240208kB normal_free 280856kB io_some10 0.00
+12-18 14:07:58 hb free 202640kB filecache 1232376kB psi_full10 0.00 stall 0ms drops 99 offline_blocks 0 pools 240208kB normal_free 202640kB io_some10 0.00
+12-18 14:08:10 drop(floor): free 193888kB -> 313108kB  filecache 1245516kB -> 1128112kB  psi_full10 0.00 pools 240208kB normal_free 193888kB
+12-18 14:08:58 hb free 348996kB filecache 1151792kB psi_full10 0.00 stall 0ms drops 100 offline_blocks 0 pools 240208kB normal_free 348996kB io_some10 0.00
+12-18 14:09:59 hb free 263076kB filecache 1190452kB psi_full10 0.00 stall 0ms drops 100 offline_blocks 0 pools 240208kB normal_free 263076kB io_some10 0.00
+12-18 14:11:00 hb free 243836kB filecache 1229500kB psi_full10 0.00 stall 0ms drops 100 offline_blocks 0 pools 240208kB normal_free 243860kB io_some10 0.00
+12-18 14:11:15 drop(floor): free 113164kB -> 321392kB  filecache 1343012kB -> 1131664kB  psi_full10 0.00 pools 240208kB normal_free 113164kB
+12-18 14:12:00 hb free 361932kB filecache 1156852kB psi_full10 0.00 stall 2ms drops 101 offline_blocks 0 pools 240208kB normal_free 361932kB io_some10 0.00
+12-18 14:13:01 hb free 272392kB filecache 1203000kB psi_full10 0.00 stall 1ms drops 101 offline_blocks 0 pools 240208kB normal_free 272392kB io_some10 0.00
+12-18 14:13:43 drop(floor): free 191260kB -> 278452kB  filecache 1230188kB -> 1144204kB  psi_full10 0.00 pools 240208kB normal_free 191260kB
+12-18 14:14:02 hb free 235652kB filecache 1172544kB psi_full10 0.00 stall 0ms drops 102 offline_blocks 0 pools 240208kB normal_free 235652kB io_some10 0.00
+12-18 14:15:02 hb free 283500kB filecache 1254124kB psi_full10 0.00 stall 1ms drops 102 offline_blocks 0 pools 174192kB normal_free 283500kB io_some10 0.01
+12-18 14:15:39 drop(floor): free 196448kB -> 325488kB  filecache 1267372kB -> 1133352kB  psi_full10 0.00 pools 174192kB normal_free 196448kB
+12-18 14:16:03 hb free 348216kB filecache 1155480kB psi_full10 0.00 stall 0ms drops 103 offline_blocks 0 pools 174192kB normal_free 348216kB io_some10 0.00
+12-18 14:17:03 hb free 360372kB filecache 1182336kB psi_full10 0.00 stall 0ms drops 103 offline_blocks 0 pools 174192kB normal_free 360372kB io_some10 0.00
+12-18 14:18:01 drop(floor): free 125896kB -> 199108kB  filecache 1204908kB -> 1134868kB  psi_full10 0.00 pools 174192kB normal_free 125896kB
+12-18 14:18:04 hb free 197180kB filecache 1138652kB psi_full10 0.00 stall 0ms drops 104 offline_blocks 0 pools 174192kB normal_free 197180kB io_some10 0.00
+12-18 14:19:05 hb free 241600kB filecache 1191592kB psi_full10 0.00 stall 0ms drops 104 offline_blocks 0 pools 174192kB normal_free 241600kB io_some10 0.00
+12-18 14:20:05 hb free 236476kB filecache 1225512kB psi_full10 0.00 stall 0ms drops 104 offline_blocks 0 pools 174192kB normal_free 236476kB io_some10 0.00
+12-18 14:20:14 drop(floor): free 195104kB -> 281092kB  filecache 1233900kB -> 1146120kB  psi_full10 0.00 pools 174192kB normal_free 195104kB
+12-18 14:21:10 hb free 535396kB filecache 1165636kB psi_full10 0.00 stall 24ms drops 105 offline_blocks 0 pools 145448kB normal_free 535396kB io_some10 0.18
+12-18 14:23:36 back after 143 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:23:36 hb free 526016kB filecache 1171752kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 524740kB io_some10 0.09
+12-18 14:25:10 back after 94 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:25:10 hb free 517684kB filecache 1175044kB psi_full10 0.00 stall 2ms drops 105 offline_blocks 0 pools 145448kB normal_free 516424kB io_some10 0.06
+12-18 14:26:01 back after 51 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:28:06 back after 125 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:28:06 hb free 508652kB filecache 1177708kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 507896kB io_some10 0.03
+12-18 14:29:36 back after 90 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:29:36 hb free 504116kB filecache 1179104kB psi_full10 0.00 stall 1ms drops 105 offline_blocks 0 pools 145448kB normal_free 502632kB io_some10 0.02
+12-18 14:32:16 back after 160 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:32:17 hb free 496332kB filecache 1180668kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 495576kB io_some10 0.01
+12-18 14:34:36 back after 139 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:34:36 hb free 495072kB filecache 1182172kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 493812kB io_some10 0.01
+12-18 14:35:22 back after 46 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:37:09 back after 107 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:37:09 hb free 484768kB filecache 1184904kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 483256kB io_some10 0.00
+12-18 14:39:21 back after 132 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:39:21 hb free 481044kB filecache 1186072kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 479784kB io_some10 0.00
+12-18 14:42:36 back after 195 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:42:36 hb free 478076kB filecache 1187648kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 477096kB io_some10 0.00
+12-18 14:44:46 back after 130 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:44:46 hb free 469344kB filecache 1189108kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 469092kB io_some10 0.00
+12-18 14:45:31 back after 45 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:45:51 hb free 465372kB filecache 1191656kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 465372kB io_some10 0.00
+12-18 14:47:36 back after 90 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:47:36 hb free 459892kB filecache 1194292kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 145448kB normal_free 459136kB io_some10 0.00
+12-18 14:48:36 back after 60 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:48:36 hb free 477008kB filecache 1195484kB psi_full10 0.00 stall 5ms drops 105 offline_blocks 0 pools 172504kB normal_free 476264kB io_some10 0.00
+12-18 14:49:20 back after 44 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:50:55 back after 95 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:50:55 hb free 468744kB filecache 1198424kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 172504kB normal_free 467484kB io_some10 0.00
+12-18 14:52:36 back after 101 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:52:36 hb free 466980kB filecache 1199628kB psi_full10 0.00 stall 0ms drops 105 offline_blocks 0 pools 172504kB normal_free 465676kB io_some10 0.00
+12-18 14:54:08 back after 92 s: onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 14:54:08 hb free 371176kB filecache 1218836kB psi_full10 0.00 stall 8ms drops 105 offline_blocks 0 pools 85376kB normal_free 368712kB io_some10 0.00
+12-18 14:54:50 drop(low): free 282568kB -> 439832kB  filecache 1280160kB -> 1123760kB  psi_full10 0.00 pools 172960kB normal_free 282568kB
+12-18 14:55:08 hb free 388180kB filecache 1140892kB psi_full10 0.00 stall 6ms drops 106 offline_blocks 0 pools 172960kB normal_free 388180kB io_some10 0.00
+12-18 14:55:36 drop(floor): free 128784kB -> 220848kB  filecache 1213168kB -> 1119948kB  psi_full10 0.00 pools 189464kB normal_free 128784kB
+12-18 14:55:45 drop(floor): free 176360kB -> 242568kB  filecache 1189944kB -> 1122084kB  psi_full10 0.00 pools 189464kB normal_free 176360kB
+12-18 14:56:09 hb free 192088kB filecache 1167256kB psi_full10 0.00 stall 6ms drops 108 offline_blocks 0 pools 189464kB normal_free 192088kB io_some10 0.02
+12-18 14:56:12 drop(floor): free 15692kB -> 340312kB  filecache 1249196kB -> 988984kB  psi_full10 0.00 pools 49152kB normal_free 29008kB
+12-18 14:56:19 drop(floor): free 192648kB -> 258720kB  filecache 1072928kB -> 1002708kB  psi_full10 0.12 pools 16384kB normal_free 192648kB
+12-18 14:57:10 hb free 212512kB filecache 1067176kB psi_full10 0.00 stall 39ms drops 110 offline_blocks 0 pools 16384kB normal_free 212512kB io_some10 0.00
+12-18 14:57:13 drop(floor): free 86532kB -> 283096kB  filecache 1169068kB -> 964236kB  psi_full10 0.18 pools 1024kB normal_free 86020kB
+12-18 14:58:11 hb free 158272kB filecache 1024572kB psi_full10 0.00 stall 37ms drops 111 offline_blocks 0 pools 1024kB normal_free 158272kB io_some10 0.00
+12-18 14:58:14 drop(floor): free 129072kB -> 209432kB  filecache 1084452kB -> 1000172kB  psi_full10 0.00 pools 1024kB normal_free 129072kB
+12-18 14:58:51 drop(floor): free 190708kB -> 250920kB  filecache 1065884kB -> 1005728kB  psi_full10 0.00 pools 1024kB normal_free 190708kB
+12-18 14:59:12 hb free 222796kB filecache 1018156kB psi_full10 0.00 stall 9ms drops 113 offline_blocks 0 pools 1024kB normal_free 222796kB io_some10 0.00
+12-18 15:00:12 hb free 134228kB filecache 1070472kB psi_full10 0.00 stall 3ms drops 113 offline_blocks 0 pools 1024kB normal_free 134224kB io_some10 0.00
+12-18 15:00:16 drop(floor): free 167716kB -> 234292kB  filecache 1073920kB -> 1003748kB  psi_full10 0.00 pools 1024kB normal_free 167716kB
+12-18 15:01:13 hb free 226464kB filecache 1045848kB psi_full10 0.00 stall 0ms drops 114 offline_blocks 0 pools 1024kB normal_free 226464kB io_some10 0.00
+12-18 15:01:43 drop(floor): free 162852kB -> 235056kB  filecache 1074152kB -> 1001216kB  psi_full10 0.00 pools 1024kB normal_free 162852kB
+12-18 15:02:14 hb free 203052kB filecache 1025152kB psi_full10 0.00 stall 0ms drops 115 offline_blocks 0 pools 1024kB normal_free 203052kB io_some10 0.00
+12-18 15:03:14 hb free 205272kB filecache 1047892kB psi_full10 0.00 stall 0ms drops 115 offline_blocks 0 pools 1024kB normal_free 205272kB io_some10 0.00
+12-18 15:03:45 drop(floor): free 170204kB -> 236528kB  filecache 1062272kB -> 994100kB  psi_full10 0.00 pools 1024kB normal_free 170204kB
+12-18 15:04:15 hb free 192708kB filecache 1019316kB psi_full10 0.00 stall 0ms drops 116 offline_blocks 0 pools 1024kB normal_free 192708kB io_some10 0.00
+12-18 15:04:36 drop(floor): free 95432kB -> 162476kB  filecache 1059772kB -> 989404kB  psi_full10 0.00 pools 1024kB normal_free 95432kB
+12-18 15:05:16 hb free 158868kB filecache 1053660kB psi_full10 0.00 stall 0ms drops 117 offline_blocks 0 pools 1024kB normal_free 158868kB io_some10 0.00
+12-18 15:05:19 drop(floor): free 154164kB -> 220764kB  filecache 1055572kB -> 990172kB  psi_full10 0.00 pools 1024kB normal_free 154164kB
+12-18 15:06:16 hb free 135576kB filecache 1041892kB psi_full10 0.00 stall 0ms drops 118 offline_blocks 0 pools 1024kB normal_free 135576kB io_some10 0.00
+12-18 15:06:20 drop(floor): free 73824kB -> 133296kB  filecache 1067896kB -> 1007932kB  psi_full10 0.00 pools 1024kB normal_free 73824kB
+12-18 15:07:17 hb free 199464kB filecache 1082700kB psi_full10 0.00 stall 15ms drops 119 offline_blocks 0 pools 49352kB normal_free 199464kB io_some10 0.24
+12-18 15:07:26 drop(floor): free 192324kB -> 290780kB  filecache 1085380kB -> 981264kB  psi_full10 0.00 pools 49352kB normal_free 192324kB
+12-18 15:08:18 hb free 174868kB filecache 1021904kB psi_full10 0.00 stall 0ms drops 120 offline_blocks 0 pools 49352kB normal_free 174868kB io_some10 0.00
+12-18 15:09:33 dev.nxnative.android.peanuts started (pid 3747): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 15:09:34 hb free 1967208kB filecache 1103680kB psi_full10 0.00 stall 0ms drops 120 offline_blocks 0 pools 287360kB normal_free 1967208kB io_some10 0.24
+12-18 15:09:49 drop(cache): free 1028848kB -> 2177460kB  filecache 1669940kB -> 498636kB  psi_full10 0.00 pools 301376kB normal_free 1029532kB
+12-18 15:09:55 drop(cache): free 1055236kB -> 1468120kB  filecache 963336kB -> 539444kB  psi_full10 0.00 pools 300352kB normal_free 1055236kB
+12-18 15:10:35 hb free 1055744kB filecache 689124kB psi_full10 0.00 stall 38ms drops 122 offline_blocks 0 pools 267288kB normal_free 1055744kB io_some10 0.43
+12-18 15:10:56 drop(floor): free 196292kB -> 529020kB  filecache 885452kB -> 538172kB  psi_full10 0.00 pools 267288kB normal_free 196292kB
+12-18 15:11:35 hb free 102816kB filecache 581268kB psi_full10 0.00 stall 21ms drops 123 offline_blocks 0 pools 259736kB normal_free 102816kB io_some10 0.05
+12-18 15:12:36 hb free 156448kB filecache 592056kB psi_full10 0.00 stall 32ms drops 123 offline_blocks 0 pools 197376kB normal_free 156448kB io_some10 0.00
+12-18 15:12:54 drop(floor): free 153072kB -> 252500kB  filecache 604576kB -> 502084kB  psi_full10 0.00 pools 197376kB normal_free 153072kB
+12-18 15:13:37 hb free 78332kB filecache 531488kB psi_full10 0.00 stall 5ms drops 124 offline_blocks 0 pools 156288kB normal_free 78332kB io_some10 0.00
+12-18 15:13:58 dev.nxnative.android.peanuts:game started (pid 3973): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0
+12-18 15:13:58 drop(floor): free 96764kB -> 215552kB  filecache 608196kB -> 484240kB  psi_full10 0.18 pools 119752kB normal_free 96764kB
+12-18 15:14:38 hb free 124812kB filecache 475956kB psi_full10 0.00 stall 0ms drops 125 offline_blocks 0 pools 83328kB normal_free 124560kB io_some10 0.00
+12-18 15:15:38 hb free 124192kB filecache 495764kB psi_full10 0.00 stall 0ms drops 125 offline_blocks 0 pools 83328kB normal_free 124192kB io_some10 0.00
+12-18 15:16:00 drop(floor): free 126648kB -> 167508kB  filecache 503676kB -> 460108kB  psi_full10 0.00 pools 83328kB normal_free 126648kB
+12-18 15:16:39 hb free 140768kB filecache 480684kB psi_full10 0.00 stall 0ms drops 126 offline_blocks 0 pools 83328kB normal_free 140768kB io_some10 0.00
+12-18 15:17:40 hb free 96428kB filecache 503532kB psi_full10 0.00 stall 11ms drops 126 offline_blocks 0 pools 56704kB normal_free 96188kB io_some10 0.00
+12-18 15:18:01 drop(floor): free 180452kB -> 229256kB  filecache 507608kB -> 457980kB  psi_full10 0.00 pools 56704kB normal_free 180452kB
+12-18 15:18:41 hb free 164964kB filecache 484804kB psi_full10 0.00 stall 0ms drops 127 offline_blocks 0 pools 56704kB normal_free 164964kB io_some10 0.09
+12-18 15:19:41 hb free 97292kB filecache 500800kB psi_full10 0.00 stall 11ms drops 127 offline_blocks 0 pools 29056kB normal_free 97292kB io_some10 0.00
+12-18 15:20:03 drop(floor): free 115204kB -> 168304kB  filecache 495668kB -> 440460kB  psi_full10 0.00 pools 21888kB normal_free 115204kB
+12-18 15:20:42 hb free 118760kB filecache 456192kB psi_full10 0.00 stall 8ms drops 128 offline_blocks 0 pools 21888kB normal_free 118760kB io_some10 0.06
+12-18 15:21:43 hb free 113804kB filecache 476024kB psi_full10 0.00 stall 0ms drops 128 offline_blocks 0 pools 21888kB normal_free 113804kB io_some10 0.00
+12-18 15:22:04 drop(floor): free 111708kB -> 152752kB  filecache 480392kB -> 440720kB  psi_full10 0.00 pools 21888kB normal_free 111708kB
+12-18 15:22:44 hb free 85672kB filecache 469628kB psi_full10 0.00 stall 0ms drops 129 offline_blocks 0 pools 21888kB normal_free 85672kB io_some10 0.00
+12-18 15:23:44 hb free 144624kB filecache 421540kB psi_full10 0.02 stall 41ms drops 129 offline_blocks 0 pools 1408kB normal_free 144624kB io_some10 0.00
+12-18 15:24:05 drop(floor): free 105560kB -> 165056kB  filecache 428236kB -> 370552kB  psi_full10 0.00 pools 1408kB normal_free 105560kB
+12-18 15:24:45 hb free 215556kB filecache 417728kB psi_full10 0.00 stall 0ms drops 130 offline_blocks 0 pools 1408kB normal_free 215556kB io_some10 0.29
+12-18 15:25:00 dev.nxnative.android.peanuts started (pid 3747): onlined 0 blocks as Normal and 0 as Movable, moved 0 from Movable to Normal (0 refused), offline now 0

@@ -418,6 +418,8 @@ cmd_report() {
     for prop in ro.product.manufacturer ro.product.model ro.product.device ro.build.display.id ro.build.version.release ro.soc.model; do
       echo "$prop=$(getprop $prop 2>/dev/null)"
     done
+    # what may stop the menu's layer: SELinux, and the domain the script runs in
+    echo "selinux: $(getenforce 2>/dev/null || echo unknown), the script runs in $(tr -d '\000' < /proc/self/attr/current 2>/dev/null)"
     echo
     echo "== memory"
     grep -e '^MemTotal' -e '^MemFree' -e '^MemAvailable' -e '^Cached' -e '(file)' -e '^Swap' /proc/meminfo 2>&1
@@ -575,7 +577,10 @@ show_window() {
   command -v timeout > /dev/null 2>&1 && limit="timeout $PICKER_WAIT"
   t_window=$(now_ms)
   version=$(sed -n 's/^VERSION=//p' "$HERE/dropcache_body.sh" 2>/dev/null | head -n 1)
-  output=$(CLASSPATH="$DIR/$PICKER" $limit app_process /system/bin --nice-name=aynramscript_picker Picker \
+  # MENU=layer in dropcache.conf: the menu goes straight to its layer, without trying a window
+  menu_kind=$(sed -n 's/^ *MENU *= *//p' "$HERE/dropcache.conf" 2>/dev/null | tr -d '\r' | sed 's/#.*//; s/ *$//' |
+              grep -x layer | tail -n 1)
+  output=$(AYNRAM_MENU=$menu_kind CLASSPATH="$DIR/$PICKER" $limit app_process /system/bin --nice-name=aynramscript_picker Picker \
            "$watched" "$auto" "$state" "$switch" "$version" "$AYNRAM_MSG" 2>/dev/null | tr -d '\r')
   {
     echo "$(date '+%m-%d %T') the window, from $HERE"

@@ -24,7 +24,7 @@
 #                  5 the decision   6 acting   7 only one copy   8 the notification
 #                  9 the main loop
 
-VERSION=9.2
+VERSION=9.3
 umask 022                         # the log has to be readable over adb
 
 # ---- 1. Paths -------------------------------------------------------------------------
@@ -259,7 +259,8 @@ is_number() { case $1 in ''|*[!0-9]*) return 1 ;; esac; [ ${#1} -le 5 ]; }
 
 # Reads KEY=VALUE lines from dropcache.conf. The file is never run as a script: only the
 # keys listed here are accepted, and only digits (package names for APPS, normal or movable
-# for PLUS_ZONE, 0 or 1 for PLUS_RESTORE, on or off for AUTOSTART, WINDOW and NOTIFY) as values.
+# for PLUS_ZONE, 0 or 1 for PLUS_RESTORE, on or off for AUTOSTART, WINDOW and NOTIFY, layer
+# for MENU) as values.
 read_config() {
   [ -r "$CONF" ] || return 0
   cr=$(printf '\r')
@@ -295,6 +296,7 @@ read_config() {
       AUTOSTART)    case $value in on|off) ;; *) ok=0 ;; esac ;;     # used by dropcache_ctl.sh
       NOTIFY)       case $value in on|off) NOTIFY=$value ;; *) ok=0 ;; esac ;;
       WINDOW)       case $value in on|off) ;; *) ok=0 ;; esac ;;     # used by dropcache_ctl.sh
+      MENU)         case $value in layer) ;; *) ok=0 ;; esac ;;      # used by dropcache_ctl.sh
       *) ok=0 ;;
     esac
     [ $ok = 0 ] && log "dropcache.conf: line $line_no ignored"

@@ -18,12 +18,16 @@
 //   CANCEL                                    after Cancel, Back or B, after 3 minutes without a touch
 //                                             or a key, or when the program fails with its window up
 // With a controller, Y flips Basic / Plus and X flips Autostart.
-//   ERROR                                     when no window could be shown
+//   ERROR                                     when no window could be shown, and no layer either
 // Lines starting with "# " say what happened along the way.
 //
 // A process started this way is not an app, and a few things Android does for apps have to
 // be done here by hand: loading the system fonts, getting at the settings provider, and
-// finding a window type that gets key and keyboard focus. Build it with tools/build_picker.sh.
+// finding a window type that gets key and keyboard focus. Where Android refuses every window
+// type (Android 15 and later), the same views are drawn onto a layer of their own instead
+// (Layer.kt), with a keyboard of the menu's own for the search bar. AYNRAM_MENU=layer in the
+// environment goes straight to the layer, to try it where windows work. Build it with
+// tools/build_picker.sh.
 
 import android.content.Context
 import android.content.Intent
@@ -72,6 +76,7 @@ object Picker {
 
     private lateinit var wm: WindowManager
     private var root: View? = null
+    private var layer: Layer? = null
     private var done = false
     @Volatile private var windowUp = false
 
@@ -111,6 +116,7 @@ object Picker {
         } catch (t: Throwable) {
             note("remove: $t")
         }
+        layer?.close()
         println(line)
         System.out.flush()
         exitProcess(0)
@@ -234,8 +240,8 @@ object Picker {
         // dropcache.conf by hand) gets a row as well. Without one it could not be seen or
         // unticked here, and Start wrote it back every time.
         val unknown = ticked.filter { pkg -> found.none { it.pkg == pkg } }.map { App(it, it, null) }
-        val all = (found + unknown)
-            .sortedWith(compareBy<App> { it.pkg !in ticked }.thenBy { it.label.lowercase() })
+        val byTicked = compareBy<App> { it.pkg !in ticked }.thenBy { it.label.lowercase() }
+        val all = (found + unknown).sortedWith(byTicked).toMutableList()
         note("${found.size} apps" + if (unknown.isEmpty()) "" else ", ${unknown.size} ticked but not among them")
         // The icons take longest to load, so the window does not wait for them: they are loaded
         // here in the list's order and put into the rows as they come.
@@ -260,6 +266,10 @@ object Picker {
         var listRows: LinearLayout? = null
         var modeSwitch: Switch? = null
         var autoSwitch: Switch? = null
+        // On a layer: whether the menu's own keyboard is open, and closing it (B closes it first)
+        var onLayer = false
+        var keysOpen: () -> Boolean = { false }
+        var closeKeys: () -> Unit = {}
         // The controller: up from the top goes round to the buttons at the bottom, and down from
         // the bottom to the first app. Y flips Basic / Plus, X flips Autostart.
         val dim = object : FrameLayout(ctx) {
@@ -298,6 +308,10 @@ object Picker {
                         }
                         return true
                     }
+                }
+                if ((e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_BUTTON_B) && keysOpen()) {
+                    if (e.action == KeyEvent.ACTION_UP) closeKeys()
+                    return true
                 }
                 if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_BUTTON_B) {
                     if (e.action == KeyEvent.ACTION_UP) finish("CANCEL")
@@ -391,7 +405,12 @@ object Picker {
 
         // a plain scroll view: ListView reads system settings, which a process that is not an app may not
         val shown = ArrayList(all)
-        val scroll = ScrollView(ctx)
+        // On a layer a touched row is pressed at once: the delay a scroll view puts before it
+        // runs through the view's own queue, which a view in no window only empties after the
+        // touch has moved on.
+        val scroll = object : ScrollView(ctx) {
+            override fun shouldDelayChildPressedState() = !onLayer
+        }
         val rows = LinearLayout(ctx)
         rows.orientation = LinearLayout.VERTICAL
         scroll.addView(rows, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -399,6 +418,11 @@ object Picker {
         listRows = rows
         box.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
+        // An app ticked or unticked while searching: the search is done, so the whole list comes
+        // back, ticked apps first again, from the top, with that app under focus. Set below,
+        // once the search bar is there; the keyboard is closed by keysAway.
+        var pickedInSearch: (String) -> Unit = {}
+        var keysAway: () -> Unit = {}
         fun fill() {
             rows.removeAllViews()
             iconViews.clear()
@@ -441,6 +465,7 @@ object Picker {
                 row.setOnClickListener {
                     if (!ticked.remove(app.pkg)) ticked.add(app.pkg)
                     tick.isChecked = app.pkg in ticked
+                    if (search?.text?.isNotEmpty() == true) pickedInSearch(app.pkg)
                 }
                 rows.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             }
@@ -448,6 +473,15 @@ object Picker {
         fill()
         note("list ok")
 
+        pickedInSearch = { pkg ->
+            keysAway()
+            val sorted = all.sortedWith(byTicked)
+            all.clear()
+            all.addAll(sorted)
+            search?.setText("")                 // the text watcher below fills the whole list
+            scroll.scrollTo(0, 0)
+            rows.getChildAt(shown.indexOfFirst { it.pkg == pkg })?.requestFocus()
+        }
         search?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -546,6 +580,10 @@ object Picker {
                 true
             }
             field.setOnClickListener { note("keyboard asked: ${keyboard?.showSoftInput(field, 0)}") }
+            keysAway = {
+                keyboard?.hideSoftInputFromWindow(field.windowToken, 0)
+                field.clearFocus()
+            }
         }
 
         // Window types that may get focus (keys and keyboard), tried in turn. Each one is shown
@@ -562,6 +600,103 @@ object Picker {
         val handler = Handler(Looper.getMainLooper())
         var next = 0
         var firstShown = -1
+        // The views on a layer of their own, for when no window type can be shown.
+        fun showLayer() {
+            onLayer = true
+            // after every key and touch on the layer; the keyboard below sets it
+            var afterInput: (MotionEvent?) -> Unit = {}
+            // Android's keyboard needs a window, so the search bar gets a keyboard of the menu's
+            // own: it opens under the search bar when the bar is pressed (A or a touch).
+            search?.let { field ->
+                field.showSoftInputOnFocus = false
+                field.isFocusableInTouchMode = false
+                field.isCursorVisible = false
+                val panel = LinearLayout(ctx)
+                panel.orientation = LinearLayout.VERTICAL
+                panel.visibility = View.GONE
+                fun keyButton(label: String, action: () -> Unit) =
+                    Button(ctx, null, android.R.attr.borderlessButtonStyle).apply {
+                        text = label
+                        isAllCaps = false
+                        minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+                        setPadding(0, px(6), 0, px(6))
+                        setTextColor(fg)
+                        textSize = 15f
+                        setOnClickListener { action() }
+                    }
+                var first: View? = null
+                for (line in listOf("1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm.-_")) {
+                    val r = LinearLayout(ctx)
+                    r.orientation = LinearLayout.HORIZONTAL
+                    for (ch in line) {
+                        val b = keyButton(ch.toString()) { field.append(ch.toString()) }
+                        if (first == null) first = b
+                        r.addView(b, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                    }
+                    panel.addView(r, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                }
+                val last = LinearLayout(ctx)
+                last.orientation = LinearLayout.HORIZONTAL
+                last.addView(keyButton("Space") { field.append(" ") }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 4f))
+                last.addView(keyButton("Delete") {
+                    val t = field.text
+                    if (t.isNotEmpty()) t.delete(t.length - 1, t.length)
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 2f))
+                last.addView(keyButton("Clear") { field.setText("") }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 2f))
+                last.addView(keyButton("Done") { closeKeys() }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 2f))
+                panel.addView(last, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                box.addView(panel, box.indexOfChild(scroll), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                keysOpen = { panel.visibility == View.VISIBLE }
+                keysAway = { panel.visibility = View.GONE }
+                closeKeys = {
+                    panel.visibility = View.GONE
+                    field.requestFocus()
+                }
+                field.setOnClickListener {
+                    if (panel.visibility == View.VISIBLE) {
+                        closeKeys()
+                    } else {
+                        panel.visibility = View.VISIBLE
+                        first?.requestFocus()
+                    }
+                }
+                // The keyboard goes away once the d-pad leaves it (and the search bar), or a touch
+                // lands somewhere else.
+                fun within(v: View, group: View): Boolean {
+                    var p: View? = v
+                    while (p != null) { if (p === group) return true; p = p.parent as? View }
+                    return false
+                }
+                fun hit(v: View, e: MotionEvent): Boolean {
+                    val r = android.graphics.Rect()
+                    v.getDrawingRect(r)
+                    dim.offsetDescendantRectToMyCoords(v, r)
+                    return r.contains(e.x.toInt(), e.y.toInt())
+                }
+                afterInput = { e ->
+                    if (panel.visibility == View.VISIBLE) {
+                        if (e == null) {
+                            val f = dim.findFocus()
+                            if (f != null && f !== field && !within(f, panel)) panel.visibility = View.GONE
+                        } else if (e.actionMasked == MotionEvent.ACTION_DOWN && !hit(panel, e) && !hit(field, e)) {
+                            panel.visibility = View.GONE
+                        }
+                    }
+                }
+            }
+            scroll.isSmoothScrollingEnabled = false   // nothing would drive the animation
+            dim.alpha = 1f
+            val l = Layer(dim, hl, { note(it) }, { lastUse = System.nanoTime() }, { start.requestFocus() }, { afterInput(it) })
+            if (!l.show(sys)) {
+                finish("ERROR")
+                return
+            }
+            layer = l
+            start.requestFocus()                       // as in the window: A starts right away
+            lastUse = System.nanoTime()
+            windowUp = true
+            note("menu shown on a layer, waiting for an answer")
+        }
         lateinit var tryNext: Runnable
         tryNext = Runnable {
             if (done) return@Runnable
@@ -593,11 +728,12 @@ object Picker {
                     note("window type $type refused: $t")
                 }
             }
-            note("no type got focus; showing the first one that worked without focus")
             if (firstShown < 0) {
-                finish("ERROR")
+                note("no window type could be shown; drawing the menu on a layer instead")
+                showLayer()
                 return@Runnable
             }
+            note("no type got focus; showing the first one that worked without focus")
             try {
                 dim.animate().cancel()
                 dim.alpha = 1f
@@ -620,7 +756,12 @@ object Picker {
             }
         }
         wm = sys.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        tryNext.run()
+        if (System.getenv("AYNRAM_MENU") == "layer") {
+            note("AYNRAM_MENU=layer: no window tried")
+            showLayer()
+        } else {
+            tryNext.run()
+        }
         Looper.loop()
     }
 }

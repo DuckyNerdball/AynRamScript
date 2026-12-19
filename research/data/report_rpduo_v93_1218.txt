@@ -1,0 +1,339 @@
+AYNRAMSCRIPT report, 2026-12-18 21:08:38
+
+== state
+running (pid 15532)
+last start: basic
+autostart: off
+installed: VERSION=9.3 TUNING=auto
+
+== device
+ro.product.manufacturer=Moorechip
+ro.product.model=Retroid Pocket Duo
+ro.product.device=sun
+ro.build.display.id=RPDuo_V1.0.0.157_20261114_082914_user
+ro.build.version.release=16
+ro.soc.model=CQ7790S
+selinux: Permissive, the script runs in u:r:pservice:s0
+
+== memory
+MemTotal:        7576264 kB
+MemFree:          664516 kB
+MemAvailable:    4352212 kB
+Cached:          3238612 kB
+SwapCached:         5144 kB
+Active(file):     666632 kB
+Inactive(file):  2093492 kB
+SwapTotal:       6291452 kB
+SwapFree:        5193032 kB
+some avg10=0.00 avg60=0.00 avg300=0.00 total=10886432
+full avg10=0.00 avg60=0.00 avg300=0.00 total=9276716
+memory blocks: 63, offline: 0
+boot memory settings: mem=8007110656B memhp_default_state=online movable_node 
+memory blocks by state and zones:
+     63 online Normal
+
+== zones and watermarks (what lmkd compares free memory with)
+Node 0, zone    DMA32
+  pages free     0
+        min      0
+        low      0
+        high     0
+        present  0
+        managed  0
+        protection: (0, 0, 0, 0, 0)
+Node 0, zone   Normal
+  pages free     168811
+        min      2896
+        low      15207
+        high     27518
+        present  1954861
+        managed  1894066
+        protection: (0, 0, 0, 0, 0)
+      nr_free_cma  81568
+Node 0, zone  Movable
+  pages free     0
+        min      32
+        low      32
+        high     32
+        present  0
+        managed  0
+        protection: (0, 0, 0, 0, 0)
+Node 0, zone  NoSplit
+  pages free     0
+        min      32
+        low      32
+        high     32
+        present  0
+        managed  0
+        protection: (0, 0, 0, 0, 0)
+Node 0, zone  NoMerge
+  pages free     0
+        min      32
+        low      32
+        high     32
+        present  0
+        managed  0
+        protection: (0, 0, 0, 0, 0)
+watermark_scale_factor=65 min_free_kbytes=11584
+-- vendor lmkd settings
+Name="ro.lmk.enable_userspace_lmk"        Value="true"
+Name="ro.lmk.kill_heaviest_task_dup"      Value="true"
+Name="ro.lmk.enable_preferred_apps"       Value="true"
+Name="ro.lmk.kill_timeout_ms_dup"         Value="100"
+Name="ro.lmk.thrashing_threshold"         Value="30"
+Name="ro.lmk.thrashing_decay"             Value="5"
+Name="ro.lmk.nstrat_low_swap"             Value="10"
+Name="ro.lmk.nstrat_psi_partial_ms"       Value="70"
+Name="ro.lmk.nstrat_psi_complete_ms"      Value="70"
+Name="ro.lmk.psi_scrit_complete_stall_ms" Value="400"
+Name="ro.lmk.nstrat_wmark_boost_factor"   Value="1"
+Name="ro.lmk.cache_percent"               Value="10"
+
+== graphics memory (what can keep the RAM from going back)
+freed graphics memory kept in the pools: 1750440 kB
+DMA-BUF:   261,768K (   86,944K mapped +   174,824K unmapped)
+DMA-BUF Heaps:   261,768K
+DMA-BUF Heaps pool: 1,735,888K
+      GPU:         0K (  -14,872K dmabuf +    14,872K private)
+ Lost RAM:   207,489K
+     ZRAM:   348,084K physical used for 1,084,152K in swap (6,291,452K total swap)
+
+== developer options and what Android may close
+development_settings_enabled=null
+settings_enable_monitor_phantom_procs=null
+always_finish_activities=null
+max_phantom_processes=null
+
+== dropcache.conf
+# Optional settings. The menu that opens when you start the script writes APPS and
+# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
+# in the same folder (if the menu has not made it yet), remove the # in front of the line
+# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Delete dropcache.conf to go back to the defaults.
+
+# Apps to watch, by package name, separated by commas. The script only acts while one of
+# them is open. The default is DroidDeck, the only one tested. The second name below
+# is a made-up example. The menu writes this line for you.
+APPS=com.droiddeck.launcher,dev.bananative.android,app.gamenative
+
+# Start by itself after every reboot: on or off. The menu writes this line for you.
+AUTOSTART=off
+
+# The menu at the start: on (the default) or off. With off, the start files start right
+# away with the apps and autostart set above. Remove the line to get the menu back.
+#WINDOW=off
+
+# Where Android refuses the menu its window (Android 15 and later), it is drawn on a layer of
+# its own instead, used with the controller or by touch, without the search bar. With layer
+# it is drawn that way on every handheld, to try it where the window works.
+#MENU=layer
+
+# The notification while the script runs: on (the default) or off. Tap it to open the
+# menu, swipe it away to close the script completely.
+#NOTIFY=off
+
+# Limits in MB. Leave them alone unless you know why you are changing one.
+# The numbers shown are the ones for 16 GB of RAM. The log line that starts with "ram"
+# shows the values in use on your device.
+#
+# Rule "cache": free memory is below HIGH_MB and more than CAP_MB of new cache is there.
+#HIGH_MB=2560
+#CAP_MB=768
+# Rule "low": free memory is below LOW_MB and at least LOW_NEW_MB of new cache is there.
+#LOW_MB=1024
+#LOW_NEW_MB=128
+# Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
+#FLOOR_MB=384
+#FLOOR_NEW_MB=64
+
+# Two extras, off unless you switch them on here. They come from real logs but have only
+# been tried in one short session.
+# Check every second, instead of every 3, while free memory is below LOW_MB:
+#FAST_POLL=1
+# Do not repeat a drop that freed less than this many MB for the same files:
+#REREAD_MB=128
+
+# Where dropcache_run_plus.sh puts the parked RAM. normal (the default) is the zone the GPU
+# can take memory from; RAM that is already on in the Movable zone is moved there too.
+# movable is how it was up to 8.1: the RAM is switched on, but only app data and file cache
+# can use it.
+#PLUS_ZONE=movable
+
+# Once the watched app is closed, dropcache_run_plus.sh gives that RAM back to the Movable
+# zone, where Qualcomm's power saving can park it again while the handheld sleeps.
+# 0 keeps it in the Normal zone until a reboot, as in 8.2.
+#PLUS_RESTORE=0
+
+== why Android last closed the watched apps
+-- com.droiddeck.launcher
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-18 20:43:52.820
+-- dev.bananative.android
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-18 20:43:52.820
+  package: dev.bananative.android
+    Historical Process Exit for uid=10131
+        ApplicationExitInfo #0:
+          timestamp=2026-12-18 15:26:40.079 pid=12653 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=230 pss=0.00 rss=0.00 description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-18 15:16:57.200 pid=23340 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=230 pss=35MB rss=175MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-17 21:21:17.736 pid=16380 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=10 (USER REQUESTED) subreason=22 (REMOVE TASK) status=0
+          importance=400 pss=58MB rss=187MB description=remove task state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-17 20:58:14.780 pid=14657 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=5.7GB rss=1.7GB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-17 20:58:12.584 pid=12043 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=8.7MB rss=124MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-17 20:42:52.915 pid=8781 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=10 (USER REQUESTED) subreason=22 (REMOVE TASK) status=0
+          importance=400 pss=24MB rss=155MB description=remove task state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-17 19:07:13.175 pid=13509 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=230 pss=52MB rss=166MB description=null state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-17 18:25:48.267 pid=12406 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=2.5GB rss=1.4GB description=null state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-17 18:25:46.037 pid=11838 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=40MB rss=101MB description=null state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-17 18:21:49.357 pid=11274 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=82MB rss=182MB description=stop dev.bananative.android due to from pid 10855 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-17 18:21:14.107 pid=10015 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android:game reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=5.7GB rss=0.91GB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-17 18:21:06.071 pid=30893 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=9
+          importance=400 pss=163MB rss=106MB description=null state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-17 18:21:05.892 pid=6089 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android:pack reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=9
+          importance=400 pss=374MB rss=65MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-16 21:11:40.823 pid=18817 realUid=10131 packageUid=10131 definingUid=10131 user=0
+          process=dev.bananative.android reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=53MB rss=111MB description=null state=empty trace=null
+-- app.gamenative
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-18 20:43:52.820
+  package: app.gamenative
+    Historical Process Exit for uid=10125
+        ApplicationExitInfo #0:
+          timestamp=2026-12-17 21:21:14.997 pid=18587 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=22 (REMOVE TASK) status=0
+          importance=400 pss=92MB rss=152MB description=remove task state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-17 20:58:12.121 pid=12057 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=66MB rss=100MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-17 20:42:52.913 pid=10535 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=22 (REMOVE TASK) status=0
+          importance=400 pss=193MB rss=351MB description=remove task state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-17 18:25:45.788 pid=11912 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=71MB rss=72MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-17 18:21:42.596 pid=11417 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop app.gamenative due to from pid 10855 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-17 18:21:05.605 pid=19338 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=102MB rss=103MB description=null state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-16 21:10:02.716 pid=17945 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=163MB rss=277MB description=stop app.gamenative due to from pid 2863 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-16 21:05:50.943 pid=17144 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=163MB rss=276MB description=stop app.gamenative due to from pid 2863 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-16 21:04:47.762 pid=18958 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=182MB rss=304MB description=stop app.gamenative due to from pid 2863 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-16 20:11:44.595 pid=22352 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=68MB rss=77MB description=null state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-15 17:19:45.031 pid=21786 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=99MB rss=132MB description=null state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-12 20:45:01.632 pid=15974 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=225MB rss=355MB description=stop app.gamenative due to from pid 15666 (com.android.launcher3) state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-12 19:52:40.725 pid=6695 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=157MB rss=222MB description=null state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-12 19:41:26.724 pid=13278 realUid=10125 packageUid=10125 definingUid=10125 user=0
+          process=app.gamenative reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=241MB rss=426MB description=stop app.gamenative due to from pid 2983 (com.android.launcher3) state=empty trace=null
+
+== recent kills (who closed what, newest last)
+12-18 20:38:06.347  1889  2812 I am_kill : [0,18459,dev.nxnative.android.peanuts,905,stop dev.nxnative.android.peanuts due to from pid 11565 (com.android.launcher3),252672]
+12-18 21:03:26.315  1889  3677 I am_kill : [0,13517,dev.nxnative.android.peanuts:pack,905,stop dev.nxnative.android.peanuts due to from pid 11565 (com.android.launcher3),143056]
+12-18 21:03:26.320  1889  3677 I am_kill : [0,29927,dev.nxnative.android.peanuts,102,stop dev.nxnative.android.peanuts due to from pid 11565 (com.android.launcher3),215428]
+12-18 21:03:49.094  1889  3469 I am_kill : [0,13809,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8,0,isolated not needed,0]
+12-18 21:03:55.066  1889  3677 I am_kill : [0,13948,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10,0,isolated not needed,0]
+12-18 21:03:58.852  1889  2172 I am_kill : [0,13878,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9,0,isolated not needed,126932]
+12-18 21:05:18.632  1889  2386 I am_kill : [0,14571,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13,0,isolated not needed,0]
+12-18 20:36:40.181   517   607 E lowmemorykiller: process_mrelease 16366 failed: No such process
+
+== the window, last time (with timings)
+12-18 21:07:31 the window, from /sdcard/Download/AYNRAMSCRIPT
+waited for the search for a newer copy: 21 ms, app_process started at clock 99225096
+window open until the answer: 26234 ms
+  +0 ms main, clock 99225407
+  +90 ms fonts loaded
+  +187 ms settings provider true
+  +193 ms dark mode false
+  +193 ms context android
+  +329 ms 32 apps, 1 ticked but not among them
+  +330 ms building the window
+  +357 ms search bar ok
+  +369 ms list ok
+  +378 ms views ready
+  +381 ms window type 2017 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +382 ms window type 2020 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +383 ms window type 2008 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +384 ms window type 2003 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +385 ms window type 2010 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +386 ms window type 2009 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +388 ms window type 2014 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +389 ms window type 2024 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +389 ms window type 2002 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +390 ms window type 2007 refused: java.lang.IllegalStateException: Unknown pid=15158 uid=0
+  +390 ms no window type could be shown; drawing the menu on a layer instead
+  +403 ms layer 1920x1080 on layer stack 0
+  +407 ms controller Retroid Pocket Controller: 25 buttons named by /system/usr/keylayout/Vendor_2022_Product_3001.kl, the others by their usual names
+  +434 ms controller Retroid Pocket Controller (/dev/input/event8), 25 buttons named, stick read, grabbed: yes
+  +439 ms touch screen: through a gesture monitor
+  +439 ms menu shown on a layer, waiting for an answer
+  +458 ms icons loaded
+
+== log
+12-18 21:07:31 start v9.3 auto plus=0 zone=normal restore=1 uid=0 pid=15532 sh=@(#)MIRBSD KSH R59 2020/10/31 Android offline_blocks=0
+12-18 21:07:31 ram 7576264kB limits 8gb high 1310720 cap 393216 low 524288/131072 floor 196608/65536 apps com.droiddeck.launcher dev.bananative.android app.gamenative
+12-18 21:07:32 lmkd line 110072kB = boost 1 x (high 27518 + protection 0 pages), free outside Movable 701372kB
