@@ -1,15 +1,19 @@
 #!/system/bin/sh
 # dropcache_ctl.sh - installs, starts, stops and reports. The files the user picks call this file.
 #
-#   start [plus] [nowindow]
+#   start [plus] [nowindow] [lock]
 #                      show the window (apps to watch, autostart), then copy the script to
 #                      /data/local/tmp and (re)start it. With nowindow, or WINDOW=off in
-#                      dropcache.conf, it starts straight away with the apps already set there
+#                      dropcache.conf, it starts straight away with the apps already set there.
+#                      With lock, which the start files add, this folder is locked too (see
+#                      "the lock")
 #   stop               stop it
 #   report             write dropcache_report.txt into this folder
 #   apps               write dropcache_apps.txt: package names of the apps on this device
 #   autostart on|off   start it at every boot, or stop doing that
-#   uninstall          stop it and remove everything outside this folder
+#   uninstall          stop it, unlock this folder and remove everything outside it
+#   unlock             unlock this folder, for apps that start the script and keep its folder.
+#                      A start with lock locks it again
 #   update             download the newest release of this package into this folder
 #   menu               the window, after a tap on the notification (the script runs this)
 #   note TEXT          write TEXT into the status file (the script runs this)
@@ -21,14 +25,29 @@
 #
 # The script that does the actual work is dropcache_body.sh. This file never touches
 # memory; it only copies files, starts and stops that script, and collects information.
+#
+# Where it runs from. A start copies this file to /data/local/tmp too, where no app can
+# write, and from then on the start files run that copy (the installed one) instead of
+# looking for this file on the storage, where any app can put a file. The installed copy
+# works with the folder it was installed from, and only takes another copy of the script
+# that it finds on the storage if every file of it is the official release on GitHub (see
+# "other copies"). Run by path from a folder (another app that starts the script, or adb),
+# this file uses that folder, as asked, and never switches to another one.
 
 MEDIA=/data/media/0               # the internal storage itself, faster to search as root
 SDCARD=/sdcard                    # the same storage as apps see it
+DIR=/data/local/tmp               # the running copy lives here
 case $0 in */*) HERE=${0%/*} ;; *) HERE=. ;; esac     # the folder this file is in
 case $HERE in "$MEDIA"/*) HERE=$SDCARD/${HERE#"$MEDIA"/} ;; esac   # written to as apps see it
 [ "$1" = update ] && [ -n "$AYNRAM_HERE" ] && HERE=$AYNRAM_HERE    # the copy an update runs from
-DIR=/data/local/tmp               # the running copy lives here
+SELF=$0
+INSTALLED=
+if [ "$0" = "$DIR/dropcache_ctl.sh" ]; then        # the installed copy, and the folder it came from
+  INSTALLED=1; HERE=
+  [ -r "$DIR/dropcache.folder" ] && read -r HERE < "$DIR/dropcache.folder"
+fi
 BOOTF=/data/boot_start.sh         # AYN's firmware runs this file at boot, if it exists
+umask 022                         # what it writes can be read by apps and over adb
 
 BODY=$DIR/dropcache_body.sh
 LOG=$DIR/dropcache_log.txt
@@ -36,9 +55,6 @@ STOP=$DIR/dropcache_stop
 LOCKD=$DIR/dropcache.lock
 CONF=$DIR/dropcache.conf
 MODEF=$DIR/dropcache.mode         # remembers "plus" or "basic" from the last start
-STATUS=$HERE/dropcache_status.txt
-REPORT=$HERE/dropcache_report.txt
-APPSF=$HERE/dropcache_apps.txt
 PICKER=dropcache_picker.dex       # the app window, a small Kotlin program run with app_process
 PICKER_WAIT=1800                  # seconds after which a window that hangs is stopped. The window
                                   # itself closes, as Cancel, 3 minutes after the last touch or key.
@@ -51,6 +67,11 @@ REPO_URL=https://github.com/asa07-salihg/AynRamScript    # releases/latest point
 FILESF=dropcache_files.txt        # in a release zip: its files with their sha256 (tools/make_release.sh)
 UPDDIR=$DIR/dropcache_update      # an update is downloaded and checked here first
 UPDCTL=$DIR/dropcache_update_ctl.sh   # the copy of this file an update runs from
+STAGE=$DIR/dropcache_stage        # the files of a folder, copied here first and used from here
+INSTF=$DIR/dropcache.installed    # sha256 of the files installed, and where they came from
+LOCKF=$DIR/dropcache.locked       # the locked folder, and its owners and modes from before
+REJECTF=$DIR/dropcache.rejected   # copies on the storage already found not to be the release
+CODE="dropcache_ctl.sh dropcache_body.sh dropcache_tuning.sh $PICKER"   # what runs as root
 
 log() { echo "$(date '+%m-%d %T') $*" >> "$LOG"; }
 
@@ -108,24 +129,72 @@ stop_running() {
   return 0
 }
 
-# Copies the script and its tuning file to $DIR, and dropcache.conf if there is one.
-install_files() {
-  for file in dropcache_body.sh dropcache_tuning.sh; do
-    [ -r "$HERE/$file" ] || return 1
-    cp "$HERE/$file" "$DIR/$file.new" 2>/dev/null || return 1
-    mv -f "$DIR/$file.new" "$DIR/$file" 2>/dev/null || return 1
-    chmod 666 "$DIR/$file" 2>/dev/null      # so "adb push" can still replace it
+# Where this file writes into the folder. That is the folder itself, or, while it is locked
+# (see "the lock"), the same folder on the storage's own layer, where root can still write.
+# -> $W, and the status, report and app list files in it
+set_paths() {
+  W=$HERE
+  if folder_locked && [ "$lk" = "$HERE" ]; then W=$(lower_of "$HERE") || W=$HERE; fi
+  if [ -n "$W" ]; then
+    STATUS=$W/dropcache_status.txt; REPORT=$W/dropcache_report.txt; APPSF=$W/dropcache_apps.txt
+  else
+    STATUS=/dev/null; REPORT=/dev/null; APPSF=/dev/null   # the installed copy, its folder unknown
+  fi
+}
+
+sha256_of() {
+  { sha256sum "$1" 2>/dev/null || toybox sha256sum "$1" 2>/dev/null; } | head -n 1 | cut -d ' ' -f 1
+}
+
+# Copies the files of folder $1 that run as root to $STAGE, right away, so that what is checked
+# and installed later is this copy, not the folder, which an app could change in between.
+# 1 = the script itself or its tuning file is not there.
+stage_copy() {
+  rm -rf "$STAGE"
+  mkdir -p "$STAGE" 2>/dev/null || return 1
+  for file in $CODE; do
+    [ -r "$1/$file" ] || continue
+    cp "$1/$file" "$STAGE/$file" 2>/dev/null || return 1
   done
-  if [ -r "$HERE/$PICKER" ]; then                # the window program also shows the notification
-    cp "$HERE/$PICKER" "$DIR/$PICKER.new" 2>/dev/null && mv -f "$DIR/$PICKER.new" "$DIR/$PICKER" 2>/dev/null &&
-      chmod 644 "$DIR/$PICKER" 2>/dev/null
+  [ -r "$STAGE/dropcache_body.sh" ] && [ -r "$STAGE/dropcache_tuning.sh" ]
+}
+
+# Installs the files in folder $1 ($STAGE, or the files of a checked release) to $DIR, notes
+# their sha256 and $HERE as the folder they came from, and copies dropcache.conf. $1 = $DIR:
+# only the folder and the config.
+install_files() {
+  if [ "$1" != "$DIR" ]; then
+    for file in dropcache_body.sh dropcache_tuning.sh; do
+      [ -r "$1/$file" ] || return 1
+    done
+    for file in $CODE; do
+      [ -r "$1/$file" ] || continue          # the window program can be missing (only the .sh files copied)
+      cp "$1/$file" "$DIR/$file.new" 2>/dev/null || return 1
+      mv -f "$DIR/$file.new" "$DIR/$file" 2>/dev/null || return 1
+      chmod 644 "$DIR/$file" 2>/dev/null
+    done
+    chmod 666 "$BODY" "$DIR/dropcache_tuning.sh" 2>/dev/null     # so "adb push" can still replace them
+    for file in $CODE; do
+      [ -r "$1/$file" ] && echo "$(sha256_of "$DIR/$file")  $file"
+    done > "$INSTF" 2>/dev/null
   fi
   echo "$HERE" > "$FOLDERF" 2>/dev/null && chmod 666 "$FOLDERF" 2>/dev/null
+  chmod 644 "$LOG" 2>/dev/null              # readable over adb, also when an older version made it
   if [ -r "$HERE/dropcache.conf" ]; then
     cp "$HERE/dropcache.conf" "$CONF" 2>/dev/null && chmod 666 "$CONF" 2>/dev/null
   else
     rm -f "$CONF"                           # no config in the folder = defaults
   fi
+  return 0
+}
+
+# Are the files of folder $1 that run as root still the ones installed from it? 1 = one of
+# them changed or is gone.
+same_as_installed() {
+  [ -s "$INSTF" ] || return 1
+  while read -r sum file; do
+    [ "$(sha256_of "$1/$file")" = "$sum" ] || return 1
+  done < "$INSTF"
   return 0
 }
 
@@ -178,40 +247,151 @@ add_boot_line() {
   fi
 }
 
-# ---- the commands ----
-hand_over() {
-  say "started the newer copy in $newest_dir (version $newest_version)"
-  AYNRAM_NEWEST=1 exec sh "$newest_dir/dropcache_ctl.sh" start "$@"
+# ---- the lock ----
+# Any app can change or replace files on the storage, without asking for a permission, and
+# Run script as Root runs the start files in this folder as root. So a start from those files
+# locks the folder on the storage's own layer. Its files and the folder belong to root and
+# can only be read. Apps reach the storage through Android's media service, which then cannot
+# write there either. dropcache.conf stays the user's, to change by hand. The script never
+# runs it, it only reads values from it. The status, report and app list files are only
+# written by the script (as root, through the storage's own layer) and never run either.
+# Uninstall (or "dropcache_ctl.sh unlock", run as root) puts the owners and modes back the
+# way they were. No setting in dropcache.conf can do that, as any app can write that file.
+# One folder is locked at a time.
+lock_one() { chown 0:0 "$1" && chmod "$2" "$1"; }                       # HOOK:lockone
+unlock_one() { chown "$2" "$1" && chmod "$3" "$1"; }                    # HOOK:unlockone
+
+# A folder as apps see it, on the storage's own layer (/sdcard/... -> /data/media/0/...).
+lower_of() {
+  case $1 in
+    "$SDCARD"/*) echo "$MEDIA/${1#"$SDCARD"/}" ;;
+    /storage/emulated/0/*) echo "$MEDIA/${1#/storage/emulated/0/}" ;;
+    *) return 1 ;;
+  esac
 }
 
+# Is a folder locked? -> $lk, and $lk_owner and $lk_mode it had before
+folder_locked() {
+  lk=; lk_owner=; lk_mode=
+  [ -r "$LOCKF" ] || return 1
+  read -r lk_owner lk_mode lk < "$LOCKF"
+  [ -n "$lk" ]
+}
+
+# Locks $HERE. 0 = locked now. A file in the way, or a folder outside the internal storage
+# (an SD card), leaves it as it is, and the log says why.
+lock_folder() {
+  [ -n "$HERE" ] || return 1
+  if folder_locked && [ "$lk" != "$HERE" ]; then unlock_folder; fi
+  low=$(lower_of "$HERE") && [ -d "$low" ] || { log "folder not locked: $HERE is not on the internal storage"; return 1; }
+  if ! folder_locked; then
+    # how it is now, written down before anything changes
+    { stat -c '%u:%g %a' "$low" | tr '\n' ' '; echo "$HERE"
+      for f in "$low"/*; do [ -f "$f" ] && stat -c '%u:%g %a %n' "$f"; done; } > "$LOCKF" 2>/dev/null
+    folder_locked || { rm -f "$LOCKF"; log "folder not locked: cannot read $low"; return 1; }
+    # dropcache.conf has to be there now, as no file can be made in the folder later
+    if [ ! -f "$low/dropcache.conf" ]; then
+      { cp "$low/dropcache.conf.example" "$low/dropcache.conf" || : > "$low/dropcache.conf"; } 2>/dev/null
+      unlock_one "$low/dropcache.conf" "$lk_owner" 660 2>/dev/null
+    fi
+  fi
+  failed=
+  for f in "$low"/*; do
+    [ -f "$f" ] || continue
+    case ${f##*/} in dropcache.conf|dropcache_status.txt|dropcache_report.txt|dropcache_apps.txt) continue ;; esac
+    lock_one "$f" 444 2>/dev/null || failed=1
+  done
+  lock_one "$low" 555 2>/dev/null || failed=1
+  if [ -n "$failed" ]; then
+    unlock_folder
+    log "folder not locked: could not change the owner of the files in $low"
+    return 1
+  fi
+  set_paths
+  return 0
+}
+
+# Puts the locked folder back the way it was. Files made while it was locked get the owner of
+# the folder and mode 660, like the others.
+unlock_folder() {
+  folder_locked || return 0
+  low=$(lower_of "$lk")
+  if [ -n "$low" ] && [ -d "$low" ]; then
+    unlock_one "$low" "$lk_owner" "$lk_mode" 2>/dev/null
+    for f in "$low"/*; do
+      [ -f "$f" ] || continue
+      saved=$(awk -v f="$f" 'NR > 1 { p = $0; sub(/^[^ ]* [^ ]* /, "", p); if (p == f) { print $1, $2; exit } }' "$LOCKF" 2>/dev/null)
+      [ -n "$saved" ] || saved="$lk_owner 660"
+      unlock_one "$f" ${saved% *} ${saved#* } 2>/dev/null
+    done
+    log "folder unlocked: $lk"
+  fi
+  rm -f "$LOCKF"
+  set_paths
+}
+
+# Gives a file that root made in the locked folder back to the user, who keeps changing it.
+users_file() {
+  folder_locked && [ "$lk" = "$HERE" ] && unlock_one "$1" "$lk_owner" 660 2>/dev/null
+  return 0
+}
+
+# ---- the commands ----
+
 cmd_start() {
-  mode=basic; nowindow=; menu=
+  mode=basic; nowindow=; menu=; lockit=; start_args=
   for arg in "$@"; do
-    case $arg in plus) mode=plus ;; nowindow) nowindow=1 ;; menu) menu=1 ;; esac
+    case $arg in plus) mode=plus ;; nowindow) nowindow=1 ;; menu) menu=1 ;; lock) lockit=1 ;; *) continue ;; esac
+    start_args="$start_args $arg"
   done
   if [ -z "$menu" ] && { [ -n "$nowindow" ] || [ "$(conf_value WINDOW)" = off ]; }; then
     want_window=
   else
     want_window=1
   fi
-  # A newer copy on the storage takes over. Searching takes about half a second, so with a
-  # window it runs alongside it: when it finds one, that window is closed and the newer
-  # copy opens its own (only after an update with the old copy still there).
-  t_find=$(now_ms); search=
-  if [ -z "$AYNRAM_NEWEST" ]; then
-    if [ -z "$want_window" ]; then
-      newest_copy && hand_over "$@"
-    else
-      rm -f "$NEWERF"
-      (
-        if newest_copy; then
-          echo "$newest_dir" > "$NEWERF"
-          echo "$newest_version" >> "$NEWERF"
-          for p in $(pidof aynramscript_picker 2>/dev/null); do kill "$p" 2>/dev/null; done
-        fi
-      ) &
-      search=$!
+  # The files to start. Run by path, this folder's, copied to $DIR first. The installed copy
+  # starts its own files, unless another copy takes over (see "other copies").
+  note=; t_find=$(now_ms); search=
+  if [ -n "$INSTALLED" ]; then
+    SRC=$DIR
+    if [ ! -r "$BODY" ] || [ ! -r "$DIR/dropcache_tuning.sh" ]; then
+      say "start failed: the installed copy in $DIR is not complete. Pick dropcache_uninstall.sh, then start again."
+      return 1
     fi
+    if [ -z "$HERE" ] || [ ! -d "$HERE" ] || ! same_as_installed "$HERE"; then
+      other_copy
+    elif [ -z "$AYNRAM_NEWEST" ]; then
+      # A newer copy on the storage takes over, if it is the release. Searching takes about
+      # half a second, so with a window it runs alongside it. When it finds one, that window
+      # is closed, the copy is checked, and the window opens again.
+      if [ -z "$want_window" ]; then
+        newest_copy && check_copy "$newest_dir"
+      else
+        rm -f "$NEWERF"
+        (
+          if newest_copy; then
+            echo "$newest_dir" > "$NEWERF"
+            for p in $(pidof aynramscript_picker 2>/dev/null); do kill "$p" 2>/dev/null; done
+          fi
+        ) &
+        search=$!
+      fi
+    fi
+  elif stage_copy "$HERE"; then
+    SRC=$STAGE
+  else
+    # A folder that is not complete cannot start anything. That is said before the copy that
+    # runs is stopped for it, so that copy keeps running.
+    rm -rf "$STAGE"
+    say "start failed: could not copy the script from $HERE to $DIR"
+    return 1
+  fi
+  [ -n "$note" ] && log "$note"
+  [ -z "$AYNRAM_MSG" ] && AYNRAM_MSG=$note
+  # The lock. The start files ask for it, and it stays on (with any new files) until
+  # uninstall or unlock.
+  if [ -n "$lockit" ] || { folder_locked && [ "$lk" = "$HERE" ]; }; then
+    lock_folder
   fi
   t_find=$(( $(now_ms) - t_find ))
   if [ -z "$want_window" ]; then
@@ -223,18 +403,28 @@ cmd_start() {
   if [ -n "$search" ]; then
     wait "$search"
     if [ -s "$NEWERF" ]; then
-      { read -r newest_dir; read -r newest_version; } < "$NEWERF"
+      read -r cand < "$NEWERF"
       rm -f "$NEWERF"
-      hand_over "$@"
+      check_copy "$cand"           # takes it over and does not come back, or says why not
+      log "$note"
+      # If the window was closed for it, it opens again and says why. If the search was too late
+      # to close it, the answer stands, and the reason is in the log.
+      if [ $window = 2 ]; then
+        export AYNRAM_NEWEST=1 AYNRAM_MSG="$note"
+        exec sh "$SELF" start $start_args
+      fi
     fi
   fi
   if [ $window = 4 ]; then         # Check for updates: the update runs, then the window opens again
-    sh "$HERE/dropcache_ctl.sh" update     # with what it said at the top (the new version's
-    msg=$(sed -n '2s/^[^ ]* [^ ]*  //p' "$STATUS" 2>/dev/null)   # window, if it updated)
+    sh "$SELF" update                # with what it said at the top (the new version's window, if it
+    msg=$(sed -n '2s/^[^ ]* [^ ]*  //p' "$STATUS" 2>/dev/null)   # updated)
     export AYNRAM_NEWEST=1 AYNRAM_MSG="$msg"
-    exec sh "$HERE/dropcache_ctl.sh" start "$@"
+    rm -rf "$STAGE"
+    if [ -n "$INSTALLED" ]; then exec sh "$SELF" start $start_args; fi
+    exec sh "$HERE/dropcache_ctl.sh" start $start_args
   fi
   if [ $window = 3 ]; then         # Stop in the window: stopped, with a way back in the notification
+    rm -rf "$STAGE"
     cmd_stop || return 1
     if start_standby; then
       say "stopped. Tap the notification to start again."
@@ -245,6 +435,7 @@ cmd_start() {
     window=1; why_not="the menu could not open, nothing changed"
   fi
   if [ $window = 1 ]; then
+    rm -rf "$STAGE"
     if [ -n "$why_not" ]; then
       say "$why_not"
     elif running; then
@@ -257,21 +448,18 @@ cmd_start() {
     return 0
   fi
   [ $window = 2 ] && list_apps_file quiet
-  # A folder that is not complete cannot start anything. That is said before the copy that
-  # runs is stopped for it, so that copy keeps running.
-  if [ ! -r "$HERE/dropcache_body.sh" ] || [ ! -r "$HERE/dropcache_tuning.sh" ]; then
-    say "start failed: could not copy the script from $HERE to $DIR"
-    return 1
-  fi
   stop_standby
   if ! stop_running; then
+    rm -rf "$STAGE"
     say "start failed: the running copy (pid $old_pid) did not stop. Reboot and try again."
     return 1
   fi
-  if ! install_files; then
+  if ! install_files "$SRC"; then
+    rm -rf "$STAGE"
     say "start failed: could not copy the script from $HERE to $DIR"
     return 1
   fi
+  rm -rf "$STAGE"
   echo "$mode" > "$MODEF"; chmod 666 "$MODEF" 2>/dev/null
   case $(conf_value AUTOSTART) in                     # boot follows dropcache.conf and the last start
     on) add_boot_line ;;
@@ -340,8 +528,8 @@ standby_pid() {
 
 start_standby() {
   [ "$(conf_value NOTIFY)" = off ] && return 1
-  [ -r "$DIR/$PICKER" ] && [ -r "$HERE/dropcache_ctl.sh" ] || return 1
-  detach sh "$HERE/dropcache_ctl.sh" standby
+  [ -r "$DIR/$PICKER" ] && [ -r "$DIR/dropcache_ctl.sh" ] || return 1
+  detach sh "$DIR/dropcache_ctl.sh" standby
   return 0
 }
 
@@ -382,7 +570,7 @@ standby_watch() {
     case $line in *"|android|7008|"*) ;; *) continue ;; esac
     reason=${line#*"|android|7008|"}; reason=${reason#*,}; reason=${reason%%,*}
     case $reason in
-      1) detach sh "$HERE/dropcache_ctl.sh" menu ;;
+      1) detach sh "$DIR/dropcache_ctl.sh" menu ;;
       2) kill -TERM $$ 2>/dev/null; break ;;
     esac
   done
@@ -413,6 +601,7 @@ cmd_report() {
     echo "last start: $mode"
     echo "autostart: $(autostart_state)"
     echo "installed: $(grep -m1 '^VERSION=' "$BODY" 2>/dev/null) $(grep -m1 '^TUNING=' "$DIR/dropcache_tuning.sh" 2>/dev/null)"
+    if folder_locked; then echo "from: $HERE, locked: $lk"; else echo "from: $HERE, not locked"; fi
     echo
     echo "== device"
     for prop in ro.product.manufacturer ro.product.model ro.product.device ro.build.display.id ro.build.version.release ro.soc.model; do
@@ -476,7 +665,7 @@ cmd_report() {
     echo "== log"
     cat "$LOG" 2>&1
   } > "$REPORT" 2>&1
-  say "report written to $REPORT"
+  say "report written to $HERE/dropcache_report.txt"
 }
 
 # Version of the copy in folder $1 as a number that sorts: 8.6 -> 8006000, 8.5.1 -> 8005001.
@@ -485,22 +674,132 @@ version_key() {
     awk -F. '$1 ~ /^[0-9]+$/ { printf "%d\n", $1 * 1000000 + $2 * 1000 + $3 }'
 }
 
-# Is there a newer copy of this folder on the internal storage? The whole storage is searched
-# except Android/, as root through $MEDIA when that can be read, else through $SDCARD.
-# -> $newest_dir and $newest_version (0 = yes, 1 = this copy is the newest or the only one)
-newest_copy() {
-  own=$(version_key "$HERE"); [ -n "$own" ] || own=0
+# ---- other copies ----
+# The installed copy takes another copy of the script that is on the storage (a newer version
+# unpacked somewhere else, or its own folder with files that changed) only if that copy is
+# the official release. The release's zip is downloaded from GitHub as for an update, and
+# every file of the copy has to be in it, byte for byte. Then the files from the zip are
+# installed, not the copy's. Without a way to check (no Wi-Fi), a copy is only taken when its
+# own folder is gone and it is the only copy on the storage, which is how an update by hand
+# goes. Anything else is not used, and the log and the menu say why.
+
+# Every copy of the script on the internal storage, outside Android/, as apps see its folder.
+# Searched as root through $MEDIA when that can be read, else through $SDCARD.
+all_copies() {
   if ls "$MEDIA" > /dev/null 2>&1; then root=$MEDIA; else root=$SDCARD; fi
-  best=$(find "$root" -path "$root/Android" -prune -o -name dropcache_ctl.sh -print 2>/dev/null |
+  find "$root" -path "$root/Android" -prune -o -name dropcache_ctl.sh -print 2>/dev/null |
     while IFS= read -r found; do
       dir=${found%/*}
       case $dir in "$MEDIA"/*) dir=$SDCARD/${dir#"$MEDIA"/} ;; esac
+      echo "$dir"
+    done
+}
+
+# Is there a copy newer than the installed one (any copy, with "any")? -> $newest_dir and
+# $newest_version (0 = yes)
+newest_copy() {
+  own=$(version_key "$DIR"); [ -n "$own" ] && [ "$1" != any ] || own=0
+  best=$(all_copies | while IFS= read -r dir; do
       key=$(version_key "$dir")
       [ -n "$key" ] && [ "$key" -gt "$own" ] && echo "$key $dir"
     done | sort -n | tail -n 1)
   [ -n "$best" ] || return 1
   newest_dir=${best#* }
   newest_version=$(sed -n 's/^VERSION=//p' "$newest_dir/dropcache_body.sh" | head -n 1)
+  return 0
+}
+
+# The installed copy's folder is gone, or its files changed. Is another copy to take over?
+other_copy() {
+  if [ -n "$HERE" ] && [ -d "$HERE" ]; then
+    check_copy "$HERE" changed
+    return
+  fi
+  copies=$(all_copies)
+  [ -n "$copies" ] || { note="the folder $HERE is gone and there is no other copy on the storage"; return; }
+  if [ "$(printf '%s\n' "$copies" | wc -l)" -eq 1 ]; then
+    check_copy "$copies" alone
+  elif newest_copy any; then
+    check_copy "$newest_dir"
+  fi
+}
+
+# Takes the copy in folder $1 if it is the release, and with "alone" also when that cannot be
+# checked. Once it takes it, it does not come back, as that version runs on. -> $note
+check_copy() {
+  key="$(sha256_of "$1/dropcache_ctl.sh")  $1"
+  if grep -qxF "$key" "$REJECTF" 2>/dev/null; then
+    note="not using the copy in $1: it is not the release (found before)"
+  else
+    verify_copy "$1"
+    rc=$?
+    if [ $rc = 0 ]; then
+      take_copy "$1" "$UPDDIR/files" "the release, checked on GitHub"
+    elif [ $rc = 2 ] && [ "$2" = alone ] && stage_copy "$1"; then
+      take_copy "$1" "$STAGE" "the only copy on the storage, not checked: $why"
+    elif [ $rc = 2 ]; then
+      note="not using the copy in $1 yet: $why"
+    else
+      echo "$key" >> "$REJECTF"; chmod 666 "$REJECTF" 2>/dev/null
+      note="not using the copy in $1: $why"
+    fi
+    rm -rf "$STAGE" "$UPDDIR"
+  fi
+  [ "$2" = changed ] && note="$note. The installed version runs on."
+  return 1
+}
+
+# Installs the copy in folder $1 from the files in $2, as $3 says, and starts that version.
+# Comes back only when it could not install them (-> $note).
+take_copy() {
+  version=$(sed -n 's/^VERSION=//p' "$2/dropcache_body.sh" 2>/dev/null | head -n 1)
+  locked=; folder_locked && locked=1
+  was=$HERE; HERE=$1
+  if ! install_files "$2"; then
+    HERE=$was
+    note="not using the copy in $1: it could not be installed"
+    return 1
+  fi
+  rm -rf "$UPDDIR" "$STAGE"
+  set_paths
+  log "took the copy in $1 (version $version): $3"
+  if [ -n "$lockit" ] || [ -n "$locked" ]; then lock_folder; fi
+  [ -n "$AYNRAM_MSG" ] || AYNRAM_MSG="now version $version, from $1"
+  export AYNRAM_NEWEST=1 AYNRAM_MSG
+  exec sh "$DIR/dropcache_ctl.sh" start $start_args
+}
+
+# Is folder $1 the official release? 0 = yes, and the release's files are in $UPDDIR/files.
+# 1 = no. 2 = there is no way to check it now. -> $why
+verify_copy() {
+  why=
+  v=$(sed -n 's/^VERSION=//p' "$1/dropcache_body.sh" 2>/dev/null | head -n 1)
+  pk=$(sed -n 's/^TUNING=//p' "$1/dropcache_tuning.sh" 2>/dev/null | head -n 1)
+  case $v in ''|*[!0-9.]*) why="it has no version"; return 1 ;; esac
+  case $pk in ''|*[!0-9a-z]*) why="it has no package"; return 1 ;; esac
+  command -v curl > /dev/null 2>&1 || { why="this firmware has no curl to check it"; return 2; }
+  zip=AynRamScript-$pk.zip
+  rm -rf "$UPDDIR"
+  mkdir -p "$UPDDIR/files" 2>/dev/null || { why="could not make $UPDDIR"; return 2; }
+  curl -fsSL --max-time 120 -o "$UPDDIR/$zip" "$REPO_URL/releases/download/$v/$zip" < /dev/null > /dev/null 2>&1
+  case $? in
+    0) ;;
+    22) rm -rf "$UPDDIR"; why="$v is not a release on GitHub"; return 1 ;;
+    *) rm -rf "$UPDDIR"; why="GitHub could not be reached to check it (Wi-Fi off?)"; return 2 ;;
+  esac
+  unzip_release "$UPDDIR/$zip" "$UPDDIR/files" || { rm -rf "$UPDDIR"; why="the zip of $v could not be unpacked"; return 2; }
+  check_release "$UPDDIR/files" "$pk" "$v" || { rm -rf "$UPDDIR"; why="the release itself did not pass the check: $problem"; return 1; }
+  for f in "$1"/*; do
+    [ -f "$f" ] || continue
+    n=${f##*/}
+    case $n in dropcache.conf|dropcache_status.txt|dropcache_report.txt|dropcache_apps.txt) continue ;; esac
+    if [ ! -f "$UPDDIR/files/$n" ]; then
+      why="$n is not part of release $v"
+    elif [ "$(sha256_of "$f")" != "$(sha256_of "$UPDDIR/files/$n")" ]; then
+      why="its $n is not the one of release $v"
+    fi
+    [ -z "$why" ] || { rm -rf "$UPDDIR"; return 1; }
+  done
   return 0
 }
 
@@ -529,10 +828,10 @@ watched_apps() {
 # dropcache.conf.example. The line takes the place of the "#$1=" example line if there is
 # one; every other line stays as it is. An empty $2 takes the line out (the default applies).
 set_conf() {
-  conf=$HERE/dropcache.conf
+  conf=$W/dropcache.conf
   if [ ! -f "$conf" ]; then
-    if [ -r "$HERE/dropcache.conf.example" ]; then
-      cp "$HERE/dropcache.conf.example" "$conf" 2>/dev/null || return 1
+    if [ -r "$W/dropcache.conf.example" ]; then
+      cp "$W/dropcache.conf.example" "$conf" 2>/dev/null || return 1
     else
       : > "$conf" 2>/dev/null || return 1
     fi
@@ -542,7 +841,7 @@ set_conf() {
     !done && $0 ~ "^[ \t]*#[ \t]*" key "[ \t]*=" { if (value != "") print key "=" value; else print; done = 1; next }
     { print }
     END { if (!done && value != "") print key "=" value }
-  ' "$conf" > "$conf.new" 2>/dev/null && mv -f "$conf.new" "$conf" 2>/dev/null
+  ' "$conf" > "$conf.new" 2>/dev/null && mv -f "$conf.new" "$conf" 2>/dev/null && users_file "$conf"
 }
 
 # The window: the apps on the handheld with the watched ones ticked, and the autostart
@@ -556,17 +855,19 @@ show_window() {
     why_not="the menu is already open"
     return 1
   fi
-  if [ ! -r "$HERE/$PICKER" ]; then          # only the .sh files were copied, for example
+  if [ ! -r "$SRC/$PICKER" ]; then           # only the .sh files were copied, for example
     log "no menu: $PICKER is missing in $HERE, starting without it"
     return 2
   fi
   # by way of a second file, so that a notification being posted from the old copy at this
   # moment never reads a half-written one
-  if ! { cp "$HERE/$PICKER" "$DIR/$PICKER.new" && mv -f "$DIR/$PICKER.new" "$DIR/$PICKER"; } 2>/dev/null; then
-    log "no menu: could not copy $PICKER to $DIR, starting without it"
-    return 2
+  if [ "$SRC" != "$DIR" ]; then
+    if ! { cp "$SRC/$PICKER" "$DIR/$PICKER.new" && mv -f "$DIR/$PICKER.new" "$DIR/$PICKER"; } 2>/dev/null; then
+      log "no menu: could not copy $PICKER to $DIR, starting without it"
+      return 2
+    fi
+    chmod 644 "$DIR/$PICKER" 2>/dev/null
   fi
-  chmod 644 "$DIR/$PICKER" 2>/dev/null
   watched_apps
   auto=$(conf_value AUTOSTART)
   case $auto in on|off) ;; *) auto=$(autostart_state) ;; esac
@@ -576,7 +877,7 @@ show_window() {
   limit=
   command -v timeout > /dev/null 2>&1 && limit="timeout $PICKER_WAIT"
   t_window=$(now_ms)
-  version=$(sed -n 's/^VERSION=//p' "$HERE/dropcache_body.sh" 2>/dev/null | head -n 1)
+  version=$(sed -n 's/^VERSION=//p' "$SRC/dropcache_body.sh" 2>/dev/null | head -n 1)
   # MENU=layer in dropcache.conf: the menu goes straight to its layer, without trying a window
   menu_kind=$(sed -n 's/^ *MENU *= *//p' "$HERE/dropcache.conf" 2>/dev/null | tr -d '\r' | sed 's/#.*//; s/ *$//' |
               grep -x layer | tail -n 1)
@@ -654,7 +955,7 @@ list_apps_file() {
     echo "$title"
     printf '%s\n' "$installed" | sed 's/^/  /'
   } > "$APPSF" 2>&1
-  [ "$1" = quiet ] || say "app list written to $APPSF"
+  [ "$1" = quiet ] || say "app list written to $HERE/dropcache_apps.txt"
 }
 
 cmd_apps() {
@@ -664,10 +965,19 @@ cmd_apps() {
 cmd_autostart() {
   case $1 in
     on)
-      if ! install_files; then
+      if [ -n "$INSTALLED" ]; then
+        SRC=$DIR
+      elif stage_copy "$HERE"; then
+        SRC=$STAGE
+      else
+        SRC=
+      fi
+      if [ -z "$SRC" ] || ! install_files "$SRC"; then
+        rm -rf "$STAGE"
         say "autostart failed: could not copy the script from $HERE to $DIR"
         return 1
       fi
+      rm -rf "$STAGE"
       if add_boot_line; then
         say "autostart switched on ($mode). It follows the way you last started the script."
       else
@@ -686,15 +996,27 @@ cmd_autostart() {
   esac
 }
 
+cmd_unlock() {
+  if folder_locked; then
+    was=$lk
+    unlock_folder
+    say "unlocked: $was. A start from dropcache_run_plus.sh or dropcache_run_basic.sh locks it again."
+  else
+    say "nothing is locked"
+  fi
+}
+
 cmd_uninstall() {
   stop_standby
   stopped=1; stop_running || stopped=
   boot_clean=1; remove_boot_line || boot_clean=
+  unlock_folder                   # first, so that the status below can go into the folder too
   rm -rf "$LOCKD"                 # a copy that did not stop finds its lock gone and ends itself
   rm -f "$BODY" "$BODY.new" "$DIR/dropcache_tuning.sh" "$DIR/dropcache_tuning.sh.new" \
         "$CONF" "$MODEF" "$LOG" "$LOG.tmp" "$STOP" "$DIR/$PICKER" "$DIR/$PICKER.new" "$FOLDERF" \
-        "$STANDBYF" "$WINDOWF" "$NEWERF" "$DIR/dropcache_boot.tmp" "$UPDCTL"
-  rm -rf "$UPDDIR"
+        "$STANDBYF" "$WINDOWF" "$NEWERF" "$DIR/dropcache_boot.tmp" "$UPDCTL" \
+        "$DIR/dropcache_ctl.sh" "$DIR/dropcache_ctl.sh.new" "$INSTF" "$LOCKF" "$REJECTF"
+  rm -rf "$UPDDIR" "$STAGE"
   if [ -z "$boot_clean" ]; then
     say "uninstalled, but the autostart line in $BOOTF could not be taken out. Remove that line by hand."
     return 1
@@ -718,13 +1040,38 @@ key_of() {
   echo "$1" | awk -F. '$1 ~ /^[0-9]+$/ { printf "%d\n", $1 * 1000000 + $2 * 1000 + $3 }'
 }
 
-sha256_of() {
-  { sha256sum "$1" 2>/dev/null || toybox sha256sum "$1" 2>/dev/null; } | head -n 1 | cut -d ' ' -f 1
-}
-
 # Unpacks the files in AYNRAMSCRIPT/ of zip $1 into folder $2 (tools/picker/Unzip.kt). The
-# program runs from a copy in $UPDDIR, as the window's runs from one in $DIR.
-unzip_release() { cp "$HERE/$PICKER" "$UPDDIR/unzip.dex" 2>/dev/null && chmod 644 "$UPDDIR/unzip.dex" && { t=; command -v timeout > /dev/null 2>&1 && t="timeout 120"; CLASSPATH="$UPDDIR/unzip.dex" $t app_process /system/bin --nice-name=aynramscript_unzip Unzip "$1" "$2" > /dev/null 2>&1; }; }  # HOOK:unzip
+# program runs from a copy in $UPDDIR, as the window's runs from one in $DIR. That is the
+# installed one where there is one, else the folder's.
+unzip_release() { u=$DIR/$PICKER; [ -r "$u" ] || u=$HERE/$PICKER; cp "$u" "$UPDDIR/unzip.dex" 2>/dev/null && chmod 644 "$UPDDIR/unzip.dex" && { t=; command -v timeout > /dev/null 2>&1 && t="timeout 120"; CLASSPATH="$UPDDIR/unzip.dex" $t app_process /system/bin --nice-name=aynramscript_unzip Unzip "$1" "$2" > /dev/null 2>&1; }; }  # HOOK:unzip
+
+# Checks the files of a release in folder $1 (package $2, version $3) against the list of
+# them in it. Every file has to be there with its sha256, every .sh file has to pass "sh -n",
+# and the script, its tuning file and this file have to be among them. -> $problem, and $names, the files
+check_release() {
+  problem=; names=
+  head -n 1 "$1/$FILESF" 2>/dev/null | grep -qx "# AynRamScript files, package $2, version $3" ||
+    { problem="$zip of $3 has no file list for the $2 package"; return 1; }
+  while read -r sum name; do
+    case $sum in ''|'#'*) continue ;; esac
+    case $name in ''|.*|*[!A-Za-z0-9._-]*|dropcache.conf|"$FILESF") problem="the file list names \"$name\""; break ;; esac
+    case $sum in *[!0-9a-f]*) problem="the file list has a bad sum for $name"; break ;; esac
+    [ ${#sum} -eq 64 ] || { problem="the file list has a bad sum for $name"; break; }
+    [ -f "$1/$name" ] || { problem="$name is not in $zip"; break; }
+    [ "$(sha256_of "$1/$name")" = "$sum" ] || { problem="$name did not match its sha256"; break; }
+    case $name in
+      *.sh) sh -n "$1/$name" 2>/dev/null || { problem="$name did not pass sh -n"; break; } ;;
+    esac
+    names="$names $name"
+  done < "$1/$FILESF"
+  [ -z "$problem" ] || return 1
+  for need in dropcache_body.sh dropcache_ctl.sh dropcache_tuning.sh; do
+    case " $names " in *" $need "*) ;; *) problem="$need is not in the file list of $3"; return 1 ;; esac
+  done
+  [ "$(sed -n 's/^VERSION=//p' "$1/dropcache_body.sh" | head -n 1)" = "$3" ] ||
+    { problem="the downloaded script is not version $3"; return 1; }
+  return 0
+}
 
 # Says why the update stopped and leaves everything as it was.
 update_failed() {
@@ -735,8 +1082,12 @@ update_failed() {
 }
 
 cmd_update() {
+  if [ -z "$HERE" ] || [ ! -d "$HERE" ]; then
+    log "update failed: the folder the script was installed from is gone"
+    return 1
+  fi
   if [ -z "$AYNRAM_HERE" ]; then
-    cp "$HERE/dropcache_ctl.sh" "$UPDCTL" 2>/dev/null || { say "update failed: could not copy dropcache_ctl.sh to $DIR"; return 1; }
+    cp "$SELF" "$UPDCTL" 2>/dev/null || { say "update failed: could not copy dropcache_ctl.sh to $DIR"; return 1; }
     export AYNRAM_HERE="$HERE"
     exec sh "$UPDCTL" update
   fi
@@ -764,32 +1115,14 @@ cmd_update() {
   curl -fsSL --max-time 300 -o "$UPDDIR/$zip" "$REPO_URL/releases/download/$latest/$zip" < /dev/null > /dev/null 2>&1 ||
     update_failed "could not download $zip of $latest" || return 1
   unzip_release "$UPDDIR/$zip" "$new" || update_failed "could not unpack $zip" || return 1
-  head -n 1 "$new/$FILESF" 2>/dev/null | grep -qx "# AynRamScript files, package $package, version $latest" ||
-    update_failed "$zip of $latest has no file list for the $package package" || return 1
-  names=; problem=
-  while read -r sum name; do
-    case $sum in ''|'#'*) continue ;; esac
-    case $name in ''|.*|*[!A-Za-z0-9._-]*|dropcache.conf|"$FILESF") problem="the file list names \"$name\""; break ;; esac
-    case $sum in *[!0-9a-f]*) problem="the file list has a bad sum for $name"; break ;; esac
-    [ ${#sum} -eq 64 ] || { problem="the file list has a bad sum for $name"; break; }
-    [ -f "$new/$name" ] || { problem="$name is not in $zip"; break; }
-    [ "$(sha256_of "$new/$name")" = "$sum" ] || { problem="$name did not match its sha256"; break; }
-    case $name in
-      *.sh) sh -n "$new/$name" 2>/dev/null || { problem="$name did not pass sh -n"; break; } ;;
-    esac
-    names="$names $name"
-  done < "$new/$FILESF"
-  [ -z "$problem" ] || update_failed "$problem" || return 1
-  for need in dropcache_body.sh dropcache_ctl.sh dropcache_tuning.sh; do
-    case " $names " in *" $need "*) ;; *) update_failed "$need is not in the file list of $latest" ; return 1 ;; esac
-  done
-  [ "$(sed -n 's/^VERSION=//p' "$new/dropcache_body.sh" | head -n 1)" = "$latest" ] ||
-    update_failed "the downloaded script is not version $latest" || return 1
+  check_release "$new" "$package" "$latest" || update_failed "$problem" || return 1
 
-  # Every file is there and checked: now they replace the ones in this folder.
+  # Every file is there and checked, so now they replace the ones in this folder. They go
+  # through $W, which while the folder is locked is the storage's own layer, where root can
+  # still write.
   for name in $names $FILESF; do
-    { cp "$new/$name" "$HERE/$name.new" && mv -f "$HERE/$name.new" "$HERE/$name"; } 2>/dev/null || {
-      rm -f "$HERE/$name.new"; rm -rf "$UPDDIR"
+    { cp "$new/$name" "$W/$name.new" && mv -f "$W/$name.new" "$W/$name"; } 2>/dev/null || {
+      rm -f "$W/$name.new"; rm -rf "$UPDDIR"
       log "update stopped half way: could not write $name in $HERE"
       say "update stopped half way: could not write $name in $HERE. Pick dropcache_update.sh again."
       return 1
@@ -797,6 +1130,7 @@ cmd_update() {
   done
   rm -rf "$UPDDIR"
   log "update: $own -> $latest ($package package)"
+  folder_locked && [ "$lk" = "$HERE" ] && lock_folder     # the new files are locked too
 
   # The new version takes over the way the old one ran.
   if running; then
@@ -816,8 +1150,9 @@ cmd_update() {
   fi
 }
 
+set_paths
 case $1 in
-  start)     cmd_start "$2" "$3" ;;
+  start)     shift; cmd_start "$@" ;;
   menu)      cmd_menu ;;
   standby)   cmd_standby ;;
   note)      say "$2" ;;
@@ -826,6 +1161,7 @@ case $1 in
   apps)      cmd_apps ;;
   autostart) cmd_autostart "$2" ;;
   uninstall) cmd_uninstall ;;
+  unlock)    cmd_unlock ;;
   update)    cmd_update ;;
-  *) echo "usage: dropcache_ctl.sh start [plus] [nowindow] | stop | report | apps | autostart on|off | uninstall | update" ;;
+  *) echo "usage: dropcache_ctl.sh start [plus] [nowindow] [lock] | stop | report | apps | autostart on|off | uninstall | unlock | update" ;;
 esac

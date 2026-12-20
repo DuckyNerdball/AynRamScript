@@ -24,7 +24,7 @@
 #                  5 the decision   6 acting   7 only one copy   8 the notification
 #                  9 the main loop
 
-VERSION=9.3
+VERSION=9.4
 umask 022                         # the log has to be readable over adb
 
 # ---- 1. Paths -------------------------------------------------------------------------
@@ -636,23 +636,25 @@ post_note() { if [ "$PLUS" = 1 ]; then note_post plus; else note_post basic; fi;
 
 # Runs in the background. A tap opens the window (dropcache_ctl.sh menu, on its own so that
 # it outlives this script if Start there restarts it). A swipe stops the script the way
-# dropcache_ctl.sh stop does, and the status file in the folder says why.
+# dropcache_ctl.sh stop does, and the status file in the folder says why. Both run the
+# installed copy of dropcache_ctl.sh in $DIR, never a file on the storage, where any app
+# can write.
 watch_note() {
+  ctl=$DIR/dropcache_ctl.sh
   note_events | while IFS= read -r line; do
     case $line in *"|android|$NOTE_ID|"*) ;; *) continue ;; esac
     reason=${line#*"|android|$NOTE_ID|"}; reason=${reason#*,}; reason=${reason%%,*}
     case $reason in
       1)
-        if [ -n "$FOLDER" ] && [ -r "$FOLDER/dropcache_ctl.sh" ]; then
-          detach sh "$FOLDER/dropcache_ctl.sh" menu
+        if [ -n "$FOLDER" ] && [ -d "$FOLDER" ] && [ -r "$ctl" ]; then
+          detach sh "$ctl" menu
         else
           post_note        # the folder is gone, so there is no menu: the tap took the
         fi                 # notification away, and it is shown again
         ;;
       2)
         echo "$(stamp) closed (notification swiped away)" >> "$LOG"
-        [ -n "$FOLDER" ] && [ -r "$FOLDER/dropcache_ctl.sh" ] &&
-          detach sh "$FOLDER/dropcache_ctl.sh" note "closed (notification swiped away)"
+        [ -r "$ctl" ] && detach sh "$ctl" note "closed (notification swiped away)"
         kill -TERM $$ 2>/dev/null
         pkill -P $$ sleep 2>/dev/null
         break

@@ -59,9 +59,11 @@ With a computer it is one command from the unpacked zip, then step 2:
 adb push AYNRAMSCRIPT /sdcard/Download/
 ```
 
+Once the script has run, its folder is locked (see below), and adb can't write into it either. Pick `dropcache_uninstall.sh` before you push a new copy.
+
 To update, pick `dropcache_update.sh` with Wi-Fi on (9.1 and later). It downloads the zip of your package from the newest release, the same zip as on the release page, and checks every file in it before it replaces anything. Your `dropcache.conf` stays as it is, and if the script was running, the new version starts right away. The result is in `dropcache_status.txt`. The update runs code from this repo as root that you haven't read first, the same as unpacking a new zip yourself. If you'd rather read it before, update by hand.
 
-To update by hand, delete the old `AYNRAMSCRIPT` folder (your `dropcache.conf` in it, if you want to keep your settings, can be copied over), unpack the new one and pick `dropcache_run_plus.sh` again, even if autostart is on. If an old copy is still somewhere on the storage, the newest version is the one that runs. Until you start the new one, the old version keeps running, after a reboot too. Copying the new folder over the old one works too, but leaves files from older versions behind.
+To update by hand, pick `dropcache_uninstall.sh` first. From 9.4 that is what unlocks the folder. Then delete the old `AYNRAMSCRIPT` folder (copy your `dropcache.conf` somewhere first if you want to keep your settings), unpack the new one and pick `dropcache_run_plus.sh` again. Copying the new folder over the old one works too, but leaves files from older versions behind. If you unpack a newer version somewhere else and keep the installed one, the start files switch to the newer one only if every file of it is the official release, which the script checks on GitHub.
 
 To hear about new versions, [Obtainium](https://github.com/ImranR98/Obtainium) can track the releases. It only tells you when one is out. Then pick `dropcache_update.sh`.
 
@@ -86,10 +88,11 @@ Everything works the same way: open **Run script as Root**, pick one file from `
 - Both start files open the menu, and so does tapping the notification. **Start** (**Update** while it runs) saves your choice to `dropcache.conf` and starts or restarts the script. **Stop** stops it, and the notification stays so you can start it again. **Cancel** (or B) changes nothing and only notes in `dropcache_status.txt` whether the script is running. The **Basic / Plus** switch sets how it runs, and **Autostart** next to it whether it starts after a reboot. At the top, next to the version, **Check for updates** does what `dropcache_update.sh` does and then opens the menu again with the result. The menu remembers what you picked last time. After you tick an app you searched for, the whole list comes back, with the ticked apps on top (9.3). Nothing gets installed for it and no permission is asked.
 - On a controller, **Start** is already selected when the menu opens, so just press A. The Start button does the same, B cancels, Y switches Basic / Plus and X switches Autostart. Pressing up at the top jumps to the buttons, and down at the bottom jumps back to the first app. The menu follows the system's dark mode.
 - The notification doesn't need an app either. The menu program posts it as Android's own system user, and the script checks Android's event log to tell a tap from a swipe. It uses no CPU while it waits. If you don't want it, put `NOTIFY=off` in `dropcache.conf` (8.8).
-- To skip the menu, put `WINDOW=off` in `dropcache.conf` (8.8). The start files then start right away with the apps and autostart you already saved. An app that starts the script itself can run `dropcache_ctl.sh start plus nowindow`. If that app starts an older copy on purpose, it can put `AYNRAM_NEWEST=1` in front, so the script doesn't switch over to a newer copy it finds on the storage.
+- To skip the menu, put `WINDOW=off` in `dropcache.conf` (8.8). The start files then start right away with the apps and autostart you already saved. An app that starts the script itself can run `dropcache_ctl.sh start plus nowindow` in the folder it wants. Started by its path like that, the script uses that folder and never switches to another copy (9.4), so `AYNRAM_NEWEST=1` in front isn't needed any more, though it does no harm. Such a start leaves the folder unlocked unless `lock` is added, and `dropcache_ctl.sh unlock`, run as root, unlocks it.
 - On firmware where Android refuses the menu its window, as on Android 15 and later (the Odin 3 and the Retroid Pocket Duo, for example), the menu is drawn on a layer of its own instead (9.3). It looks and works the same with the controller, the left stick and by touch, and the search bar gets a small keyboard of its own, because Android's keyboard needs a window. While it is open it reads the controller directly, so the game or app behind it doesn't get the presses. I tested it on my Thor Max with `MENU=layer` in `dropcache.conf`, which draws the menu that way where the window works too, and a Retroid Pocket Duo owner's report (Android 16) shows it working there ([report](research/data/report_rpduo_v93_1218.txt)). The Odin 3 refuses the window the same way, on the same platform as the Duo and with the older Android 15, so it should work there too. No Odin 3 report with 9.3 has come in yet. If the layer doesn't work either, the script starts without the menu and you get `dropcache_apps.txt` with the package names, for setting `APPS` by hand.
 - Autostart follows the way you last started, with or without plus. After a reboot it starts right away, without the menu.
 - The report is written to `dropcache_report.txt`: state, device, settings, why Android last closed the app, and the full log.
+- From 9.4, a start from these files locks the folder. Its files and the folder then belong to root and can only be read, so no app can change, add or delete anything in it. `dropcache.conf` stays open for you to edit. `dropcache_uninstall.sh` unlocks the folder again. Why, and what the lock can't cover, is under Risks and limits below.
 - `dropcache_body.sh`, `dropcache_ctl.sh`, `dropcache_tuning.sh` and `dropcache_picker.dex` are the script itself. Do not pick those.
 
 ## What it does
@@ -113,7 +116,7 @@ The rest of the time it sleeps and checks every 30 seconds whether one of the ap
 
 ## What has been tested
 
-I test every version on my own AYN Thor Max (16 GB, Android 13, firmware `Thor_V1.0.0.492` since 9.2, `Thor_V1.0.0.377` before). The longest logged session there was about three hours of UNBEATABLE through DroidDeck with plus on (in the Movable zone, as up to 8.1), and Android did not close it once. Without the script the same game kept getting closed on loading screens. Installing, restarting, stopping, the report, autostart across a reboot, the menu and the notification were checked on that device too.
+I test every version on my own AYN Thor Max (16 GB, Android 13, firmware `Thor_V1.0.0.492` since 9.2, `Thor_V1.0.0.377` before). The longest logged session there was about three hours of UNBEATABLE through DroidDeck with plus on (in the Movable zone, as up to 8.1), and Android did not close it once. Without the script the same game kept getting closed on loading screens. Installing, restarting, stopping, the report, autostart across a reboot, the menu and the notification were checked on that device too. So were the lock, the installed copy and the check of other copies in 9.4, with a test app that asks for no permission.
 
 <p align="center"><img src="research/charts/session_1128_v7.svg" alt="A 108 minute session: memory in use climbs to 14.5 of 16 GB while the script keeps the file cache small, nothing is closed" width="100%"></p>
 
@@ -152,7 +155,7 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 <details>
 <summary><b>Settings</b></summary>
 
-`dropcache.conf` in the same folder holds the settings. The menu makes it the first time you press Start; otherwise copy `dropcache.conf.example` to `dropcache.conf`. Remove the `#` in front of the line you want and start again with `dropcache_run_plus.sh` or `dropcache_run_basic.sh`. Delete `dropcache.conf` to go back to the defaults.
+`dropcache.conf` in the same folder holds the settings. The first start makes it, as a copy of `dropcache.conf.example`. If it isn't there, copy that file yourself. Remove the `#` in front of the line you want and start again with `dropcache_run_plus.sh` or `dropcache_run_basic.sh`. Put the `#` back, or take the line out, to go back to the default. It is the one file in the locked folder that stays open for you (9.4).
 
 - `APPS` lists the apps to watch by package name, separated by commas. The default is DroidDeck (`com.droiddeck.launcher`). Users run it with emulators such as Eden and with other frontends too. Any app that runs your games goes here the same way, and the menu writes this line for you. Some apps run the game in a second process, like `dev.nxnative.android.peanuts:game` for Peanuts Native. The script finds those by itself, so the package name is enough (9.1).
 - `AUTOSTART=on` or `off`: start by itself after every reboot. The menu writes this line too.
@@ -161,7 +164,7 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 - `PLUS_ZONE=movable` makes plus work as up to 8.1: parked RAM is switched on in the Movable zone, which the GPU can't use, and nothing is moved.
 - `PLUS_RESTORE=0` keeps the RAM in the Normal zone after the app closes, until a reboot, as in 8.2.
 
-The file is read as plain `KEY=VALUE` lines and is never run as a script. A line the script does not understand is skipped and named in the log.
+The file is read as plain `KEY=VALUE` lines and is never run as a script. A line the script does not understand is skipped and named in the log. Apps can change it like any file on the storage, which is why no setting in it can unlock the folder.
 
 </details>
 
@@ -172,6 +175,8 @@ The file is read as plain `KEY=VALUE` lines and is never run as a script. A line
 |---|---|
 | No `dropcache_status.txt` appears | The folder is on the SD card or inside `Android` (put it at `Download/AYNRAMSCRIPT`), or one of the files that are the script itself was picked. |
 | Status says `start failed: could not copy the script` | The folder is incomplete. Unpack the zip again. |
+| You can't change, add or delete files in the folder, or `adb push` can't write into it | The script locked it (9.4). Pick `dropcache_uninstall.sh` to unlock it. `dropcache.conf` stays open anyway. |
+| Log says `not using the copy in ...` | Another copy of the script on the storage isn't the official release, or couldn't be checked without Wi-Fi. The installed version keeps running. Delete that copy if you don't know where it came from. |
 | Log says `note: these limits are for ...` | The package does not match the device's RAM. Take the one it names, or auto. |
 | Stutter | After a drop the game reads some files again, which can be felt. Compare with a session after `dropcache_stop.sh`. |
 | The game still closed | Run `dropcache_report.sh` right after and attach `dropcache_report.txt` to an issue. Since 8.7 the report shows who closed it (Android's kill log), so do it before the next game. |
@@ -191,6 +196,7 @@ The file is read as plain `KEY=VALUE` lines and is never run as a script. A line
 - A game that needs more memory than the device has will still be closed.
 - Autostart adds one line to `/data/boot_start.sh`, a file AYN's firmware runs at boot. That was confirmed on Thor firmware `Thor_V1.0.0.377` and `Thor_V1.0.0.492`, and it still started the script after the update from one to the other. Other firmware, Retroid's included, may not have that hook.
 - Run script as Root runs whatever file you pick with full rights, so only run files from this repository's Releases.
+- On my Thor Max (firmware `Thor_V1.0.0.492`), a test app that asked for no permission could change files in a folder of this script and put new files with any date into Download ([the tests](research/FINDINGS.md#12-who-can-change-the-scripts-files-94)). Run script as Root runs the start files as root. That's why 9.4 runs its own copy from `/data/local/tmp`, where apps can't write, uses another copy from the storage only if it matches the official release, and locks its folder. With the folder locked, the test app couldn't change anything in it. Before the first start, and in a folder that isn't locked, the files can still be changed. The lock was only tested on the Thor. Where it can't be set, the log says so and the script runs as before.
 
 </details>
 
@@ -209,11 +215,11 @@ tools/                    sync_packages.sh, make_release.sh, build_picker.sh, an
 |---|---|
 | `dropcache_body.sh` | The background script: reads memory, decides, drops. Start reading here. |
 | `dropcache_tuning.sh` | Every number the script decides with. The one file that differs between the packages. |
-| `dropcache_ctl.sh` | Install, start, stop, report, app list, autostart, uninstall, update. Never touches memory. |
+| `dropcache_ctl.sh` | Install, start, stop, report, app list, autostart, the lock, uninstall, update. Never touches memory. |
 | `dropcache_picker.dex` | The menu, the notification and the unzip of an update, built from `tools/picker/Picker.kt`, `Status.kt` and `Unzip.kt` (Kotlin). `dropcache_ctl.sh` runs it as root with `app_process`, so it is not installed as an app. |
 | the other `dropcache_*.sh` | The files the user picks: one command line each, calling `dropcache_ctl.sh`. |
 
-Run script as Root sends a file to AYN's root service one line at a time. Variables and the working directory do not carry over to the next line, and lines of 256 characters or more did not run correctly in testing. That is why each of those files is a single short line.
+Run script as Root sends a file to AYN's root service one line at a time. Variables and the working directory do not carry over to the next line, and lines of 256 characters or more did not run correctly in testing. That is why each of those files is a single short line. From 9.4 that line runs the installed copy in `/data/local/tmp` and only looks for the folder when nothing is installed, which makes it up to 199 characters long. That ran fine on the Thor. While the folder is locked, `adb push` can't write into it, so pick `dropcache_uninstall.sh` before pushing a new copy.
 
 The tests run the real scripts under mksh, the shell Android uses, and play time and memory to them. They need Python 3 and mksh:
 

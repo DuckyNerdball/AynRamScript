@@ -416,3 +416,53 @@ permissive while Force SELinux in its settings is off, which is the default. The
 shows the same: permissive, and the script in `pservice`. Whether the layer works with Force
 SELinux on, or on firmware that enforces SELinux, is not known yet. From 9.3 the report
 shows the SELinux mode and the domain the script runs in.
+
+## 12. Who can change the script's files (9.4)
+
+Run script as Root runs a file from the storage as root, and up to 9.3 the start files ran
+the newest `dropcache_ctl.sh` they found there, which then switched to any copy with a
+higher version. So whoever can put a file there, or change one, decides what runs as root.
+On the Thor Max (firmware .492, Android 13) a test app that asked for no permission at all
+(`storage/Main.java`) found out how much that is. The whole log is in `data/storage_1220.txt`.
+
+- It put `.sh` files into a new folder in Download, through MediaStore and with a plain file
+  write, and the names were kept (only `text/plain` got a `.txt` added). The search of the
+  start files lists them.
+- It set the date of its own file ten years ahead, so "the newest file" can be any file.
+- It changed a file in a folder unpacked with Solid Explorer, and opened the start files of a
+  folder pushed with adb for writing. A file adb made it could overwrite, replace and delete.
+
+Why the firmware allows this (whether files made by Solid Explorer and by adb count as no
+app's, for example) was not looked into. For the script it is enough that the files it runs
+from are not safe from other apps.
+
+The storage apps see (`/sdcard`) is served by Android's media service from
+`/data/media/0`. Root can change owner and mode there, and the media service keeps to them.
+With `research/storage/locktest.sh` the files of a test folder were given to root, 444, and
+the folder 555. Then the test app could no longer write, add, delete or rename anything in
+it, Solid Explorer's editor could not save a start file, and reading and running from the
+folder still worked, Run script as Root included. It held after a reboot, and putting the
+saved owners and modes back undid it.
+
+9.4 is built on that:
+
+- A start copies `dropcache_ctl.sh` to `/data/local/tmp` too, where apps cannot write, and
+  the start files run that copy. They only search the storage while nothing is installed.
+- The installed copy notes the sha256 of what it installed. It takes files from the storage
+  again only if they are the official release. The release zip of that version is downloaded
+  from GitHub and checked like an update, and every file of the copy has to be in it, byte for
+  byte. Then the files from the zip are installed. Without a way to check, a copy is only
+  taken when it is the only one left and its folder was the one deleted, as in an update by
+  hand. Run by its path (another app, adb), it uses that folder and never switches.
+- A start from the start files locks the folder as above. `dropcache.conf` stays open for
+  the user. The script only reads values from it, so no setting in it can unlock the folder.
+  The status, report and app list files are written by root through `/data/media/0`.
+- A tap on the notification runs the installed copy, not the file in the folder.
+
+On the Thor the 9.4 test build locked its folder, kept `dropcache.conf` editable, refused
+the test app, and did not take a copy with a version that was never released, even with a
+date in 2036. Uninstall put the folder back as it was.
+
+Two things stay open. Before anything is installed, the start files still pick the newest copy
+on the storage. And a folder that is not locked (after uninstall, on an SD card, started by
+another app without `lock`) can be changed. The lock was only tried on the Thor.

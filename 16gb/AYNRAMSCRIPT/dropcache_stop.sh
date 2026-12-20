@@ -1,2 +1,2 @@
 # AYNRAMSCRIPT: stop. The result is written to dropcache_status.txt in this folder.
-sh "$(find /sdcard/ -path '*/Android' -prune -o -name dropcache_ctl.sh -exec ls -t {} + 2>/dev/null | head -n 1)" stop > /dev/null 2>&1 &
+sh "$(ls /data/local/tmp/dropcache_ctl.sh 2>/dev/null || find /sdcard/ -path '*/Android' -prune -o -name dropcache_ctl.sh -exec ls -t {} + 2>/dev/null | head -n 1)" stop > /dev/null 2>&1 &

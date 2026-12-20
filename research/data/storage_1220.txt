@@ -1,0 +1,61 @@
+Who can change files on the storage, and the lock. AYN Thor Max, Thor_V1.0.0.492, Android 13,
+SELinux permissive, 2026-12-20. Test app: research/storage/Main.java (com.aynram.probe,
+targetSdk 34, no permission asked; dumpsys package showed none granted). Lock test:
+research/storage/locktest.sh, run from Run script as Root (uid 0, u:r:pservice:s0).
+
+== The test app, no lock
+MediaStore.Downloads, RELATIVE_PATH Download/aynram_probe/:
+  aynram_probe_a.sh  application/x-sh          OK, name kept
+  aynram_probe_b.sh  text/x-sh                 OK, name kept
+  aynram_probe_c.sh  application/octet-stream  OK, name kept
+  aynram_probe_d.sh  text/plain                OK, saved as aynram_probe_d.sh.txt
+Plain file write /sdcard/Download/aynram_probe/aynram_probe_e.sh: OK
+setLastModified(+10 years) on its own file: true, stat shows 2036-12-17
+find /sdcard/ -path '*/Android' -prune -o -name ... (as in the start files) lists all of them
+
+A file made over adb (Download/aynram_target/victim.sh):
+  overwrite OK, append OK, open rw OK, rename an own file over it: true, delete: true
+  MediaStore insert with the same name: saved as "victim (1).sh"
+
+The 9.3 16gb zip unpacked with Solid Explorer into Download/aynram_fm_test/:
+  open dropcache_run_plus.sh for writing: OK (nothing written)
+  append a comment line to README.txt: OK, 2235 -> 2286 bytes
+The user's own folder, pushed with adb: dropcache_run_plus.sh and dropcache_ctl.sh opened
+for writing: OK (nothing written)
+ls -ln shows owner 10109, group 1023 (media_rw) for all of these files, the app's own
+included: the owner the storage layer gives every file, not who made it.
+
+== locktest.sh lock on Download/aynram_fm_test/AYNRAMSCRIPT (/data/media/0 layer)
+files chown 0:0 chmod 444, folder chown 0:0 chmod 555; through /sdcard: 0 0, -r--r--r--,
+dr-xr-xr-x
+The test app then:
+  append to README.txt                        EACCES, still 2286 bytes
+  open dropcache_run_plus.sh for writing      EACCES
+  delete README.txt                           false, still there
+  new file in the folder, file and MediaStore EACCES both
+  rename the folder                           false
+Solid Explorer's text editor, saving dropcache_run_plus.sh: access denied
+Read still works: adb cat, the text editor, Run script as Root listed the folder and ran
+dropcache_run_plus.sh from it (Cancel in the menu)
+After a reboot: still 0 0 and 444, the append still EACCES
+locktest.sh unlock: back to 10109 1023, -rw-rw----, drwxrws---
+
+== 9.4 test build, Download/AYNRAMSCRIPT pushed with adb, started from dropcache_run_plus.sh
+Folder after Start:
+  dr-xr-xr-x 0 0 the folder; -r--r--r-- 0 0 every file but these two:
+  -rw-rw---- 10109 1023 dropcache.conf, dropcache_status.txt
+/data/local/tmp: dropcache_ctl.sh installed, dropcache.installed (sha256 of ctl, body,
+tuning, dex), dropcache.locked first line "10109:1023 2770 /sdcard/Download/AYNRAMSCRIPT"
+Status file written while locked: "running (pid 17350), plus ..."
+Notification tap: the installed copy opened the menu, Cancel: "menu closed, nothing changed"
+Solid Explorer: dropcache.conf edited and saved in the locked folder ("# test" added)
+The test app: open dropcache_run_plus.sh for writing EACCES, new file EACCES (both ways)
+Report: "from: /sdcard/Download/AYNRAMSCRIPT, locked: /sdcard/Download/AYNRAMSCRIPT"
+A copy put in Download/plant/AYNRAMSCRIPT over adb (the real ctl and tuning, a body with
+only VERSION=99.0, ctl dated 2036), then dropcache_run_plus.sh, Wi-Fi on:
+  log: not using the copy in /sdcard/Download/plant/AYNRAMSCRIPT: 99.0 is not a release on GitHub
+  the installed 9.4 went on; with the menu still open, Check for updates there ran:
+  log: update: 9.4 is up to date (newest release 9.3)
+dropcache_uninstall.sh: folder back to 10109 1023 drwxrws---, every file -rw-rw---- 10109
+1023 (the report written while locked too), nothing of the script left in /data/local/tmp
+adb push of README.txt into the locked folder: "remote couldn't create file: Permission denied"

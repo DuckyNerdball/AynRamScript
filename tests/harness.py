@@ -31,6 +31,10 @@ HOOKS = {
               "ok = [e for e in z.infolist() if e.filename.startswith('AYNRAMSCRIPT/') and re.fullmatch('[A-Za-z0-9_][A-Za-z0-9._-]*', e.filename[13:])]; "
               "[open(sys.argv[2] + '/' + e.filename[13:], 'wb').write(z.read(e)) for e in ok]; sys.exit(0 if ok else 1)\" "
               "\"$1\" \"$2\" > /dev/null 2>&1; }"),
+    # the lock of the folder: root's chown cannot be done here, so it is noted, and the files
+    # get the mode (the folder keeps its own, so that the test can still write into it)
+    "lockone": "lock_one() { echo \"lock $2 $1\" >> \"$SIMDIR/lock_calls\"; [ -d \"$1\" ] || chmod \"$2\" \"$1\"; }",
+    "unlockone": "unlock_one() { echo \"unlock $2 $3 $1\" >> \"$SIMDIR/lock_calls\"; [ -d \"$1\" ] || chmod \"$3\" \"$1\"; }",
     # whether ps gives process names: yes, unless the test sets SIMPS (0 = no)
     "psnames": "  ps_names=${SIMPS:-1}",
     "now": "    read -r now < \"$SIMCLOCK\"",

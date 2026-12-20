@@ -1098,10 +1098,21 @@ class Device:
             open(self.boot, "w").write(boot)
         self.env = sim_env(self.wd, shell)
         self.sh = as_sh(shell)
+        # no network here: a curl that is offline, unless a test puts its own GitHub first
+        nonet = J(self.wd, "nonet")
+        os.makedirs(nonet)
+        open(J(nonet, "curl"), "w").write('#!/bin/sh\necho "curl: (6) Could not resolve host" >&2\nexit 6\n')
+        os.chmod(J(nonet, "curl"), 0o755)
+        self.env["PATH"] = nonet + os.pathsep + self.env["PATH"]
 
     def ctl(self, *args):
         return subprocess.run([self.sh, J(self.user, "dropcache_ctl.sh"), *args], env=self.env,
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+
+    def ictl(self, *args):
+        """The installed copy, as the start files run it once the script is installed."""
+        return subprocess.run([self.sh, J(self.wd, "dropcache_ctl.sh"), *args], env=self.env,
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
 
     def f(self, name):
         return read(J(self.wd, name))
@@ -1389,8 +1400,8 @@ def control_tests(shell):
           f"rc={r.returncode} took={took:.1f}s status={d.status().splitlines()[1:2]}")
     d.close()
 
-    # C11 a newer copy of the folder elsewhere on the storage: start hands over to it; an older
-    # or equal one is ignored
+    # C11 a start by path (another app, adb) uses that folder: it never switches to another
+    # copy on the storage, not even a newer one
     def copy_with(d, where, version):
         folder = J(d.wd, "media0", where)
         os.makedirs(folder)
@@ -1399,25 +1410,14 @@ def control_tests(shell):
         open(J(folder, "dropcache_body.sh"), "w").write(f"VERSION={version}\n")
         open(J(folder, "dropcache_ctl.sh"), "w").write('echo "$0 $*" > "$SIMDIR/newer_called"\n')
         return folder
-    own = re.search(r"^VERSION=(\S+)", read(J(PACKAGES[PKG], "dropcache_body.sh")), re.M).group(1)
     d = Device(shell)
     copy_with(d, "Download/old/AYNRAMSCRIPT", "8.1")
-    copy_with(d, "Download/same/AYNRAMSCRIPT", own)
-    newer = copy_with(d, "Documents/deep/er/AYNRAMSCRIPT", "99.0")
-    r = start(d, "CANCEL")
-    called = d.f("newer_called").strip()
-    check("C11 start hands over to the newest copy on the storage, as apps see the path; older and equal copies ignored" + sfx,
-          r.returncode == 0 and called.endswith("Documents/deep/er/AYNRAMSCRIPT/dropcache_ctl.sh start plus")
-          and "/sdcard/" in called and "started the newer copy" in d.status() and "(version 99.0)" in d.status(),
-          f"called={called!r} status={d.status().splitlines()[1:2]}")
-    d.close()
-    d = Device(shell)
-    copy_with(d, "Download/old/AYNRAMSCRIPT", "8.1")
-    r = start(d, "CANCEL")
-    check("C11b only older copies elsewhere: this one starts; Cancel says it is not running" + sfx,
-          not os.path.exists(J(d.wd, "newer_called"))
-          and "menu closed, nothing changed. Not running: press Start to start it." in d.status(),
-          f"status={d.status().splitlines()[1:2]}")
+    copy_with(d, "Documents/deep/er/AYNRAMSCRIPT", "99.0")
+    r = start(d, "APPS a.b")
+    check("C11 start by path: this folder's copy starts, a newer copy elsewhere is not run" + sfx,
+          r.returncode == 0 and not os.path.exists(J(d.wd, "newer_called")) and d.pid()
+          and f"start v{VERSION} " in last_start(d.f("dropcache_log.txt")) and "running (pid" in d.status(),
+          f"status={d.status().splitlines()[1:2]} called={os.path.exists(J(d.wd, 'newer_called'))}")
     d.close()
     shutil.rmtree(tmpbin, ignore_errors=True)
     control_nowindow(shell, sfx)
@@ -1742,18 +1742,23 @@ def control_edges(shell, sfx):
           back and d.pid() == pid1, f"back={back} pid={pid1}->{d.pid()} calls={calls(d)}")
     d.close()
 
-    # C22 a tap, then Start in the menu, but the folder has become incomplete: the copy that
-    # runs is left alone, the status says why, and the notification comes back
+    # C22 a tap, then Start in the menu, but a file of the folder is gone: the tap runs the
+    # installed copy, which does not take a changed folder it cannot check; the installed
+    # version starts again, the log says why, and the notification comes back
     d = Device(shell)
     start(d, "APPS a.b")
     pid1 = d.pid()
+    body = d.f("dropcache_body.sh")
     wait_for(lambda: "post plus" in calls(d))
     time.sleep(1)
     os.remove(J(d.user, "dropcache_tuning.sh"))
     tap(d)
-    ok = wait_for(lambda: "start failed: could not copy" in d.status() and calls(d).count("post plus") >= 2, 12)
-    check("C22 tap, Start from an incomplete folder: nothing is stopped, the notification comes back" + sfx,
-          ok and d.pid() == pid1, f"ok={ok} pid={pid1}->{d.pid()} status={line(d)} calls={calls(d)}")
+    ok = wait_for(lambda: d.pid() and d.pid() != pid1 and calls(d).count("post plus") >= 2, 15)
+    log = d.f("dropcache_log.txt")
+    check("C22 tap, Start with a file of the folder gone: the installed version starts again, the log says why" + sfx,
+          ok and d.f("dropcache_body.sh") == body and f"not using the copy in {d.user}: it has no package" in log
+          and "The installed version runs on." in log,
+          f"ok={ok} pid={pid1}->{d.pid()} status={line(d)} log={log[-300:]!r}")
     d.close()
 
     # C23 the menu was up and then failed (it answers CANCEL and says why): nothing is started,
@@ -1768,7 +1773,254 @@ def control_edges(shell, sfx):
     shutil.rmtree(tmpbin, ignore_errors=True)
 
 
-FIND_CTL = 'sh "$(find /sdcard/ -path \'*/Android\' -prune -o -name dropcache_ctl.sh -exec ls -t {} + 2>/dev/null | head -n 1)"'
+def to_sdcard(d, where="Download/AYNRAMSCRIPT"):
+    """Moves a Device's user folder onto the simulated internal storage: media0 is its own
+    layer, sdcard the same storage as apps see it."""
+    media = J(d.wd, "media0")
+    os.makedirs(J(media, os.path.dirname(where)), exist_ok=True)
+    if not os.path.exists(J(d.wd, "sdcard")):
+        os.symlink(media, J(d.wd, "sdcard"))
+    shutil.move(d.user, J(media, where))
+    d.user = J(d.wd, "sdcard", where)
+    d.low = J(media, where)
+    return d
+
+
+def release_copy(d, where, change=None):
+    """A copy of the release a Device's fake GitHub has, unpacked somewhere on the storage."""
+    folder = J(d.wd, "media0", where)
+    os.makedirs(os.path.dirname(folder), exist_ok=True)
+    if not os.path.exists(J(d.wd, "sdcard")):
+        os.symlink(J(d.wd, "media0"), J(d.wd, "sdcard"))
+    shutil.copytree(d.rel, folder)
+    if change:
+        with open(J(folder, change), "a") as f:
+            f.write("# changed by some app\n")
+    return J(d.wd, "sdcard", where)
+
+
+def install_tests(shell):
+    """The installed copy, other copies on the storage, and the lock of the folder (9.4)."""
+    sfx = f" ({PKG}, {shell})"
+    curls = lambda d: d.f("curl_calls").splitlines()
+
+    # I1 a start by path installs this file too, with the sha256 of what runs as root
+    d = Device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    inst = d.f("dropcache.installed")
+    names = sorted(l.split("  ")[1] for l in inst.splitlines())
+    sums_ok = all(hashlib.sha256(open(J(d.user, n), "rb").read()).hexdigest() == l.split("  ")[0]
+                  for l, n in zip(inst.splitlines(), [l.split("  ")[1] for l in inst.splitlines()]))
+    check("I1 start by path: dropcache_ctl.sh installed too, the sha256 of the script's files noted, the folder noted" + sfx,
+          d.f("dropcache_ctl.sh") == read(J(d.user, "dropcache_ctl.sh")) and sums_ok
+          and names == ["dropcache_body.sh", "dropcache_ctl.sh", "dropcache_tuning.sh"]
+          and d.f("dropcache.folder").strip() == d.user and not os.path.exists(J(d.wd, "dropcache_stage")),
+          f"installed={inst!r} folder={d.f('dropcache.folder').strip()}")
+
+    # I2 the installed copy, nothing changed: its own files start again, without the network
+    pid1 = d.pid()
+    r = d.ictl("start", "plus", "nowindow")
+    check("I2 installed copy, folder unchanged: starts again from its own files, status into the folder" + sfx,
+          r.returncode == 0 and d.pid() and d.pid() != pid1 and f"running (pid {d.pid()}), plus. Watching a.b" in d.status()
+          and not r.stderr.strip(), f"rc={r.returncode} status={d.status().splitlines()[1:2]} err={r.stderr.strip()[:80]}")
+
+    # I3 its folder changed (an app wrote into the script): not used, the installed one runs on
+    body = d.f("dropcache_body.sh")
+    with open(J(d.user, "dropcache_body.sh"), "a") as f:
+        f.write("echo pwned\n")
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I3 installed copy, a file in its folder changed: not taken (no network to check), the installed version runs" + sfx,
+          r.returncode == 0 and d.pid() and d.f("dropcache_body.sh") == body
+          and f"not using the copy in {d.user} yet: GitHub could not be reached" in log and "The installed version runs on." in log,
+          f"log={log[-250:]!r}")
+    d.close()
+
+    # I4 a newer copy elsewhere that is the release: checked on GitHub, its files installed
+    #    from the release zip, and that version runs
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    newer = release_copy(d, "Documents/new/AYNRAMSCRIPT")
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I4 a newer copy that is the release: checked against the zip on GitHub, taken, the new version runs" + sfx,
+          r.returncode == 0 and d.pid() and f"start v{NEW} " in last_start(log) and f"VERSION={NEW}" in d.f("dropcache_body.sh")
+          and d.f("dropcache.folder").strip() == newer and f"took the copy in {newer} (version {NEW}): the release, checked on GitHub" in log
+          and curls(d) == [f"https://github.com/asa07-salihg/AynRamScript/releases/download/{NEW}/AynRamScript-{PKG}.zip"]
+          and f"running (pid {d.pid()}), plus" in read(J(newer, "dropcache_status.txt")),
+          f"rc={r.returncode} log={log[-300:]!r} curls={curls(d)} err={r.stderr.strip()[:80]}")
+    d.close()
+
+    # I5 a newer copy that is not quite the release (one start file changed): not taken, noted,
+    #    not downloaded again the next time
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    bad = release_copy(d, "Download/x/AYNRAMSCRIPT", change="dropcache_run_plus.sh")
+    d.ictl("start", "plus", "nowindow")
+    n1 = len(curls(d))
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I5 a newer copy with a changed start file: not taken, the reason logged, not downloaded twice" + sfx,
+          r.returncode == 0 and d.pid() and f"start v{VERSION} " in last_start(log)
+          and f"not using the copy in {bad}: its dropcache_run_plus.sh is not the one of release {NEW}" in log
+          and f"not using the copy in {bad}: it is not the release (found before)" in log
+          and n1 == 1 and len(curls(d)) == 1 and d.f("dropcache.folder").strip() == d.user,
+          f"curls={curls(d)} log={log[-300:]!r}")
+    d.close()
+
+    # I6 a newer copy that claims a version GitHub never released: not taken
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    fake = J(d.wd, "media0", "Download", "fake", "AYNRAMSCRIPT")
+    os.makedirs(fake)
+    os.symlink(J(d.wd, "media0"), J(d.wd, "sdcard"))
+    shutil.copy(J(d.user, "dropcache_ctl.sh"), fake)
+    shutil.copy(J(d.user, "dropcache_tuning.sh"), fake)
+    open(J(fake, "dropcache_body.sh"), "w").write("VERSION=100.0\necho pwned > \"$SIMDIR/pwned\"\n")
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I6 a copy with a version that was never released: not taken, nothing of it runs" + sfx,
+          r.returncode == 0 and d.pid() and not os.path.exists(J(d.wd, "pwned"))
+          and "100.0 is not a release on GitHub" in log and f"start v{VERSION} " in last_start(log),
+          f"log={log[-250:]!r}")
+    d.close()
+
+    # I7 the folder it came from is gone (deleted for an update by hand), one copy left, no
+    #    network: that copy is taken, as the only one
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    only = release_copy(d, "Download/AYNRAMSCRIPT")
+    shutil.rmtree(d.user)
+    open(J(d.wd, "offline"), "w").close()
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I7 its folder gone, one copy left, offline: that copy is taken as the only one" + sfx,
+          r.returncode == 0 and d.pid() and f"start v{NEW} " in last_start(log) and d.f("dropcache.folder").strip() == only
+          and f"took the copy in {only} (version {NEW}): the only copy on the storage, not checked" in log,
+          f"log={log[-300:]!r}")
+    d.close()
+
+    # I8 the folder gone, two copies, offline: neither is taken, the installed version runs on
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    one = release_copy(d, "Download/AYNRAMSCRIPT")
+    two = release_copy(d, "Download/other/AYNRAMSCRIPT")
+    shutil.rmtree(d.user)
+    open(J(d.wd, "offline"), "w").close()
+    r = d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I8 its folder gone, two copies, offline: neither taken, the installed version runs on" + sfx,
+          r.returncode == 0 and d.pid() and f"start v{VERSION} " in last_start(log)
+          and "not using the copy in" in log and "yet: GitHub could not be reached" in log,
+          f"log={log[-300:]!r}")
+    d.close()
+
+    # I9 with the window: the search for a newer copy runs alongside it. When it is too late to
+    #    close the window, the answer given there stands (here Check for updates, which runs),
+    #    and why the copy was not taken is in the log
+    d = update_device(shell, conf="APPS=a.b\n")
+    open(J(d.wd, "server_latest"), "w").write(d.own + "\n")
+    d.ctl("start", "plus", "nowindow")
+    bad = release_copy(d, "Download/x/AYNRAMSCRIPT", change="dropcache_run_plus.sh")
+    tmpbin = tempfile.mkdtemp(prefix="ddi9_")
+    with open(J(tmpbin, "app_process"), "w") as f:      # the window: waits for the search, then answers
+        f.write('#!/bin/sh\nprintf "%s\\n" "$*" >> "$SIMDIR/picker_args"\nsleep 3\n'
+                'head -n 1 "$SIMDIR/picker_answers"; sed -i 1d "$SIMDIR/picker_answers"\n')
+    os.chmod(J(tmpbin, "app_process"), 0o755)
+    open(J(d.wd, "picker_answers"), "w").write("UPDATE\nCANCEL\n")
+    env = dict(d.env, PATH=tmpbin + os.pathsep + d.env["PATH"])
+    r = subprocess.run([d.sh, J(d.wd, "dropcache_ctl.sh"), "start", "plus"], env=env,
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    log = d.f("dropcache_log.txt")
+    args = d.f("picker_args").strip().splitlines()
+    check("I9 window and a newer copy found while it is open: the answer stands, the reason is logged" + sfx,
+          r.returncode == 0 and f"not using the copy in {bad}" in log and any(c.endswith("/releases/latest") for c in curls(d))
+          and len(args) == 2 and "up to date" in args[1],
+          f"rc={r.returncode} args={[a[-60:] for a in args]} curls={curls(d)} log={log[-200:]!r}")
+    shutil.rmtree(tmpbin, ignore_errors=True)
+    d.close()
+
+    # L1 the lock: a start from the start files (lock) on the internal storage. The files get
+    #    444, the folder 555, dropcache.conf is made and stays the user's; how it was is noted
+    d = to_sdcard(Device(shell))
+    open(J(d.low, "dropcache.conf.example"), "w").write("#APPS=x\n")
+    before = {n: oct(os.stat(J(d.low, n)).st_mode & 0o777) for n in os.listdir(d.low)}
+    r = d.ctl("start", "plus", "nowindow", "lock")
+    calls = d.f("lock_calls").splitlines()
+    locked = d.f("dropcache.locked").splitlines()
+    files = sorted(n for n in os.listdir(d.low) if n not in ("dropcache.conf", "dropcache_status.txt"))
+    check("L1 start with lock: every file 444, the folder 555, dropcache.conf made from the example and left to the user" + sfx,
+          r.returncode == 0 and d.pid() and all(f"lock 444 {J(d.low, n)}" in calls for n in files)
+          and f"lock 555 {d.low}" in calls and not any("dropcache.conf " in c + " " and c.startswith("lock") for c in calls)
+          and any(c.startswith("unlock") and c.endswith(" 660 " + J(d.low, "dropcache.conf")) for c in calls)
+          and read(J(d.low, "dropcache.conf")) == "#APPS=x\n" and locked[0].endswith(" " + d.user)
+          and all(oct(os.stat(J(d.low, n)).st_mode & 0o777) == "0o444" for n in files)
+          and "running (pid" in read(J(d.low, "dropcache_status.txt")),
+          f"rc={r.returncode} calls={calls[:4]}... locked={locked[:2]} err={r.stderr.strip()[:80]}")
+
+    # L2 the report says so; a later start by the installed copy keeps the lock
+    d.ctl("report")
+    rep = read(J(d.low, "dropcache_report.txt"))
+    open(J(d.wd, "lock_calls"), "w").close()
+    d.ictl("start", "plus", "nowindow")
+    check("L2 report shows the lock; the installed copy keeps it" + sfx,
+          f"from: {d.user}, locked: {d.user}" in rep and f"lock 555 {d.low}" in d.f("lock_calls"),
+          f"report={[l for l in rep.splitlines() if l.startswith('from:')]} calls={d.f('lock_calls')[:120]!r}")
+
+    # L3 dropcache.conf cannot take the lock off (any app can write that file); "unlock", run
+    #    as root, puts every file back as it was, and a start without lock leaves it open
+    with open(J(d.low, "dropcache.conf"), "a") as f:
+        f.write("LOCK=off\n")
+    d.ictl("start", "plus", "nowindow")
+    still = os.path.exists(J(d.wd, "dropcache.locked")) and oct(os.stat(J(d.low, "dropcache_ctl.sh")).st_mode & 0o777) == "0o444"
+    r = d.ictl("unlock")
+    said = read(J(d.low, "dropcache_status.txt")).split("\n")[1]
+    after = {n: oct(os.stat(J(d.low, n)).st_mode & 0o777) for n in before}
+    d.ictl("start", "plus", "nowindow")
+    check("L3 a line in dropcache.conf does not unlock; unlock does, and the files get their modes back" + sfx,
+          still and r.returncode == 0 and after == before and not os.path.exists(J(d.wd, "dropcache.locked"))
+          and f"unlocked: {d.user}" in said and f"folder unlocked: {d.user}" in d.f("dropcache_log.txt") and d.pid(),
+          f"still={still} said={said!r} before={before} after={after}")
+    d.close()
+
+    # L4 uninstall unlocks, then removes everything in the install dir, the copy of this file too
+    d = to_sdcard(Device(shell))
+    d.ctl("start", "plus", "nowindow", "lock")
+    r = d.ictl("uninstall")
+    left = sorted(f for f in os.listdir(d.wd) if f.startswith("dropcache"))
+    check("L4 uninstall from the installed copy: the folder unlocked, nothing left in the install dir" + sfx,
+          r.returncode == 0 and left == [] and d.pid() is None
+          and oct(os.stat(J(d.low, "dropcache_ctl.sh")).st_mode & 0o777) != "0o444"
+          and "uninstalled" in read(J(d.low, "dropcache_status.txt")),
+          f"left={left} status={read(J(d.low, 'dropcache_status.txt')).splitlines()[1:2]}")
+    d.close()
+
+    # L5 a folder outside the internal storage (an SD card): not locked, it starts anyway
+    d = Device(shell)
+    r = d.ctl("start", "plus", "nowindow", "lock")
+    check("L5 lock asked for, folder not on the internal storage: not locked, started anyway, the log says why" + sfx,
+          r.returncode == 0 and d.pid() and not os.path.exists(J(d.wd, "dropcache.locked"))
+          and "is not on the internal storage" in d.f("dropcache_log.txt"),
+          f"log={d.f('dropcache_log.txt')[-160:]!r}")
+    d.close()
+
+    # L6 an update of a locked folder: the new files written, and locked as well
+    d = update_device(shell)
+    to_sdcard(d)
+    d.ctl("start", "plus", "nowindow", "lock")
+    open(J(d.wd, "lock_calls"), "w").close()
+    r = d.ictl("update")
+    calls = d.f("lock_calls")
+    check("L6 update of a locked folder: new version in the folder, running, its files locked again" + sfx,
+          r.returncode == 0 and f"VERSION={NEW}" in read(J(d.low, "dropcache_body.sh")) and d.pid()
+          and f"lock 444 {J(d.low, 'dropcache_body.sh')}" in calls and os.path.exists(J(d.wd, "dropcache.locked"))
+          and f"updated from {d.own} to {NEW} and started again" in read(J(d.low, "dropcache_status.txt")),
+          f"rc={r.returncode} status={read(J(d.low, 'dropcache_status.txt')).splitlines()[1:2]} calls={calls[:100]!r}")
+    d.close()
+
+
+FIND_CTL = ('sh "$(ls /data/local/tmp/dropcache_ctl.sh 2>/dev/null || '
+            'find /sdcard/ -path \'*/Android\' -prune -o -name dropcache_ctl.sh -exec ls -t {} + 2>/dev/null | head -n 1)"')
 
 
 CURL_STUB = r"""#!/bin/sh
@@ -1997,13 +2249,15 @@ def package_tests():
     for n in launchers:
         lines = read(J(base, n)).splitlines()
         cmds = [l for l in lines if l and not l.startswith("#")]
-        # one command line, well under the 200 characters the runner was seen to handle,
-        # nothing in the comment that a shell could act on, the same search for the folder
-        if (len(cmds) != 1 or max(map(len, lines)) > 160 or any(c in l for l in lines if l.startswith("#") for c in "<>&|;$`")
+        # one command line, under 200 characters (the runner failed at 256), nothing in the
+        # comment that a shell could act on, the installed copy first, else the same search
+        if (len(cmds) != 1 or max(map(len, lines)) >= 200 or any(c in l for l in lines if l.startswith("#") for c in "<>&|;$`")
                 or not cmds[0].startswith(FIND_CTL + " ") or not cmds[0].endswith(" > /dev/null 2>&1 &")):
             bad.append(n)
-    check("P3 launchers: 6 files, each one short command line that calls dropcache_ctl.sh in the background",
-          len(launchers) == 6 and not bad, f"launchers={len(launchers)} bad={bad}")
+    starts = [n for n in launchers if " start" in read(J(base, n))]
+    check("P3 launchers: 6 files, each one short command line that calls dropcache_ctl.sh in the background; the starts lock",
+          len(launchers) == 6 and not bad and sorted(starts) == ["dropcache_run_basic.sh", "dropcache_run_plus.sh"]
+          and all(" lock > /dev/null" in read(J(base, n)) for n in starts), f"launchers={len(launchers)} bad={bad}")
 
     # P8 the release zips: each holds its package in AYNRAMSCRIPT/ and a dropcache_files.txt that
     #    names every file with its sha256, for the update. The repo itself has no such file.
@@ -2049,17 +2303,37 @@ def package_tests():
         folder = J(root, where)
         os.makedirs(folder, exist_ok=True)
         open(J(folder, "dropcache_ctl.sh"), "w").write(stub)
+        os.makedirs(J(root, "tmp"))
         for n in launchers:
             cmd = [l for l in read(J(base, n)).splitlines() if l and not l.startswith("#")][0]
-            cmd = cmd.replace("/sdcard/", root + "/").replace(" &", "")
+            cmd = cmd.replace("/sdcard/", root + "/").replace("/data/local/tmp/", J(root, "tmp") + "/").replace(" &", "")
             subprocess.run(["sh", "-c", cmd], timeout=20)
         called = read(J(folder, "called")).split("\n") if os.path.exists(J(folder, "called")) else []
         args = sorted(c.split("dropcache_ctl.sh ", 1)[1] for c in called if c)
-        if args != sorted(["start plus", "start", "stop", "report", "uninstall", "update"]):
+        if args != sorted(["start plus lock", "start lock", "stop", "report", "uninstall", "update"]):
             wrong.append(f"{where}: {args}")
         shutil.rmtree(root, ignore_errors=True)
-    check("P6 launchers find the newest copy anywhere on the storage outside Android/",
+    check("P6 launchers, nothing installed yet: they find the newest copy anywhere on the storage outside Android/",
           not wrong, f"wrong={wrong}")
+
+    # P9 once installed, the launchers run the installed copy and not any file on the storage,
+    #    even one an app put there with a date in the future
+    root = tempfile.mkdtemp(prefix="ddsd_")
+    os.makedirs(J(root, "tmp"))
+    open(J(root, "tmp", "dropcache_ctl.sh"), "w").write('echo "installed $*" >> "' + J(root, "called") + '"\n')
+    planted = J(root, "Download", "x", "AYNRAMSCRIPT")
+    os.makedirs(planted)
+    open(J(planted, "dropcache_ctl.sh"), "w").write('echo "planted $*" >> "' + J(root, "called") + '"\n')
+    os.utime(J(planted, "dropcache_ctl.sh"), (4102444800, 4102444800))     # 2100
+    for n in launchers:
+        cmd = [l for l in read(J(base, n)).splitlines() if l and not l.startswith("#")][0]
+        cmd = cmd.replace("/sdcard/", root + "/").replace("/data/local/tmp/", J(root, "tmp") + "/").replace(" &", "")
+        subprocess.run(["sh", "-c", cmd], timeout=20)
+    ran = sorted(read(J(root, "called")).splitlines())
+    check("P9 launchers, installed: the installed copy runs, a planted newer file on the storage does not",
+          ran == sorted(["installed start plus lock", "installed start lock", "installed stop", "installed report",
+                         "installed uninstall", "installed update"]), f"ran={ran}")
+    shutil.rmtree(root, ignore_errors=True)
 
     # P7 no copy of the folder on the storage at all (only the picked file was copied, or the
     # folder sits on the SD card): the launcher runs nothing. It must not fall back on whatever
@@ -2070,7 +2344,7 @@ def package_tests():
     open(J(root, "cwd", "a_file"), "w").write('echo "$0 $*" >> "$(dirname "$0")/called"\n')
     for n in launchers:
         cmd = [l for l in read(J(base, n)).splitlines() if l and not l.startswith("#")][0]
-        cmd = cmd.replace("/sdcard/", J(root, "storage") + "/").replace(" &", "")
+        cmd = cmd.replace("/sdcard/", J(root, "storage") + "/").replace("/data/local/tmp/", J(root, "cwd") + "/none/").replace(" &", "")
         subprocess.run(["sh", "-c", f'cd "{J(root, "cwd")}" && {cmd}'], timeout=20)
     ran = read(J(root, "cwd", "called"))
     check("P7 launchers with no copy on the storage: nothing is run", not ran, f"ran={ran!r}")
@@ -2090,7 +2364,7 @@ def main():
     ap.add_argument("--only", choices=("loop", "pace", "limits", "lmkd", "settings", "control", "packages"), help="one group of tests")
     a = ap.parse_args()
     groups = {"loop": loop_tests, "pace": pace_tests, "limits": limits_tests, "lmkd": lmkd_tests,
-              "settings": settings_tests, "control": lambda sh: (control_tests(sh), update_tests(sh))}
+              "settings": settings_tests, "control": lambda sh: (control_tests(sh), update_tests(sh), install_tests(sh))}
     # the loop and pace tests are written in the 16 GB numbers, which is what the 16gb and
     # auto packages use on the simulated 16 GB device; limits_tests covers every package
     sixteen_only = ("loop", "pace", "lmkd")

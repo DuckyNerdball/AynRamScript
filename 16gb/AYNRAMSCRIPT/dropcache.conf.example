@@ -1,8 +1,12 @@
 # Optional settings. The menu that opens when you start the script writes APPS and
-# AUTOSTART into dropcache.conf for you. For the others: copy this file to "dropcache.conf"
-# in the same folder (if the menu has not made it yet), remove the # in front of the line
-# you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
-# Delete dropcache.conf to go back to the defaults.
+# AUTOSTART into dropcache.conf for you. The first start makes that file in this folder, as a
+# copy of this one. For the other settings, open dropcache.conf, remove the # in front of
+# the line you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
+# Put the # back, or take the line out, to go back to the default.
+#
+# While the script is installed, this folder is locked, so that no app can change the files
+# that run as root. Nothing in it can be changed, added or deleted, except this settings
+# file, dropcache.conf. dropcache_uninstall.sh unlocks the folder again.
 
 # Apps to watch, by package name, separated by commas. The script only acts while one of
 # them is open. The default is DroidDeck, the only one tested. The second name below
