@@ -19,6 +19,8 @@ It does not change any Android or kernel setting. After a reboot it is just not 
 
 > Unofficial. Not affiliated with AYN or Retroid. Only download it from this repository's [Releases](https://github.com/asa07-salihg/AynRamScript/releases).
 
+https://github.com/user-attachments/assets/876f9c00-eb95-419f-9734-b940500366cb
+
 ## Which package
 
 | Package | For | Limits | Tested |
@@ -71,7 +73,8 @@ To hear about new versions, [Obtainium](https://github.com/ImranR98/Obtainium) c
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%221475578462%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fasa07-salihg%2FAynRamScript%22%2C%22author%22%3A%22asa07-salihg%22%2C%22name%22%3A%22AynRamScript%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22github-creds%5C%22%3A%5C%22%5C%22%2C%5C%22GHReqPrefix%5C%22%3A%5C%22%5C%22%2C%5C%22trackOnly%5C%22%3Atrue%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22AynRamScript%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22RAM%20script%20for%20AYN%20and%20Retroid%20handhelds%2C%20run%20with%20Run%20script%20as%20Root%5C%22%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%7D%22%2C%22categories%22%3A%5B%22Track%20Only%22%5D%2C%22allowIdChange%22%3Afalse%2C%22overrideSource%22%3A%22GitHub%22%7D"><img alt="Track it with Obtainium" height="80" src="https://github.com/user-attachments/assets/713d71c5-3dec-4ec4-a3f2-8d28d025a9c6"/></a>
 </p>
 
-## Which file does what
+<details>
+<summary><b>Which file does what</b></summary>
 
 Everything works the same way: open **Run script as Root**, pick one file from `Download/AYNRAMSCRIPT`, done. Each file does one thing and writes the result to `dropcache_status.txt` in the same folder.
 
@@ -95,7 +98,10 @@ Everything works the same way: open **Run script as Root**, pick one file from `
 - From 9.4, a start from these files locks the folder. Its files and the folder then belong to root and can only be read, so no app can change, add or delete anything in it. `dropcache.conf` stays open for you to edit. `dropcache_uninstall.sh` unlocks the folder again. Why, and what the lock can't cover, is under Risks and limits below.
 - `dropcache_body.sh`, `dropcache_ctl.sh`, `dropcache_tuning.sh` and `dropcache_picker.dex` are the script itself. Do not pick those.
 
-## What it does
+</details>
+
+<details>
+<summary><a name="what-it-does"></a><b>What it does</b></summary>
 
 This is what happens when a heavy game gets closed while loading, as far as the logs and the source of Android's low memory killer show (the notes are in [`research/`](research/)):
 
@@ -114,7 +120,10 @@ The script can't do anything about the two in the middle, so it works on the fir
 
 The rest of the time it sleeps and checks every 30 seconds whether one of the apps has been opened.
 
-## What has been tested
+</details>
+
+<details>
+<summary><b>What has been tested</b></summary>
 
 I test every version on my own AYN Thor Max (16 GB, Android 13, firmware `Thor_V1.0.0.492` since 9.2, `Thor_V1.0.0.377` before). The longest logged session there was about three hours of UNBEATABLE through DroidDeck with plus on (in the Movable zone, as up to 8.1), and Android did not close it once. Without the script the same game kept getting closed on loading screens. Installing, restarting, stopping, the report, autostart across a reboot, the menu and the notification were checked on that device too. So were the lock, the installed copy and the check of other copies in 9.4, with a test app that asks for no permission.
 
@@ -129,6 +138,8 @@ Many people have downloaded and used it since the first release, and their repor
 <p align="center"><img src="research/charts/restore_v83.svg" alt="After DroidDeck was closed 22 of the 24 blocks went back to Movable, where the driver can park them again; with 8.2 only 1.38 GB was in Movable" width="100%"></p>
 
 Retroid handhelds have the same Run script as Root option (Settings → Handheld Settings → Advanced), for example the Pocket 5, Pocket Flip 2 and Pocket 6. The script should start there too, but nobody has tried it yet: parked RAM (plus) and autostart may not exist on that firmware, and whether the limits fit is something only a report from such a device can tell. If you try it, please run `dropcache_report.sh` and attach `dropcache_report.txt` to an [issue](https://github.com/asa07-salihg/AynRamScript/issues), even if everything works.
+
+</details>
 
 <details>
 <summary><b>Status and log</b></summary>
