@@ -466,3 +466,11 @@ date in 2036. Uninstall put the folder back as it was.
 Two things stay open. Before anything is installed, the start files still pick the newest copy
 on the storage. And a folder that is not locked (after uninstall, on an SD card, started by
 another app without `lock`) can be changed. The lock was only tried on the Thor.
+
+A day later the same test app, still with no permission, asked the firmware's root service
+(`PServerBinder`, which other apps on the Thor use to run commands as root) to run
+`id`. It answered `uid=0(root) gid=0(root) groups=0(root) context=u:r:pservice:s0`. So on the
+Thor any app can run any command as root without asking, and does not need this script's
+files for it. The lock and the installed copy still keep the script's own files from being
+changed through the storage, but on the Thor they are not a wall against an app that means
+harm. No script can be.

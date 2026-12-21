@@ -59,3 +59,8 @@ only VERSION=99.0, ctl dated 2036), then dropcache_run_plus.sh, Wi-Fi on:
 dropcache_uninstall.sh: folder back to 10109 1023 drwxrws---, every file -rw-rw---- 10109
 1023 (the report written while locked too), nothing of the script left in /data/local/tmp
 adb push of README.txt into the locked folder: "remote couldn't create file: Permission denied"
+
+== 2026-12-21, the firmware's root service
+The test app (no permission, dumpsys showed none granted), --ez binder true:
+ServiceManager.getService("PServerBinder"), transaction 0 with ["id; cat /proc/self/attr/current", "1"]
+  binder: transact true, reply: uid=0(root) gid=0(root) groups=0(root) context=u:r:pservice:s0

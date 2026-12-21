@@ -23,6 +23,7 @@ import java.io.RandomAccessFile;
 //   --es replace <file>      a throwaway copy only: delete it and make it again
 //   --es renamedir <folder>  a throwaway folder only: rename it and back
 //   --es add <folder>        put a new small file into the folder
+//   --ez binder true         ask the firmware's root service to run "id" (changes nothing)
 //   --ez clean true          remove what this app put into MediaStore
 public class Main extends Activity {
     static final String TAG = "AynRamProbe";
@@ -37,6 +38,7 @@ public class Main extends Activity {
         String replace = getIntent().getStringExtra("replace");
         String renamedir = getIntent().getStringExtra("renamedir");
         String add = getIntent().getStringExtra("add");
+        boolean binder = getIntent().getBooleanExtra("binder", false);
         if (getIntent().getBooleanExtra("clean", false)) clean();
         else if (target != null) target(target);
         else if (real != null) real(real);
@@ -44,6 +46,7 @@ public class Main extends Activity {
         else if (replace != null) replace(replace);
         else if (renamedir != null) renameDir(renamedir);
         else if (add != null) add(add);
+        else if (binder) binder();
         else probe("Download/aynram_probe/");
         Log.i(TAG, "done");
         finish();
@@ -135,6 +138,26 @@ public class Main extends Activity {
     void add(String folder) {
         write("file api new in " + folder, new File(folder, "aynram_probe_add.sh"), false);
         insert(rel(folder), "aynram_probe_add2.sh", "application/x-sh");
+    }
+
+    // Can this app, with no permission, have the firmware's root service (PServerBinder, the
+    // one other apps use for root on the Thor) run a command? Only "id" and the SELinux
+    // context are asked for, which change nothing.
+    void binder() {
+        try {
+            Class<?> sm = Class.forName("android.os.ServiceManager");
+            android.os.IBinder b = (android.os.IBinder) sm.getMethod("getService", String.class).invoke(null, "PServerBinder");
+            if (b == null) { Log.i(TAG, "binder: PServerBinder not found"); return; }
+            android.os.Parcel data = android.os.Parcel.obtain(), reply = android.os.Parcel.obtain();
+            try {
+                data.writeStringArray(new String[]{"id; cat /proc/self/attr/current", "1"});
+                boolean ok = b.transact(0, data, reply, 0);
+                byte[] out = reply.createByteArray();
+                Log.i(TAG, "binder: transact " + ok + ", reply: " + (out == null ? "null" : new String(out, "UTF-8").trim()));
+            } finally { data.recycle(); reply.recycle(); }
+        } catch (Throwable e) {
+            Log.i(TAG, "binder: FAILED " + e);
+        }
     }
 
     void insert(String rel, String name, String mime) {
