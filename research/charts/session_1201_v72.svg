@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 452" role="img" aria-label="AYN Thor Max 16 GB, 1 December, version 7.2 with plus. Memory in use and file cache over time, 38 cache drops.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 426" role="img" aria-label="AYN Thor Max 16 GB, 1 December, version 7.2 with plus. Memory in use and file cache over time, 38 cache drops.">
 <metadata>Author: asa07-salihg</metadata>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -14,6 +14,7 @@
   .cachefill { fill: #f47230; }
   .ring { stroke: #ffffff; }
   .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
   @media (prefers-color-scheme: dark) {
     .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
     .ink { fill: #efefef; }
@@ -27,98 +28,98 @@
     .cachefill { fill: #e76624; }
     .ring { stroke: #191919; }
     .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
   }
 </style>
-<rect class="bg" x="0.5" y="0.5" width="999" height="451" rx="10"/>
+<rect class="bg" x="0.5" y="0.5" width="999" height="425" rx="10"/>
 <text class="ink" x="32.0" y="42.0" font-size="19" text-anchor="start" font-weight="600">AYN Thor Max 16 GB, 1 December, version 7.2 with plus</text>
-<text class="ink2" x="32.0" y="66.0" font-size="14" text-anchor="start">About 63 min of play, 38 cache drops, Android closed nothing for low memory.</text>
-<line class="use" x1="32" x2="56" y1="92" y2="92" stroke-width="2" stroke-linecap="round"/>
-<text class="ink" x="64.0" y="96.5" font-size="13" text-anchor="start">in use (neither free nor file cache)</text>
-<line class="cache" x1="318" x2="342" y1="92" y2="92" stroke-width="2" stroke-linecap="round"/>
-<text class="ink" x="350.0" y="96.5" font-size="13" text-anchor="start">file cache</text>
-<line class="tick" x1="452" x2="452" y1="87" y2="97" stroke-width="1"/>
-<text class="ink" x="462.0" y="96.5" font-size="13" text-anchor="start">cache drop</text>
-<line class="tick" x1="566" x2="590" y1="92" y2="92" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text class="ink" x="598.0" y="96.5" font-size="13" text-anchor="start">without the script: closed at about 11 GB</text>
-<line class="grid" x1="70" x2="968" y1="310.0" y2="310.0" stroke-width="1"/>
-<text class="ink2" x="60.0" y="314.5" font-size="13" text-anchor="end">4 GB</text>
-<line class="grid" x1="70" x2="968" y1="248.0" y2="248.0" stroke-width="1"/>
-<text class="ink2" x="60.0" y="252.5" font-size="13" text-anchor="end">8 GB</text>
-<line class="grid" x1="70" x2="968" y1="186.0" y2="186.0" stroke-width="1"/>
-<text class="ink2" x="60.0" y="190.5" font-size="13" text-anchor="end">12 GB</text>
-<text class="ink2" x="60.0" y="376.5" font-size="13" text-anchor="end">0</text>
-<line class="axis" x1="70" x2="968" y1="124" y2="124" stroke-width="1"/>
-<text class="ink2" x="968.0" y="116.0" font-size="12" text-anchor="end">all the RAM in the device, 16.0 GB</text>
-<line class="axis" x1="70" x2="968" y1="372" y2="372" stroke-width="1"/>
-<text class="ink2" x="60.0" y="393.0" font-size="12" text-anchor="end">min</text>
-<line class="axis" x1="70.0" x2="70.0" y1="372" y2="377" stroke-width="1"/>
-<text class="ink2" x="70.0" y="393.0" font-size="13" text-anchor="middle">0</text>
-<line class="axis" x1="266.6" x2="266.6" y1="372" y2="377" stroke-width="1"/>
-<text class="ink2" x="266.6" y="393.0" font-size="13" text-anchor="middle">20</text>
-<line class="axis" x1="463.3" x2="463.3" y1="372" y2="377" stroke-width="1"/>
-<text class="ink2" x="463.3" y="393.0" font-size="13" text-anchor="middle">40</text>
-<line class="axis" x1="659.9" x2="659.9" y1="372" y2="377" stroke-width="1"/>
-<text class="ink2" x="659.9" y="393.0" font-size="13" text-anchor="middle">60</text>
-<line class="axis" x1="856.6" x2="856.6" y1="372" y2="377" stroke-width="1"/>
-<text class="ink2" x="856.6" y="393.0" font-size="13" text-anchor="middle">80</text>
-<text class="ink2" x="60.0" y="418.0" font-size="12" text-anchor="end">drops</text>
-<line class="tick" x1="98.8" x2="98.8" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="102.9" x2="102.9" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="103.4" x2="103.4" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="111.0" x2="111.0" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="160.0" x2="160.0" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="162.6" x2="162.6" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="164.1" x2="164.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="167.0" x2="167.0" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="169.6" x2="169.6" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="175.2" x2="175.2" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="176.2" x2="176.2" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="215.2" x2="215.2" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="255.0" x2="255.0" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="255.5" x2="255.5" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="270.6" x2="270.6" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="275.5" x2="275.5" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="281.1" x2="281.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="289.1" x2="289.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="301.1" x2="301.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="304.0" x2="304.0" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="349.9" x2="349.9" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="350.4" x2="350.4" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="367.7" x2="367.7" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="374.3" x2="374.3" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="377.3" x2="377.3" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="397.1" x2="397.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="422.5" x2="422.5" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="426.1" x2="426.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="426.6" x2="426.6" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="432.1" x2="432.1" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="451.5" x2="451.5" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="834.6" x2="834.6" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="837.7" x2="837.7" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="839.7" x2="839.7" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="843.3" x2="843.3" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="846.2" x2="846.2" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="867.5" x2="867.5" y1="408" y2="420" stroke-width="1"/>
-<line class="tick" x1="889.0" x2="889.0" y1="408" y2="420" stroke-width="1"/>
-<polygon class="usefill" opacity="0.10" points="70.0,372 70.0,274.3 79.8,274.5 89.8,273.3 89.8,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="70.0,276.0 79.8,276.0 89.8,274.4"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="70.0,274.3 79.8,274.5 89.8,273.3"/>
-<polygon class="usefill" opacity="0.10" points="98.8,372 98.8,268.9 98.8,268.3 99.8,261.0 102.9,209.8 102.9,208.9 103.4,189.6 103.4,189.6 109.8,181.7 111.0,176.2 111.0,176.3 119.8,168.6 129.8,168.4 139.6,168.0 139.6,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="98.8,262.8 98.8,347.5 99.8,341.3 102.9,318.3 102.9,344.3 103.4,328.2 103.4,346.7 109.8,335.3 111.0,322.7 111.0,348.7 119.8,347.9 129.8,347.8 139.6,347.2"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="98.8,268.9 98.8,268.3 99.8,261.0 102.9,209.8 102.9,208.9 103.4,189.6 103.4,189.6 109.8,181.7 111.0,176.2 111.0,176.3 119.8,168.6 129.8,168.4 139.6,168.0"/>
-<polygon class="usefill" opacity="0.10" points="158.5,372 158.5,221.8 160.0,211.4 160.0,211.3 162.6,195.8 162.6,195.6 164.1,192.0 164.1,193.1 167.0,178.4 167.0,178.5 168.6,175.7 169.6,174.0 169.6,173.8 175.2,168.2 175.2,168.8 176.2,163.4 176.2,163.4 178.6,163.4 188.6,162.9 198.6,161.6 208.6,161.0 215.2,160.3 215.2,159.5 218.6,158.9 228.6,158.3 238.6,158.7 248.5,158.7 255.0,157.0 255.0,158.9 255.5,154.4 255.5,154.4 258.6,154.0 268.4,153.6 270.6,153.2 270.6,153.2 275.5,152.7 275.5,152.8 278.6,153.0 281.1,152.7 281.1,152.7 288.6,150.2 289.1,150.5 289.1,150.5 298.6,150.6 301.1,163.9 301.1,163.9 304.0,154.6 304.0,154.6 308.6,154.6 318.6,154.3 328.4,154.0 338.4,154.1 348.4,154.0 349.9,152.9 349.9,153.2 350.4,150.6 350.4,150.3 358.4,154.3 367.7,154.1 367.7,153.9 368.2,154.2 374.3,151.2 374.3,151.3 377.3,152.6 377.3,152.7 378.2,152.4 388.2,151.3 397.1,151.6 397.1,151.6 398.2,151.4 398.2,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="158.5,333.6 160.0,321.2 160.0,348.1 162.6,334.9 162.6,349.0 164.1,330.1 164.1,349.1 167.0,336.1 167.0,349.4 168.6,348.3 169.6,337.4 169.6,349.4 175.2,337.1 175.2,350.3 176.2,343.5 176.2,350.4 178.6,350.1 188.6,350.0 198.6,349.5 208.6,349.2 215.2,342.8 215.2,350.0 218.6,348.9 228.6,348.9 238.6,348.7 248.5,348.0 255.0,340.2 255.0,350.1 255.5,346.9 255.5,350.5 258.6,350.0 268.4,349.2 270.6,349.1 270.6,350.0 275.5,348.9 275.5,350.0 278.6,349.3 281.1,348.9 281.1,350.0 288.6,349.0 289.1,348.9 289.1,350.0 298.6,349.4 301.1,336.1 301.1,351.2 304.0,345.8 304.0,351.1 308.6,350.8 318.6,350.8 328.4,350.8 338.4,350.8 348.4,350.8 349.9,348.3 349.9,350.6 350.4,349.2 350.4,350.6 358.4,349.9 367.7,348.2 367.7,351.1 368.2,350.8 374.3,349.8 374.3,351.0 377.3,347.4 377.3,351.0 378.2,350.7 388.2,350.7 397.1,350.1 397.1,351.0 398.2,350.8"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="158.5,221.8 160.0,211.4 160.0,211.3 162.6,195.8 162.6,195.6 164.1,192.0 164.1,193.1 167.0,178.4 167.0,178.5 168.6,175.7 169.6,174.0 169.6,173.8 175.2,168.2 175.2,168.8 176.2,163.4 176.2,163.4 178.6,163.4 188.6,162.9 198.6,161.6 208.6,161.0 215.2,160.3 215.2,159.5 218.6,158.9 228.6,158.3 238.6,158.7 248.5,158.7 255.0,157.0 255.0,158.9 255.5,154.4 255.5,154.4 258.6,154.0 268.4,153.6 270.6,153.2 270.6,153.2 275.5,152.7 275.5,152.8 278.6,153.0 281.1,152.7 281.1,152.7 288.6,150.2 289.1,150.5 289.1,150.5 298.6,150.6 301.1,163.9 301.1,163.9 304.0,154.6 304.0,154.6 308.6,154.6 318.6,154.3 328.4,154.0 338.4,154.1 348.4,154.0 349.9,152.9 349.9,153.2 350.4,150.6 350.4,150.3 358.4,154.3 367.7,154.1 367.7,153.9 368.2,154.2 374.3,151.2 374.3,151.3 377.3,152.6 377.3,152.7 378.2,152.4 388.2,151.3 397.1,151.6 397.1,151.6 398.2,151.4"/>
-<polygon class="usefill" opacity="0.10" points="412.5,372 412.5,233.8 422.5,210.5 422.5,210.5 422.5,211.1 426.1,193.6 426.1,193.5 426.6,181.2 426.6,181.1 432.1,175.9 432.1,175.9 432.6,175.4 442.5,172.8 451.5,171.7 451.5,171.3 452.5,171.3 462.5,171.2 472.3,171.1 482.1,170.7 492.1,170.7 502.0,170.5 512.0,170.6 512.0,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="412.5,347.9 422.5,323.4 422.5,323.4 422.5,353.0 426.1,333.7 426.1,351.2 426.6,333.4 426.6,352.3 432.1,339.6 432.1,352.5 432.6,352.2 442.5,350.1 451.5,339.6 451.5,352.3 452.5,352.1 462.5,352.1 472.3,352.0 482.1,351.1 492.1,350.6 502.0,350.3 512.0,350.3"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="412.5,233.8 422.5,210.5 422.5,210.5 422.5,211.1 426.1,193.6 426.1,193.5 426.6,181.2 426.6,181.1 432.1,175.9 432.1,175.9 432.6,175.4 442.5,172.8 451.5,171.7 451.5,171.3 452.5,171.3 462.5,171.2 472.3,171.1 482.1,170.7 492.1,170.7 502.0,170.5 512.0,170.6"/>
-<polygon class="usefill" opacity="0.10" points="765.0,372 765.0,233.3 774.8,234.0 774.8,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="765.0,324.2 774.8,324.2"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="765.0,233.3 774.8,234.0"/>
-<polygon class="usefill" opacity="0.10" points="789.5,372 789.5,222.4 799.4,232.9 809.4,229.8 819.2,232.0 829.0,217.4 834.6,223.0 834.6,221.5 837.7,198.6 837.7,196.7 839.2,192.1 839.7,189.1 839.7,187.7 843.3,172.9 843.3,172.7 846.2,172.7 846.2,172.6 849.2,171.4 859.2,171.6 867.5,167.0 867.5,166.7 869.2,166.4 879.0,165.8 888.9,162.5 889.0,162.5 889.0,162.5 898.8,162.5 908.7,161.9 918.7,163.0 928.5,162.7 938.3,161.8 948.2,161.8 958.2,162.7 968.0,162.3 968.0,372"/>
-<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="789.5,324.3 799.4,324.4 809.4,324.1 819.2,324.1 829.0,323.0 834.6,312.5 834.6,349.5 837.7,335.0 837.7,350.9 839.2,342.6 839.7,325.4 839.7,348.6 843.3,339.4 843.3,350.6 846.2,339.4 846.2,350.7 849.2,349.9 859.2,349.9 867.5,338.0 867.5,350.4 869.2,350.1 879.0,350.0 888.9,346.4 889.0,346.4 889.0,348.4 898.8,347.8 908.7,347.7 918.7,347.6 928.5,347.6 938.3,347.5 948.2,347.5 958.2,347.5 968.0,347.4"/>
-<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="789.5,222.4 799.4,232.9 809.4,229.8 819.2,232.0 829.0,217.4 834.6,223.0 834.6,221.5 837.7,198.6 837.7,196.7 839.2,192.1 839.7,189.1 839.7,187.7 843.3,172.9 843.3,172.7 846.2,172.7 846.2,172.6 849.2,171.4 859.2,171.6 867.5,167.0 867.5,166.7 869.2,166.4 879.0,165.8 888.9,162.5 889.0,162.5 889.0,162.5 898.8,162.5 908.7,161.9 918.7,163.0 928.5,162.7 938.3,161.8 948.2,161.8 958.2,162.7 968.0,162.3"/>
-<line class="tick" x1="70" x2="968" y1="201.5" y2="201.5" stroke-width="1.5" stroke-dasharray="6 5"/>
-<circle class="usefill ring" cx="288.6" cy="150.2" r="5" stroke-width="2"/>
-<text class="ink" x="300.6" y="177.2" font-size="13" text-anchor="start" font-weight="600">highest: 14.3 GB</text>
+<line class="use" x1="32" x2="56" y1="66" y2="66" stroke-width="2" stroke-linecap="round"/>
+<text class="ink" x="64.0" y="70.5" font-size="13" text-anchor="start">in use (neither free nor file cache)</text>
+<line class="cache" x1="318" x2="342" y1="66" y2="66" stroke-width="2" stroke-linecap="round"/>
+<text class="ink" x="350.0" y="70.5" font-size="13" text-anchor="start">file cache</text>
+<line class="tick" x1="452" x2="452" y1="61" y2="71" stroke-width="1"/>
+<text class="ink" x="462.0" y="70.5" font-size="13" text-anchor="start">38 drops</text>
+<line class="tick" x1="566" x2="590" y1="66" y2="66" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text class="ink" x="598.0" y="70.5" font-size="13" text-anchor="start">without the script: closed at about 11 GB</text>
+<line class="grid" x1="70" x2="968" y1="284.0" y2="284.0" stroke-width="1"/>
+<text class="ink2" x="60.0" y="288.5" font-size="13" text-anchor="end">4 GB</text>
+<line class="grid" x1="70" x2="968" y1="222.0" y2="222.0" stroke-width="1"/>
+<text class="ink2" x="60.0" y="226.5" font-size="13" text-anchor="end">8 GB</text>
+<line class="grid" x1="70" x2="968" y1="160.0" y2="160.0" stroke-width="1"/>
+<text class="ink2" x="60.0" y="164.5" font-size="13" text-anchor="end">12 GB</text>
+<text class="ink2" x="60.0" y="350.5" font-size="13" text-anchor="end">0</text>
+<line class="axis" x1="70" x2="968" y1="98" y2="98" stroke-width="1"/>
+<text class="ink2" x="968.0" y="90.0" font-size="12" text-anchor="end">all the RAM in the device, 16.0 GB</text>
+<line class="axis" x1="70" x2="968" y1="346" y2="346" stroke-width="1"/>
+<text class="ink2" x="60.0" y="367.0" font-size="12" text-anchor="end">min</text>
+<line class="axis" x1="70.0" x2="70.0" y1="346" y2="351" stroke-width="1"/>
+<text class="ink2" x="70.0" y="367.0" font-size="13" text-anchor="middle">0</text>
+<line class="axis" x1="266.6" x2="266.6" y1="346" y2="351" stroke-width="1"/>
+<text class="ink2" x="266.6" y="367.0" font-size="13" text-anchor="middle">20</text>
+<line class="axis" x1="463.3" x2="463.3" y1="346" y2="351" stroke-width="1"/>
+<text class="ink2" x="463.3" y="367.0" font-size="13" text-anchor="middle">40</text>
+<line class="axis" x1="659.9" x2="659.9" y1="346" y2="351" stroke-width="1"/>
+<text class="ink2" x="659.9" y="367.0" font-size="13" text-anchor="middle">60</text>
+<line class="axis" x1="856.6" x2="856.6" y1="346" y2="351" stroke-width="1"/>
+<text class="ink2" x="856.6" y="367.0" font-size="13" text-anchor="middle">80</text>
+<text class="ink2" x="60.0" y="392.0" font-size="12" text-anchor="end">drops</text>
+<line class="tick" x1="98.8" x2="98.8" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="102.9" x2="102.9" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="103.4" x2="103.4" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="111.0" x2="111.0" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="160.0" x2="160.0" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="162.6" x2="162.6" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="164.1" x2="164.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="167.0" x2="167.0" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="169.6" x2="169.6" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="175.2" x2="175.2" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="176.2" x2="176.2" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="215.2" x2="215.2" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="255.0" x2="255.0" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="255.5" x2="255.5" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="270.6" x2="270.6" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="275.5" x2="275.5" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="281.1" x2="281.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="289.1" x2="289.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="301.1" x2="301.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="304.0" x2="304.0" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="349.9" x2="349.9" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="350.4" x2="350.4" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="367.7" x2="367.7" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="374.3" x2="374.3" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="377.3" x2="377.3" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="397.1" x2="397.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="422.5" x2="422.5" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="426.1" x2="426.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="426.6" x2="426.6" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="432.1" x2="432.1" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="451.5" x2="451.5" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="834.6" x2="834.6" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="837.7" x2="837.7" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="839.7" x2="839.7" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="843.3" x2="843.3" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="846.2" x2="846.2" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="867.5" x2="867.5" y1="382" y2="394" stroke-width="1"/>
+<line class="tick" x1="889.0" x2="889.0" y1="382" y2="394" stroke-width="1"/>
+<polygon class="usefill" opacity="0.10" points="70.0,346 70.0,248.3 79.8,248.5 89.8,247.3 89.8,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="70.0,250.0 79.8,250.0 89.8,248.4"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="70.0,248.3 79.8,248.5 89.8,247.3"/>
+<polygon class="usefill" opacity="0.10" points="98.8,346 98.8,242.9 98.8,242.3 99.8,235.0 102.9,183.8 102.9,182.9 103.4,163.6 103.4,163.6 109.8,155.7 111.0,150.2 111.0,150.3 119.8,142.6 129.8,142.4 139.6,142.0 139.6,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="98.8,236.8 98.8,321.5 99.8,315.3 102.9,292.3 102.9,318.3 103.4,302.2 103.4,320.7 109.8,309.3 111.0,296.7 111.0,322.7 119.8,321.9 129.8,321.8 139.6,321.2"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="98.8,242.9 98.8,242.3 99.8,235.0 102.9,183.8 102.9,182.9 103.4,163.6 103.4,163.6 109.8,155.7 111.0,150.2 111.0,150.3 119.8,142.6 129.8,142.4 139.6,142.0"/>
+<polygon class="usefill" opacity="0.10" points="158.5,346 158.5,195.8 160.0,185.4 160.0,185.3 162.6,169.8 162.6,169.6 164.1,166.0 164.1,167.1 167.0,152.4 167.0,152.5 168.6,149.7 169.6,148.0 169.6,147.8 175.2,142.2 175.2,142.8 176.2,137.4 176.2,137.4 178.6,137.4 188.6,136.9 198.6,135.6 208.6,135.0 215.2,134.3 215.2,133.5 218.6,132.9 228.6,132.3 238.6,132.7 248.5,132.7 255.0,131.0 255.0,132.9 255.5,128.4 255.5,128.4 258.6,128.0 268.4,127.6 270.6,127.2 270.6,127.2 275.5,126.7 275.5,126.8 278.6,127.0 281.1,126.7 281.1,126.7 288.6,124.2 289.1,124.5 289.1,124.5 298.6,124.6 301.1,137.9 301.1,137.9 304.0,128.6 304.0,128.6 308.6,128.6 318.6,128.3 328.4,128.0 338.4,128.1 348.4,128.0 349.9,126.9 349.9,127.2 350.4,124.6 350.4,124.3 358.4,128.3 367.7,128.1 367.7,127.9 368.2,128.2 374.3,125.2 374.3,125.3 377.3,126.6 377.3,126.7 378.2,126.4 388.2,125.3 397.1,125.6 397.1,125.6 398.2,125.4 398.2,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="158.5,307.6 160.0,295.2 160.0,322.1 162.6,308.9 162.6,323.0 164.1,304.1 164.1,323.1 167.0,310.1 167.0,323.4 168.6,322.3 169.6,311.4 169.6,323.4 175.2,311.1 175.2,324.3 176.2,317.5 176.2,324.4 178.6,324.1 188.6,324.0 198.6,323.5 208.6,323.2 215.2,316.8 215.2,324.0 218.6,322.9 228.6,322.9 238.6,322.7 248.5,322.0 255.0,314.2 255.0,324.1 255.5,320.9 255.5,324.5 258.6,324.0 268.4,323.2 270.6,323.1 270.6,324.0 275.5,322.9 275.5,324.0 278.6,323.3 281.1,322.9 281.1,324.0 288.6,323.0 289.1,322.9 289.1,324.0 298.6,323.4 301.1,310.1 301.1,325.2 304.0,319.8 304.0,325.1 308.6,324.8 318.6,324.8 328.4,324.8 338.4,324.8 348.4,324.8 349.9,322.3 349.9,324.6 350.4,323.2 350.4,324.6 358.4,323.9 367.7,322.2 367.7,325.1 368.2,324.8 374.3,323.8 374.3,325.0 377.3,321.4 377.3,325.0 378.2,324.7 388.2,324.7 397.1,324.1 397.1,325.0 398.2,324.8"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="158.5,195.8 160.0,185.4 160.0,185.3 162.6,169.8 162.6,169.6 164.1,166.0 164.1,167.1 167.0,152.4 167.0,152.5 168.6,149.7 169.6,148.0 169.6,147.8 175.2,142.2 175.2,142.8 176.2,137.4 176.2,137.4 178.6,137.4 188.6,136.9 198.6,135.6 208.6,135.0 215.2,134.3 215.2,133.5 218.6,132.9 228.6,132.3 238.6,132.7 248.5,132.7 255.0,131.0 255.0,132.9 255.5,128.4 255.5,128.4 258.6,128.0 268.4,127.6 270.6,127.2 270.6,127.2 275.5,126.7 275.5,126.8 278.6,127.0 281.1,126.7 281.1,126.7 288.6,124.2 289.1,124.5 289.1,124.5 298.6,124.6 301.1,137.9 301.1,137.9 304.0,128.6 304.0,128.6 308.6,128.6 318.6,128.3 328.4,128.0 338.4,128.1 348.4,128.0 349.9,126.9 349.9,127.2 350.4,124.6 350.4,124.3 358.4,128.3 367.7,128.1 367.7,127.9 368.2,128.2 374.3,125.2 374.3,125.3 377.3,126.6 377.3,126.7 378.2,126.4 388.2,125.3 397.1,125.6 397.1,125.6 398.2,125.4"/>
+<polygon class="usefill" opacity="0.10" points="412.5,346 412.5,207.8 422.5,184.5 422.5,184.5 422.5,185.1 426.1,167.6 426.1,167.5 426.6,155.2 426.6,155.1 432.1,149.9 432.1,149.9 432.6,149.4 442.5,146.8 451.5,145.7 451.5,145.3 452.5,145.3 462.5,145.2 472.3,145.1 482.1,144.7 492.1,144.7 502.0,144.5 512.0,144.6 512.0,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="412.5,321.9 422.5,297.4 422.5,297.4 422.5,327.0 426.1,307.7 426.1,325.2 426.6,307.4 426.6,326.3 432.1,313.6 432.1,326.5 432.6,326.2 442.5,324.1 451.5,313.6 451.5,326.3 452.5,326.1 462.5,326.1 472.3,326.0 482.1,325.1 492.1,324.6 502.0,324.3 512.0,324.3"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="412.5,207.8 422.5,184.5 422.5,184.5 422.5,185.1 426.1,167.6 426.1,167.5 426.6,155.2 426.6,155.1 432.1,149.9 432.1,149.9 432.6,149.4 442.5,146.8 451.5,145.7 451.5,145.3 452.5,145.3 462.5,145.2 472.3,145.1 482.1,144.7 492.1,144.7 502.0,144.5 512.0,144.6"/>
+<polygon class="usefill" opacity="0.10" points="765.0,346 765.0,207.3 774.8,208.0 774.8,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="765.0,298.2 774.8,298.2"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="765.0,207.3 774.8,208.0"/>
+<polygon class="usefill" opacity="0.10" points="789.5,346 789.5,196.4 799.4,206.9 809.4,203.8 819.2,206.0 829.0,191.4 834.6,197.0 834.6,195.5 837.7,172.6 837.7,170.7 839.2,166.1 839.7,163.1 839.7,161.7 843.3,146.9 843.3,146.7 846.2,146.7 846.2,146.6 849.2,145.4 859.2,145.6 867.5,141.0 867.5,140.7 869.2,140.4 879.0,139.8 888.9,136.5 889.0,136.5 889.0,136.5 898.8,136.5 908.7,135.9 918.7,137.0 928.5,136.7 938.3,135.8 948.2,135.8 958.2,136.7 968.0,136.3 968.0,346"/>
+<polyline class="cache" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="789.5,298.3 799.4,298.4 809.4,298.1 819.2,298.1 829.0,297.0 834.6,286.5 834.6,323.5 837.7,309.0 837.7,324.9 839.2,316.6 839.7,299.4 839.7,322.6 843.3,313.4 843.3,324.6 846.2,313.4 846.2,324.7 849.2,323.9 859.2,323.9 867.5,312.0 867.5,324.4 869.2,324.1 879.0,324.0 888.9,320.4 889.0,320.4 889.0,322.4 898.8,321.8 908.7,321.7 918.7,321.6 928.5,321.6 938.3,321.5 948.2,321.5 958.2,321.5 968.0,321.4"/>
+<polyline class="use" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="789.5,196.4 799.4,206.9 809.4,203.8 819.2,206.0 829.0,191.4 834.6,197.0 834.6,195.5 837.7,172.6 837.7,170.7 839.2,166.1 839.7,163.1 839.7,161.7 843.3,146.9 843.3,146.7 846.2,146.7 846.2,146.6 849.2,145.4 859.2,145.6 867.5,141.0 867.5,140.7 869.2,140.4 879.0,139.8 888.9,136.5 889.0,136.5 889.0,136.5 898.8,136.5 908.7,135.9 918.7,137.0 928.5,136.7 938.3,135.8 948.2,135.8 958.2,136.7 968.0,136.3"/>
+<line class="tick" x1="70" x2="968" y1="175.5" y2="175.5" stroke-width="1.5" stroke-dasharray="6 5"/>
+<circle class="usefill ring" cx="288.6" cy="124.2" r="5" stroke-width="2"/>
+<text class="ink" x="300.6" y="151.2" font-size="13" text-anchor="start" font-weight="600">highest: 14.3 GB</text>
 </svg>

@@ -4,13 +4,13 @@
 # the line you want, then start again with dropcache_run_plus.sh (or dropcache_run_basic.sh).
 # Put the # back, or take the line out, to go back to the default.
 #
-# While the script is installed, this folder is locked, so that no app can change the files
-# that run as root. Nothing in it can be changed, added or deleted, except this settings
+# While the script is installed, this folder is locked, so that no app can change its files
+# through the storage. Nothing in it can be changed, added or deleted, except this settings
 # file, dropcache.conf. dropcache_uninstall.sh unlocks the folder again.
 
 # Apps to watch, by package name, separated by commas. The script only acts while one of
-# them is open. The default is DroidDeck, the only one tested. The second name below
-# is a made-up example. The menu writes this line for you.
+# them is open. The default is DroidDeck. The second name below is a made-up
+# example. The menu writes this line for you.
 #APPS=com.droiddeck.launcher,com.example.other
 
 # Start by itself after every reboot: on or off. The menu writes this line for you.
@@ -43,6 +43,33 @@
 # Rule "floor": free memory is below FLOOR_MB and at least FLOOR_NEW_MB of new cache is there.
 #FLOOR_MB=384
 #FLOOR_NEW_MB=64
+
+# File cache the script leaves alone while the game runs, in MB. Dropping the last of it frees
+# hardly anything, and in tests Android closed the game sooner without this:
+#KEEP_MB=400
+
+# As soon as your app opens, the script makes room for it: the apps in the background are
+# compressed and the file cache is dropped, before the game asks for its memory and once more when
+# it starts to. The script closes nothing, but Android may close some of them while the game loads.
+# It does this when less than 6 GB is available. Take the # away to switch it off:
+#EARLY_ROOM=off
+
+# Android compresses memory that is not in use, but the space for that is limited, and once it
+# is full it closes the game. When it is half full, the script adds the same space once more, in
+# RAM and not on the storage, and takes it away after the game. Take the # away to switch it off:
+#MORE_ZRAM=off
+
+# When RAM is nearly used up, AYN's low memory killer on the Thor sometimes closes the home screen
+# of the lower screen, and the game right after it. The script has the kernel keep the file cache
+# until that moment has passed, so that this happens less. Take the # away to switch it off, or
+# untick it under Experimental in the menu:
+#HOLD_CACHE=off
+
+# Multi-gen LRU, a newer way for the kernel to find memory that is not in use. The kernel of the
+# Thor and Odin 2 has it but leaves it off. My test games loaded smoother with it, but Android
+# closed one of them early more often, so it is off. It is on only while your app is open.
+# Take the # away to try it, or tick it under Experimental in the menu:
+#MGLRU=on
 
 # Two extras, off unless you switch them on here. They come from real logs but have only
 # been tried in one short session.

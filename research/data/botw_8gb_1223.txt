@@ -1,0 +1,192 @@
+Breath of the Wild in Eden Nightly on a Thor Max cut down to the memory of a Thor Base.
+How it was measured is in FINDINGS.md, section 13. Stall is PSI "full" in seconds. The CPU was capped at 1.0 to 1.1 GHz and
+the GPU at 680 MHz in every run.
+This is the first day, 2026-12-23 from 10:43 to the next morning at 06:00.
+
+before  from the start of the game to the moment it asks for its memory
+burst   the seconds in which it asks for about 4 GB
+load    the loading screens
+still   one minute with nobody touching anything
+total   all four together
+taken   MB taken away after that until Android closed the game
+turn    MB that were available when AYN's low memory killer got to the home screen of the lower screen. With 200 or
+        less it closes that, and the game right after it. - where I did not keep the log of the run
+drops   how often the script dropped the file cache up to the end of the minute
+fps     in that minute. Eden shows each of its 30 frames twice
+adj     oom_score_adj of the game when it was closed. 50 is the early close
+
+Every run that counts is here, the ones that ended badly too. Left out:
+  all runs before 10:43, Link walked for a minute there and ended up somewhere else every time
+  P94_4, M_3 and M_8, a black screen in Eden or seconds missing in the samples. P94_4r, M_3r and M_8r are the repeats
+  P94_2, N_2, N_5, D_3, D_4, D_5, M_5, M_8r, A10_3 and AGE_1, I was reading files from the Thor or testing something on it
+  during the run. M_5 was closed early (2016 MB). From 17:20 on I checked every run for that, not before
+  S101_1 and SN_1, another test, ten minutes of sleep
+  Vadd_1 and Yearly_1, Eden itself crashed or stayed black, and Yshield_1, Zs97_1 and Zs97_2, a second zram by hand together
+  with other trials. Zs97_1 and Zs97_2 were closed early (1504 and 1440 MB)
+
+== The runs of the evening and the night
+
+No script
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+N_1       20:57:43    0.03   3.02  0.51   0.59   4.16   2272   239      0   55.3    0
+N_3       21:37:13    0.03   2.98  0.49   0.49   3.98   2208   411      0   56.9    0
+N_4       21:56:19    0.03   3.18  0.41   0.73   4.34   2208   437      0   56.5    0
+N_6       23:06:13    0.03   2.98  0.43   0.56   3.99   2144   259      0   56.5    0
+N_7       23:39:09    0.03   3.06  0.40   0.62   4.12   2048   414      0   56.7    0
+N_8       00:12:36    0.03   3.20  0.43   0.56   4.21   2240   228      0   56.5    0
+
+9.4
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+P94_1     21:30:52    0.03   2.42  0.23   0.20   2.89   2272   286     18   57.6    0
+P94_3     21:49:59    0.03   2.14  0.23   0.09   2.49   2304   317     15   56.8    0
+P94_4r    22:06:39    0.02   2.26  0.23   0.16   2.68   2112   362     16   56.1    0
+
+9.5 without HOLD_CACHE
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+D_1       20:50:59    0.19   1.75  0.25   0.12   2.32   2944   380     11   56.1    0
+D_2       21:04:07    0.17   1.79  0.21   0.17   2.35   2720   293     10   55.9    0
+D_6       22:32:52    0.15   1.54  0.15   0.13   1.96   1536   191      8   57.5   50
+D_7       22:59:38    0.17   1.13  0.21   0.14   1.65   2848   230      6   57.1    0
+D_8       23:12:29    0.18   1.31  0.22   0.15   1.87   2912   253     13   57.0    0
+D_9       23:32:37    0.14   1.65  0.45   0.31   2.55   2592   330      9   56.0    0
+D_10      23:45:22    0.14   1.66  0.12   0.27   2.22   2816   342     13   56.9    0
+D_11      00:05:59    0.15   1.61  0.18   0.10   2.05   2784   282      8   56.1    0
+D_12      00:18:59    0.14   1.33  0.19   0.06   1.72   1440   178      8   55.8   50
+
+9.5 without HOLD_CACHE, no cache dropped when the app opens (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+C_1       05:34:12    0.17   1.76  0.27   0.29   2.48   1248   118     10   54.9   50
+
+9.5 without HOLD_CACHE, KEEP_MB=800 (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+K_1       05:39:53    0.22   1.66  0.28   0.07   2.23   1376   176      2   57.0   50
+
+Both (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+CK_1      05:52:50    0.17   1.59  0.32   0.07   2.15   3072   372      2   56.3    0
+
+The same with MGLRU=on
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+M_1       22:13:06    0.11   0.91  0.37   0.37   1.78   2944   334     11   56.1    0
+M_2       22:38:58    0.12   0.88  0.17   0.17   1.33   2784   332      7   56.9    0
+M_3r      22:52:46    0.11   0.69  0.23   0.17   1.19   3008   206     15   55.4    0
+M_4       23:19:20    0.11   0.97  0.35   0.21   1.65   3008   407     13   57.0    0
+M_6       23:52:11    0.08   0.67  0.27   0.52   1.54   2976   341     10   55.7    0
+M_7       23:59:06    0.11   0.82  0.10   0.46   1.49   3008   366     12   55.9    0
+
+The same with MGLRU=on and its aging started early
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+AGE_2     18:04:34    0.10   0.72  0.16   0.06   1.08   2880   272      9   57.2    0
+AGE_3     19:18:59    0.07   0.80  0.23   0.52   1.61   2880   342     14   53.4    0
+AGE_4     19:25:50    0.11   1.19  0.35   0.21   1.86   1728   197     10   56.0   50
+
+9.5 without HOLD_CACHE, EARLY_ROOM and MORE_ZRAM
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+A00_1     17:38:39    0.04   2.02  0.31   0.10   2.47   2272   416     10   55.9    0
+A00_2     18:24:47    0.03   2.23  0.13   0.26   2.66   2304   273     13   56.0    0
+A00_3     18:59:35    0.03   2.42  0.14   0.25   2.84   2272   530     15   57.3    0
+A00_4     19:45:00    0.03   1.96  0.29   0.13   2.44   2272   394     18   56.1    0
+
+9.5, only EARLY_ROOM
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+A10_1     17:45:03    0.16   1.88  0.13   0.16   2.33   2240   288      9   57.2    0
+A10_2     18:18:18    0.23   1.51  0.09   0.17   2.00   2144   254      9   56.5    0
+A10_4     19:38:48    0.12   2.19  0.29   0.08   2.67   2304   282      8   55.0    0
+
+9.5, only MORE_ZRAM
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+A01_1     17:51:13    0.04   2.08  0.26   0.48   2.86   2848   439     15   56.0    0
+A01_2     18:11:26    0.04   2.18  0.21   0.36   2.83   2912   323     12   55.9    0
+A01_3     19:12:14    0.03   2.88  0.11   0.25   3.27   2816   319     12   55.9    0
+A01_4     19:32:05    0.04   2.08  0.11   0.17   2.40   2784   368     12   54.3    0
+
+The same on the next morning (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+E_1       05:45:59    0.04   2.26  0.16   0.10   2.56   2912   411     11   57.4    0
+
+== Earlier that day, with versions of 9.5 on the way there
+
+No script
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+T1        10:44:52    0.00   3.99  0.89   0.65   5.55   2432     -      0   54.5    0
+T2        10:51:20    0.04   2.80  0.22   0.55   3.61   2368     -      0   56.7    0
+Ustock_1  11:10:47    0.02   3.14  0.33   0.50   4.00   2400     -      0   55.2    0
+Vstock_1  11:54:11    0.03   3.09  0.42   0.32   3.89   2336     -      0   57.5    0
+Vbg_1     12:00:23    0.03   3.19  0.41   0.45   4.08   2112     -      0   54.6    0
+Xstock_5  13:04:03    0.00   3.62  0.96   0.51   5.09   2176     -      0   53.9    0
+N100_1    14:51:10    0.02   3.01  0.30   0.63   3.98   2144   189      0   56.8   50
+
+9.4
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+W94_1     12:31:46    0.02   2.08  0.24   0.11   2.48   1760     -     17   56.5   50
+W94_2     12:44:50    0.04   2.24  0.22   0.14   2.66   2400     -     16   56.4    0
+
+9.5 on the way, cache dropped down to the last
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+W96_1     12:25:46    0.04   1.28  0.17   0.02   1.51   1568     -     13   57.2   50
+W97_1     12:19:45    0.17   2.18  0.03   0.13   2.50   1344     -     14   54.6   50
+W97_2     12:37:53    0.07   2.05  0.06   0.11   2.29   3136     -     10   56.6    0
+X97_3     13:10:04    0.02   1.55  0.03   0.17   1.77   1952     -     12   56.9   50
+
+9.5 on the way, the last 400 MB of cache left alone
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+K98_1     13:43:34    0.10   1.58  0.18   0.23   2.08   2720     -      8   56.2    0
+K98_2     13:50:17    0.09   1.37  0.17   0.23   1.86   2688     -      8   55.5    0
+K98_3     13:57:03    0.11   1.51  0.16   0.06   1.84   2880     -      9   56.4    0
+K98_4     14:17:07    0.09   1.57  0.14   0.10   1.90   2720     -      9   56.2    0
+F100_1    14:44:28    0.14   1.93  0.18   0.20   2.44   2880   376     12   55.5    0
+F100_2    14:57:29    0.17   1.45  0.35   0.13   2.11   2976   290      8   55.7    0
+H101_1    15:25:29    0.17   1.13  0.20   0.10   1.59   2880   224      9   57.7    0
+H101_2    15:39:19    0.16   1.51  0.06   0.17   1.90   2880   370     10   56.3    0
+
+The same with MGLRU=on
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Klru_1    14:03:52    0.10   0.70  0.67   0.04   1.51   2848     -     15   54.3    0
+Klru_2    14:30:47    0.10   1.22  0.29   0.07   1.67   2880     -      8   57.5    0
+Klru_3    14:37:36    0.09   0.85  0.28   0.30   1.51   3040     -      7   57.1    0
+G101_1    15:19:37    0.09   1.11  0.31   0.31   1.84   1056   168     13   55.8   50
+G101_2    15:32:27    0.09   0.77  0.19   0.04   1.08   2944   325      7   56.9    0
+G101_3    15:46:09    0.09   0.99  0.10   0.43   1.61   2816   211     12   56.4    0
+
+The same with DAMON (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Kdamon_1  14:10:38    0.05   1.37  0.26   0.20   1.88   2880     -     11   54.2    0
+
+== Other ways to use zram or to free memory
+
+No script, zram with lz4 (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Ulz4_1    10:58:05    0.04   2.99  0.37   0.48   3.88   2368     -      0   56.8    0
+
+No script, zram with zstd (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Uzstd_1   11:04:17    0.10   6.04  0.35   0.61   7.12   2592     -      0   56.6    0
+
+No script, 8 GB of zram with lzo-rle (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Ulzo8_1   11:30:28    0.04   3.21  0.37   0.49   4.12   3008     -      0   56.8    0
+
+No script, 8 GB of zram with zstd (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Uzstd8_1  11:23:42    0.15   6.48  0.47   0.66   7.79   3232     -      0   54.0    0
+
+No script, 4 GB with zstd and 4 GB with lzo-rle (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Utwo_1    11:17:01    0.09   6.17  0.50   0.49   7.31   3200     -      0   53.0    0
+
+No script, a second zram added by hand
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Vadd_2    12:06:26    0.03   3.05  0.63   0.56   4.28   3072     -      0   54.9    0
+Wadd_3    12:13:04    0.04   3.31  0.44   0.46   4.26   3040     -      0   55.7    0
+
+No script, memory taken from the game through its memory group (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Vmg_1     11:37:20    0.04   2.45  1.19   0.94   4.63   2304     -      0   56.1    0
+
+The same with a second zram (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Vaddmg_1  11:46:16    0.00   2.61  1.75   1.91   6.28   2752     -      0   52.8    0
+
+No script, the settings of HybridRAM 1.0 with its swap file (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Khyb_1    14:23:50    0.07   2.81  0.35   0.46   3.69   3168     -      0   56.1    0

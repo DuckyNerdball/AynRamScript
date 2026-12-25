@@ -19,10 +19,21 @@ SCRIPT = PACKAGES["16gb"]                  # what research/ simulates by default
 # app?) and waits for the answer.
 HOOKS = {
     "nap": "nap() { printf 'S %s\\n' \"$1\"; read -r _ack; }",
-    "drop": "dropnow() { printf 'D\\n'; read -r _ack; [ \"$_ack\" = ok ]; }",
+    "drop": "dropnow() { echo \"${1:-1}\" >> \"$SIMDIR/drop_args\"; printf 'D\\n'; read -r _ack; [ \"$_ack\" = ok ]; }",
     # freeing before the way back: only counted, so the tests can see that it ran
     "dropall": "dropall() { echo dropall >> \"$SIMDIR/dropall_calls\"; }",
     "shrink": "shrink() { echo shrink >> \"$SIMDIR/dropall_calls\"; [ -n \"$SIMPOOLS_AFTER\" ] && echo \"$SIMPOOLS_AFTER\" > \"$SIMDIR/total_pools_kb\"; }",
+    # swap: the calls are written down, and /proc/swaps is a file that follows them
+    "swap_on": ("swap_on() { echo \"on $1 $2\" >> \"$SIMDIR/swap_calls\"; [ ! -f \"$SIMDIR/swap_fails\" ] || return 1; "
+                "echo \"$1 partition 4194300 0 ${2:--3}\" >> \"$SIMDIR/swaps\"; }"),
+    "swap_off": ("swap_off() { echo \"off $1\" >> \"$SIMDIR/swap_calls\"; grep -v \"^$1 \" \"$SIMDIR/swaps\" > \"$SIMDIR/swaps.new\"; "
+                 "mv \"$SIMDIR/swaps.new\" \"$SIMDIR/swaps\"; }"),
+    # a memory group is emptied: written down, and what it held is gone
+    "empty_group": "empty_group() { echo \"empty ${1#$MEMCG}: $(cat \"$1/cgroup.procs\" 2>/dev/null | tr '\\n' ' ')\" >> \"$SIMDIR/group_calls\"; }",
+    # next to the main loop, so not on the scripted clock: the test plays each step to it, or it runs fast
+    "hold_nap": "hold_nap() { if [ -r \"$SIMDIR/hold_steps\" ]; then _hn=$((_hn + 1)); . \"$SIMDIR/hold_steps\"; else sleep 0.02; fi; }",
+    "killer_log": "killer_log() { until [ -s \"$SIMDIR/killer\" ]; do sleep 0.01; done; echo '--------- beginning of main'; cat \"$SIMDIR/killer\"; rm -f \"$SIMDIR/killer\"; }",
+    "home_app": "home_app() { echo 777; }",
     "stamp": "stamp() { read -r _t < \"$SIMCLOCK\"; echo \"t=$_t\"; }",
     "findapp": "findapp() { printf 'P\\n'; read -r app_pid; apid=$app_pid; app_name=${APPS%% *}; }",
     # the unzip of an update (app_process and the dex on the device): the same rule in Python,
@@ -61,9 +72,21 @@ PATHS = {
     "PERFCONF=": 'PERFCONF="$SIMDIR/perfconfigstore.xml"',
     "MEMSYS=": 'MEMSYS="$SIMSYS"',
     "PKGDIR=": 'PKGDIR="$SIMDIR/data_data"',
+    "LOADF=": 'LOADF="$SIMDIR/loadavg"',
+    "MEMCG=": 'MEMCG="$SIMDIR/memcg"',
+    "SWAPSF=": 'SWAPSF="$SIMDIR/swaps"',
+    "LRUF=": 'LRUF="$SIMDIR/lru_gen"',
+    "SWAPPYF=": 'SWAPPYF="$SIMDIR/swappiness"',
+    "LMKDF=": 'LMKDF="$SIMDIR/lmkd"',
+    "ZCTL=": 'ZCTL="$SIMDIR/zctl"',
+    "ZBLOCK=": 'ZBLOCK="$SIMDIR/zblock"',
+    "ZDEV=": 'ZDEV="$SIMDIR/zdev"',
+    "BOOTIDF=": 'BOOTIDF="$SIMDIR/boot_id"',
     "POOLF=": 'POOLF="$SIMDIR/total_pools_kb"',
+    "POOLF_ION=": 'POOLF_ION="$SIMDIR/total_pools_kb_ion"',
     "MEDIA=": 'MEDIA="$SIMDIR/media0"',
     "SDCARD=": 'SDCARD="$SIMDIR/sdcard"',
+    "EMULATED=": 'EMULATED="$SIMDIR/emulated0"',
 }
 
 

@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import PACKAGES, as_sh, instrument, sim_env
 
 GB = 1048576  # kB
+MB = 1024
 RESULTS = []
 PKG = "16gb"              # the package under test, set by main()
 J = os.path.join
@@ -75,7 +76,7 @@ def read(path):
 
 
 def run(env, length, overrides=None, shell="mksh", actions=None, args=(), conf=None, keep=(),
-        extra_env=None, setup=None):
+        extra_env=None, setup=None, plain=True):
     """Runs the background script against the scripted world 'env' for 'length' seconds of
     scripted time, then asks it to stop. args: its command line; conf: text of
     dropcache.conf; setup(wd): called before the start to prepare files."""
@@ -85,6 +86,14 @@ def run(env, length, overrides=None, shell="mksh", actions=None, args=(), conf=N
     envv = sim_env(wd, shell)
     if extra_env:
         envv.update(extra_env)
+    if plain:                       # tests of one rule: nothing is done at the start, no cache is kept back
+        body = J(wd, "dropcache_body.sh")
+        text = read(body)
+        for a, b in (("\nEARLY_ROOM=on\n", "\nEARLY_ROOM=off\n"), ("\nKEEP_KB=409600 ", "\nKEEP_KB=0 ")):
+            assert text.count(a) == 1, a
+            text = text.replace(a, b)
+        with open(body, "w", newline="\n") as f:
+            f.write(text)
     if conf is not None:
         with open(J(wd, "dropcache.conf"), "w", newline="") as f:
             f.write(conf)
@@ -129,7 +138,7 @@ def run(env, length, overrides=None, shell="mksh", actions=None, args=(), conf=N
                         "        high     1697\n        spanned  262144\n        present  262144\n        managed  262144\n"
                         "        cma      0\n        protection: (0, 0, 0)\n")
         for d in os.listdir(J(wd, "proc")):
-            if (d != env.pid or not env.alive) and not getattr(env, "keep_procdir", False):
+            if (d != env.pid or not env.alive) and d not in getattr(env, "adj", {}) and not getattr(env, "keep_procdir", False):
                 shutil.rmtree(J(wd, "proc", d))
         if env.alive and env.pid and not os.path.isdir(J(wd, "proc", env.pid)):
             os.makedirs(J(wd, "proc", env.pid))
@@ -138,6 +147,16 @@ def run(env, length, overrides=None, shell="mksh", actions=None, args=(), conf=N
             os.makedirs(J(wd, "proc", apid), exist_ok=True)
             with open(J(wd, "proc", apid, "oom_score_adj"), "w") as f:
                 f.write(f"{adj}\n")
+        # env.cmd = {pid: name}: written to /proc/<pid>/cmdline; env.kreclaim adds the two lines
+        for apid, name in getattr(env, "cmd", {}).items():
+            with open(J(wd, "proc", apid, "cmdline"), "w") as f:
+                f.write(name + "\0")
+        if getattr(env, "swap", None):
+            with open(J(wd, "meminfo"), "a") as f:
+                f.write(f"SwapTotal:      {env.swap[0]:>8d} kB\nSwapFree:       {env.swap[1]:>8d} kB\n")
+        if getattr(env, "kreclaim", None):
+            with open(J(wd, "meminfo"), "a") as f:
+                f.write(f"KReclaimable:   {env.kreclaim[0]:>8d} kB\nSReclaimable:   {env.kreclaim[1]:>8d} kB\n")
 
     env.wd = wd
     write()
@@ -221,21 +240,23 @@ def clean(env):
 def loop_tests(shell):
     """The background loop: when it drops, when it does not, and how it starts and stops."""
     sfx = f" ({PKG}, {shell})"
-    # T1 the app never runs for 1 h: no drops, one check per 30 s
+    # T1 the app never runs for 1 h: no drops, one look at the processes per 30 s, and between
+    #    those only the memory is read (idle_nap)
     e = run(Env(alive=False, free=1 * GB // 2, cache=4 * GB), 3600, shell=shell)
     gaps = {d for (_, d) in e.naps}
-    check("T1 idle 1 h: no drops, polls every 30 s" + sfx, not e.drops and gaps == {30.0} and 115 <= len(e.naps) <= 125,
-          f"drops={len(e.drops)} naps={len(e.naps)} gaps={gaps}")
+    check("T1 idle 1 h: no drops, looks for the app every 30 s" + sfx, not e.drops and gaps == {3.0} and 115 <= e.finds <= 125,
+          f"drops={len(e.drops)} finds={e.finds} naps={len(e.naps)} gaps={gaps}")
     check("T1 idle: clean exit, lock removed, no stderr" + sfx, e.exit == 0 and not e.lock_left and not e.stderr.strip(),
           f"exit={e.exit} lock={e.lock_left} err={e.stderr.strip()[:80]}")
     clean(e)
 
-    # T2 the app starts at t=100 -> detected within 30 s, then 3 s polling
+    # T2 the app starts at t=100 -> detected within 30 s. POLL is 5 here, so that a check with
+    #    the app open can be told from an idle one
     e = Env(alive=False)
     e.at(100, lambda s: setattr(s, "alive", True))
-    e = run(e, 200, shell=shell)
-    first3 = next((t for (t, d) in e.naps if d == 3.0), None)
-    check("T2 the app start detected within 30 s" + sfx, first3 is not None and 100 <= first3 <= 130, f"first 3 s poll at t={first3}")
+    e = run(e, 200, shell=shell, overrides={"POLL": 5, "FAST_POLL": 5})
+    first = next((t for (t, d) in e.naps if d == 5.0), None)
+    check("T2 the app start detected within 30 s" + sfx, first is not None and 100 <= first <= 133, f"first check with the app at t={first}")
     clean(e)
 
     # T3 steady low MemFree (0.7 GB) with a trickle of new cache (3 MB/s): only useful drops
@@ -352,9 +373,9 @@ def loop_tests(shell):
     def die_keep_dir(s):
         s.keep_procdir = True; s.alive = False
     e.at(30.0, die_keep_dir)
-    e = run(e, 200, shell=shell)
-    idle = next((t for (t, d) in e.naps if d == 30.0 and t >= 30), None)
-    check("T15 reused pid noticed within ~60 s (back to idle polling)" + sfx, idle is not None and idle <= 30 + 63,
+    e = run(e, 200, shell=shell, overrides={"POLL": 5, "FAST_POLL": 5})
+    idle = next((t for (t, d) in e.naps if d == 3.0 and t >= 30), None)
+    check("T15 reused pid noticed within 20 checks (back to idle polling)" + sfx, idle is not None and idle <= 30 + 20 * 5 + 5,
           f"idle polling from t={idle}")
     clean(e)
 
@@ -706,7 +727,9 @@ def loop_tests(shell):
     check("T31 lock folder without a pid yet (a copy that is just starting): waited for, not taken" + sfx,
           "already running" in e.log and not e.naps and e.exit == 0 and e.lock_left and other.isdigit(),
           f"naps={len(e.naps)} exit={e.exit} lock left={e.lock_left} log={e.log.strip()[-70:]!r}")
-    subprocess.run(["sh", "-c", f"kill {other or 0} 2>/dev/null; pkill -f dropcache_body_standi[n] 2>/dev/null; true"], timeout=20)
+    if other.isdigit():                 # never "kill 0": that would end the tests themselves
+        subprocess.run(["sh", "-c", f"kill {other} 2>/dev/null"], timeout=20)
+    subprocess.run(["sh", "-c", "pkill -f dropcache_body_standi[n] 2>/dev/null; true"], timeout=20)
     clean(e)
 
     # T16 SIGTERM -> exits 0, lock removed
@@ -716,6 +739,340 @@ def loop_tests(shell):
             s.proc.send_signal(signal.SIGTERM)
     e = run(Env(free=3 * GB), 100, shell=shell, actions=term)
     check("T16 SIGTERM: clean exit, lock removed" + sfx, e.exit == 0 and not e.lock_left, f"exit={e.exit} lock={e.lock_left} t={e.t}")
+    clean(e)
+
+
+def lru_tests(shell):
+    """MGLRU: the kernel's newer page reclaim, only while a watched app is open (9.5)."""
+    sfx = f" ({PKG}, {shell})"
+
+    def play(conf, was="0x0000", t=120, close=None):
+        e = Env(free=2 * GB, cache=1 * GB)
+        if close:
+            e.at(close, lambda s: setattr(s, "alive", False))
+        seen = []
+        def setup(wd):
+            if was is not None:
+                open(J(wd, "lru_gen"), "w").write(was + "\n")
+        e.at(30, lambda s: seen.append(read(J(s.wd, "lru_gen")).strip()))
+        run(e, t, shell=shell, conf=conf, setup=setup)
+        e.seen, e.lru = seen, read(J(e.wd, "lru_gen")).strip()
+        return e
+
+    e = play("")
+    check("L1 MGLRU not set: the kernel's setting is not touched" + sfx, e.seen == ["0x0000"] and e.lru == "0x0000" and "MGLRU" not in e.log, f"{e.seen} {e.lru}")
+    clean(e)
+    e = play("MGLRU=on\n", close=60)
+    check("L2 MGLRU=on: on while the app is open, then put back" + sfx,
+          e.seen == ["y"] and e.lru == "0x0000" and e.log.count("MGLRU on") == 1 and e.log.count("MGLRU off") == 1 and not e.stderr.strip(), f"{e.seen} {e.lru} {e.stderr[:80]}")
+    clean(e)
+    e = play("MGLRU=on\n", t=60)
+    check("L3 stopped with the app open: put back too" + sfx, e.seen == ["y"] and e.lru == "0x0000", f"{e.seen} {e.lru}")
+    clean(e)
+    e = play("MGLRU=on\n", was="0x0007", close=60)
+    check("L4 Android has it on already: left alone, also afterwards" + sfx, e.seen == ["0x0007"] and e.lru == "0x0007" and e.log.count("MGLRU") == 1, f"{e.seen} {e.lru}")
+    clean(e)
+    e = play("MGLRU=on\n", was=None)
+    check("L5 a kernel without it: said once, everything else goes on" + sfx,
+          e.log.count("this kernel does not have it") == 1 and not os.path.exists(J(e.wd, "lru_gen")) and e.exit == 0 and not e.stderr.strip(), f"{e.stderr[:80]}")
+    clean(e)
+
+
+def hold_tests(shell):
+    """HOLD_CACHE: the kernel keeps the file cache for some seconds when little RAM is available (9.5)."""
+    sfx = f" ({PKG}, {shell})"
+
+    def step(play, was="100", conf="", lmkd="x com.android.launcher3 x", steps=80, asked=None, moved=None, home="100"):
+        """hold_cache by itself: play(n) -> (available MB, full stall ms in all) at step n. -> what
+        swappiness was at each step, the log, the files left, the nap lengths. asked: the step at which the
+        killer gets to the home screen, moved: at which Android gives the home screen another place"""
+        wd = tempfile.mkdtemp(prefix="ddtest_")
+        os.makedirs(J(wd, "proc", "4242")); os.makedirs(J(wd, "proc", "777")); open(J(wd, "proc", "777", "oom_score_adj"), "w").write(home + "\n")
+        path = instrument(PACKAGES[PKG], wd)
+        text = read(path)
+        assert text.count('main "$@"; exit $?') == 1
+        text = text.replace('main "$@"; exit $?', f'log_bytes=0; . "$TUNEF"; read_config; boot_id=b1; app_pid=4242; hold_pid=; ear_pid=; hold_on; [ -n "$hold_pid" ] && wait "$hold_pid"; exit 0')
+        open(path, "w", newline="\n").write(text)
+        for n in range(steps + 1):
+            av, st = play(n)
+            open(J(wd, f"m{n}"), "w").write(f"MemTotal: 16000000 kB\nMemFree: 60000 kB\nMemAvailable: {int(av * 1024)} kB\nSwapFree: 1 kB\n")
+            open(J(wd, f"p{n}"), "w").write(f"some avg10=0 avg60=0 avg300=0 total=1\nfull avg10=0 avg60=0 avg300=0 total={int(st * 1000)}\n")
+        shutil.copy(J(wd, "m0"), J(wd, "meminfo")); shutil.copy(J(wd, "p0"), J(wd, "psi")); open(J(wd, "clock"), "w").write("1\n")
+        if was is not None:
+            open(J(wd, "swappiness"), "w").write(was + "\n")
+        if lmkd:
+            open(J(wd, "lmkd"), "w").write(lmkd)
+        open(J(wd, "dropcache.conf"), "w").write(conf)
+        open(J(wd, "hold_steps"), "w").write('cat "$SIMDIR/swappiness" >> "$SIMDIR/seen"; echo "$1" >> "$SIMDIR/naps"\n'
+            f'[ $_hn -lt {steps} ] || rm -rf "$SIMDIR/proc/4242"\ncp "$SIMDIR/m$_hn" "$MEMINFO"; cp "$SIMDIR/p$_hn" "$PSIF"\n'
+            + (f'[ $_hn != {asked} ] || {{ echo "kill_one_process(777): taskname=com.android.launcher3,MemAvailable=76800" > "$SIMDIR/k"; mv "$SIMDIR/k" "$SIMDIR/killer"; until [ -s "$ASKEDF" ]; do sleep 0.01; done; }}\n' if asked else "")
+            + (f'[ $_hn != {moved} ] || echo 0 > "$SIMDIR/proc/777/oom_score_adj"\n' if moved else ""))
+        p = subprocess.run([as_sh(shell), path], capture_output=True, text=True, timeout=60, env=sim_env(wd, shell))
+        out = read(J(wd, "seen")).split(), read(J(wd, "dropcache_log.txt")), os.path.exists(J(wd, "dropcache_swappiness")) or os.path.exists(J(wd, "dropcache_asked")), read(J(wd, "naps")).split(), read(J(wd, "swappiness")).strip(), p.stderr
+        shutil.rmtree(wd)
+        return out
+
+    seen, log_, left, naps, end, err = step(lambda n: (400 if n < 10 else 250, 0))
+    check("H1 little RAM is available: held from then on, and put back at the end" + sfx,
+          seen[:10] == ["100"] * 10 and seen[10:] == ["200"] * 70 and end == "100" and not left
+          and set(naps) == {"0.5"} and log_.count("file cache held: available 256000kB") == 1 and not err.strip(), f"{seen} {end} {log_!r} {err[:80]}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, n * 100))
+    check("H2 while everything stalls (the game loads): not held" + sfx, set(seen) == {"100"} and "held" not in log_ and not left, f"{seen}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, 0 if n < 10 else min(n - 9, 10) * 700))
+    check("H3 a stall of three seconds while held: let go until it is calm again" + sfx,
+          seen[3:14] == ["200"] * 11 and seen[14:21] == ["100"] * 7 and set(seen[23:]) == {"200"} and end == "100" and "held 2 times in all" in log_, f"{seen} {end} {log_!r}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, n * 40))
+    check("H3b small stalls that never make three seconds within ten: it stays held" + sfx, set(seen[4:]) == {"200"}, f"{seen}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, 0), asked=20)
+    check("H14 the low memory killer got to the home screen: let go, and a look every 2 seconds from then on" + sfx,
+          seen[3:20] == ["200"] * 17 and seen[20:] == ["100"] * 60 and set(naps[20:]) == {"2"} and "got to the home screen with 300 MB available" in log_
+          and log_.count("got to the home screen") == 1 and end == "100" and not left and not err.strip(), f"{seen} {naps[18:24]} {log_!r} {err[:80]}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, 0), asked=20, moved=40)
+    check("H15 and Android moved the home screen after that: it is held again" + sfx, seen[20:40] == ["100"] * 20 and set(seen[46:]) == {"200"} and end == "100" and not left, f"{seen}")
+    seen, log_, left, naps, end, err = step(lambda n: (3000 if n < 10 else 250, 0))
+    check("H4 much RAM is available: a look every 2 seconds, then every half" + sfx, naps[:10] == ["2"] * 10 and set(naps[10:]) == {"0.5"} and "200" in seen[10:16], f"{naps[:14]} {seen[:20]}")
+    for title, kw, want in (("H5 a killer without that rule: nothing is done", {"lmkd": "x"}, "100"), ("H6 HOLD_CACHE=off", {"conf": "HOLD_CACHE=off\n"}, "100"),
+                            ("H7 Android has 200 already: left alone", {"was": "200"}, "200"), ("H8 a kernel without it", {"was": None}, "")):
+        seen, log_, left, naps, end, err = step(lambda n: (250, 0), **kw)
+        check(title + sfx, set(seen) <= {want} and end == want and "held" not in log_ and "ignored" not in log_ and not left and not err.strip(), f"{seen[:8]} {end} {log_!r} {err[:80]}")
+
+    seen, log_, left, naps, end, err = step(lambda n: (250, 0), home="600")
+    check("H16 the home screen is in the background (one screen): nothing is held" + sfx, set(seen) == {"100"} and "held" not in log_ and not left and not err.strip(), f"{seen[:30]} {log_!r}")
+    seen, log_, left, naps, end, err = step(lambda n: (250, 0), home="600", moved=30)
+    check("H17 it comes to the other screen: held from the next look on" + sfx, seen[:30] == ["100"] * 30 and set(seen[56:]) == {"200"}, f"{seen}")
+    body = read(J(PACKAGES[PKG], "dropcache_body.sh"))
+    check("H13 swappiness is read with cat: with read, Android's shell gets only its first digit from the kernel" + sfx,
+          'cat "$SWAPPYF"' in body and '< "$SWAPPYF"' not in body and "PROCD/sys" not in body, "")
+
+    # with the whole script around it
+    def play(t=120, close=None, was="100", left=None, free=200 * MB, change=None, end=None):
+        e = Env(free=free, cache=0); e.cache_rate = 0; e.adj = {"777": 100}
+        if close:
+            e.at(close, lambda s: setattr(s, "alive", False))
+        seen = []
+        def look(s):
+            time.sleep(0.6); seen.append(read(J(s.wd, "swappiness")).strip())
+            if change: open(J(s.wd, "swappiness"), "w").write(change + "\n")
+            if end: end(s)
+        e.at(30, look)
+        def setup(wd):
+            open(J(wd, "swappiness"), "w").write(was + "\n"); open(J(wd, "lmkd"), "w").write("com.android.launcher3"); open(J(wd, "boot_id"), "w").write("boot-a\n")
+            if left: open(J(wd, "dropcache_swappiness"), "w").write(left + "\n")
+        run(e, t, shell=shell, conf="", setup=setup)
+        time.sleep(0.2)
+        e.got = seen, read(J(e.wd, "swappiness")).strip(), os.path.exists(J(e.wd, "dropcache_swappiness"))
+        return e
+
+    for title, kw in (("H9 the app closes: put back", {"close": 60}), ("H10 stopped with the app open: put back", {"t": 60})):
+        e = play(**kw)
+        check(title + sfx, "file cache held" in e.log and e.got[1:] == ("100", False) and e.exit == 0 and not e.stderr.strip(), f"{e.got} {e.stderr[:80]} {e.log[-200:]!r}")
+        clean(e)
+    for title, left, want in (("H11 a copy was killed while it held: put back at the next start", "boot-a 90", "90"), ("H12 but not after a reboot", "boot-b 90", "200")):
+        e = play(was="200", left=left, free=4 * GB)
+        check(title + sfx, e.got[1:] == (want, False) and not e.stderr.strip(), f"{e.got} {e.stderr[:80]}")
+        clean(e)
+
+
+def zram_tests(shell):
+    """MORE_ZRAM: a second zram once Android's own is half full (9.5)."""
+    sfx = f" ({PKG}, {shell})"
+
+    def kernel(wd, zrams=("zram0",), make=True, prio="32758"):
+        """what the Thor shows: 4 GB, lzo-rle, and a kernel that names the next one 1"""
+        for z in ("zram0", "zram1"):
+            os.makedirs(J(wd, "zblock", z)); os.makedirs(J(wd, "zdev"), exist_ok=True)
+            open(J(wd, "zdev", z), "w").close()
+        open(J(wd, "zblock", "zram0", "size"), "w").write("8388608\n")
+        open(J(wd, "zblock", "zram0", "comp_algorithm"), "w").write("lzo [lzo-rle] lz4 zstd \n")
+        os.makedirs(J(wd, "zctl"))
+        if make:
+            open(J(wd, "zctl", "hot_add"), "w").write("1\n")
+        open(J(wd, "boot_id"), "w").write("boot-a\n")
+        with open(J(wd, "swaps"), "w") as f:
+            f.write("Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n")
+            for z in zrams:
+                f.write(f"{J(wd, 'zdev', z)}                        partition\t4194300\t\t856888\t\t{prio}\n")
+
+    def play(left, t=60, conf="", setup=kernel, avail=None, close=None, **kw):
+        e = Env(free=2 * GB, cache=1 * GB); e.swap = (4194300, left * 1024)
+        if close:
+            e.at(close, lambda s: setattr(s, "alive", False))
+        run(e, t, shell=shell, conf=conf, setup=setup, **kw)
+        e.calls = read(J(e.wd, "swap_calls")).replace(e.wd, "").splitlines()
+        return e
+    on = "on /zdev/zram1 32757"
+
+    e = play(3000)
+    check("Z1 Android's zram is not half full yet: no second one" + sfx, not e.calls and "second zram" not in e.log, f"{e.calls}")
+    clean(e)
+
+    e = play(1500, 200)
+    z = lambda n: read(J(e.wd, "zblock", "zram1", n)).strip()
+    check("Z2 more than half full: one more, as big, same algorithm, filled after Android's own, once" + sfx,
+          e.calls[:1] == [on] and sum(c.startswith("on") for c in e.calls) == 1 and z("disksize") == "4194304K" and z("comp_algorithm") == "lzo-rle"
+          and "second zram on: 4096 MB (lzo-rle), 1500 of 4095 MB were left" in e.log and not e.stderr.strip(), f"{e.calls} {z('disksize')} {e.stderr[:80]}")
+    clean(e)
+
+    e = play(1500, 200, close=60)
+    check("Z3 the app closes: taken away again" + sfx, e.calls == [on, "off /zdev/zram1"] and "second zram off" in e.log
+          and read(J(e.wd, "zctl", "hot_remove")).strip() == "1" and not os.path.exists(J(e.wd, "dropcache_zram")), f"{e.calls}")
+    clean(e)
+
+    e = play(1500, 60)
+    check("Z4 stopped with the app open: it stays, and the file says which one it is" + sfx,
+          e.calls == [on] and read(J(e.wd, "dropcache_zram")).strip() == "boot-a 1" and "second zram off" not in e.log, f"{e.calls}")
+    clean(e)
+
+    def left_over(boot, used="1000"):
+        def fn(wd):
+            kernel(wd, ("zram0", "zram1"))
+            s_ = read(J(wd, "swaps")).splitlines(); s_[2] = f"{J(wd, 'zdev', 'zram1')} partition 4194300 {used} 32757"
+            open(J(wd, "swaps"), "w").write("\n".join(s_) + "\n")
+            open(J(wd, "dropcache_zram"), "w").write(f"{boot} 1\n")
+        return fn
+    e = play(3000, 200, setup=left_over("boot-a"), close=1)
+    check("Z5 one is left from a copy that was stopped: taken over and taken away" + sfx, e.calls == ["off /zdev/zram1"] and "second zram off" in e.log, f"{e.calls}")
+    clean(e)
+    e = play(1500, 200, setup=left_over("boot-before"), close=60)
+    check("Z6 the file is from before a reboot: that zram is not touched, and with two there already none is added" + sfx,
+          not e.calls and not os.path.exists(J(e.wd, "dropcache_zram")), f"{e.calls}")
+    clean(e)
+    e = play(3000, 200, setup=left_over("boot-a", used="99999999"), close=1)
+    check("Z7 no room to unpack what is in it: it stays for now" + sfx, not e.calls and "second zram off" not in e.log and e.exit == 0, f"{e.calls}")
+    clean(e)
+
+    def fails(wd):
+        kernel(wd); open(J(wd, "swap_fails"), "w").close()
+    for title, kw, said in (("Z8 MORE_ZRAM=off", {"conf": "MORE_ZRAM=off\n"}, None),
+                            ("Z9 the kernel can't make one", {"setup": lambda wd: kernel(wd, make=False)}, "this kernel can't make one"),
+                            ("Z10 Android has no zram", {"setup": lambda wd: kernel(wd, zrams=())}, None),
+                            ("Z11 Android does not accept it", {"setup": fails}, "Android did not accept it")):
+        e = play(1500, 200, **kw)
+        check(title + ": nothing is left behind, said at most once" + sfx, "second zram on" not in e.log and e.log.count("second zram") == (1 if said else 0) and (not said or said in e.log)
+              and not os.path.exists(J(e.wd, "dropcache_zram")) and "ignored" not in e.log and not e.stderr.strip() and e.exit == 0, f"{e.calls} {e.stderr[:80]} {e.log[-120:]!r}")
+        clean(e)
+
+    e = play(1500, 60, setup=lambda wd: kernel(wd, prio="-2"))
+    check("Z12 Android's own has no number of its own (-2): the kernel puts the new one below it by itself" + sfx, e.calls == ["on /zdev/zram1 "], f"{e.calls}")
+    clean(e)
+
+
+def room_tests(shell):
+    """EARLY_ROOM: room is made right as the app opens. KEEP_MB: some cache always stays (9.5)."""
+    sfx = f" ({PKG}, {shell})"
+    adj = {"4242": 0, "700": 905, "701": 250, "702": 100, "703": -800, "704": 700}
+    cmd = {"4242": "com.droiddeck.launcher", "700": "com.a", "701": "com.b", "702": "com.home", "703": "system", "704": "com.droiddeck.launcher:x"}
+
+    def kernel(wd, own=(), v1=True):
+        os.makedirs(J(wd, "memcg"))
+        if v1:
+            open(J(wd, "memcg", "cgroup.procs"), "w").close()
+            # the kernel fills a new group with files, a plain folder does not: made beforehand
+            os.makedirs(J(wd, "memcg", "aynramscript"))
+            for n in ("cgroup.procs", "memory.move_charge_at_immigrate"):
+                open(J(wd, "memcg", "aynramscript", n), "w").close()
+        for p in adj:
+            os.makedirs(J(wd, "proc", p), exist_ok=True)
+            open(J(wd, "proc", p, "cgroup"), "w").write(f"4:memory:{'/apps/uid_1/pid_' + p if p in own else '/'}\n3:cpuset:/top-app\n0::/uid_1/pid_{p}\n")
+
+    def play(free=3 * GB, cache=2 * GB, t=30, conf="", setup=kernel, **kw):
+        e = Env(free=free, cache=cache); e.adj, e.cmd, e.keep_procdir, e.swap = adj, cmd, True, kw.pop("swap", (4194300, 3900000))
+        run(e, t, shell=shell, conf=conf, setup=setup, plain=False, **kw)
+        e.groups = read(J(e.wd, "group_calls")).splitlines(); e.args = read(J(e.wd, "drop_args")).split()
+        return e
+
+    e = play()
+    check("R1 the app opens: the apps in the background are compressed, then cache and pools are dropped once, none is closed" + sfx,
+          len(e.groups) == 1 and e.groups[0].startswith("empty /aynramscript") and e.args == ["3"] and "2 background apps" in e.log
+          and e.log.count("room for the game: free 3145728kB") == 1 and not read(J(e.wd, "kill_calls")) and not e.stderr.strip(), f"{e.groups} {e.args} {e.stderr[:80]} {e.log[-200:]!r}")
+    clean(e)
+    e = play(setup=lambda wd: kernel(wd, own=("700", "701")))
+    check("R2 apps that have a memory group already: that one is emptied" + sfx,
+          sorted(e.groups) == ["empty /apps/uid_1/pid_700: ", "empty /apps/uid_1/pid_701: "] and e.args == ["3"], f"{e.groups}")
+    clean(e)
+    for title, kw, drops in (("R3 much RAM is available: nothing is done", {"free": 5 * GB}, []),
+                             ("R4 EARLY_ROOM=off", {"conf": "EARLY_ROOM=off\n"}, []),
+                             ("R5 a kernel without these groups: only the cache is dropped", {"setup": lambda wd: kernel(wd, v1=False)}, ["3"]),
+                             ("R6 the swap is nearly full: only the cache is dropped", {"swap": (4194300, 300000)}, ["3"])):
+        e = play(**kw)
+        check(title + sfx, not e.groups and e.args == drops and "ignored" not in e.log and not e.stderr.strip() and e.exit == 0, f"{e.groups} {e.args} {e.stderr[:80]}")
+        clean(e)
+
+    def little(s):
+        s.free, s.cache = 60 * 1024, 380 * 1024
+    def more(s):
+        s.free, s.cache = 60 * 1024, 700 * 1024
+    e = play(cache=0, conf="EARLY_ROOM=off\n", actions=little, t=200); n = len(e.args); clean(e)
+    e = play(cache=0, conf="EARLY_ROOM=off\n", actions=more, t=200); m = len(e.args); clean(e)
+    e = play(cache=0, conf="EARLY_ROOM=off\nKEEP_MB=100\n", actions=little, t=200); k = len(e.args); clean(e)
+    check("R7 less than KEEP_MB of cache: it is left alone, however little is free" + sfx, n == 0 and m > 10 and k > 1, f"{n} {m} {k}")
+    e = play(cache=0, conf="EARLY_ROOM=off\n", actions=little, t=200, setup=lambda wd: (kernel(wd), open(J(wd, "total_pools_kb"), "w").write("300000\n")))
+    check("R8 but the graphics pools are emptied, without the cache, once a minute" + sfx, set(e.args) == {"2"} and 3 <= len(e.args) <= 4 and "drop(pools)" in e.log, f"{e.args}")
+    clean(e)
+
+    # the game reads its files, then asks for its memory: free RAM falls by 1 GB within two seconds
+    def world(fall, new, at=60, later=400 * MB):
+        w = Env(free=3 * GB, cache=500 * MB); w.adj, w.cmd, w.keep_procdir, w.swap = adj, cmd, True, (4194300, 3900000)
+        w.at(20, lambda s: setattr(s, "cache", s.cache + new))
+        for t in (at, at + 1): w.at(t, lambda s: setattr(s, "free", s.free - fall / 2))
+        w.at(at + 20, lambda s: setattr(s, "cache", s.cache + new))
+        for t in (at + 40, at + 41): w.at(t, lambda s: setattr(s, "free", s.free - later))
+        return run(w, at + 70, shell=shell, conf="", setup=kernel, plain=False)
+    e = world(1000 * MB, 800 * MB)
+    check("R9 the game starts to ask: what piled up since is dropped once, not again later" + sfx,
+          e.log.count("drop(start)") == 1 and [round(t) for t, _, _ in e.drops][1:2] in ([60], [61], [62], [63]) and not e.stderr.strip(), f"{e.log.count('drop(start)')} {e.drops} {e.stderr[:80]}")
+    check("R10 until then the script looks every second, then as before" + sfx,
+          sum(1 for t, n in e.naps if n == 1.0 and t < 58) >= 40 and not [n for t, n in e.naps if t > 66 and n != 3.0], f"{e.naps[:4]} {e.naps[-4:]}")
+    clean(e)
+    e = world(1000 * MB, 300 * MB); a = e.log.count("drop(start)"); clean(e)
+    e = world(600 * MB, 800 * MB, later=300 * MB); b = e.log.count("drop(start)"); clean(e)
+    e = world(1000 * MB, 800 * MB, at=640); c = e.log.count("drop(start)"); late = [n for t, n in e.naps if t > 625]; clean(e)
+    check("R11 little has piled up, RAM falls slowly, or 10 minutes have passed: no such drop" + sfx, (a, b, c) == (0, 0, 0) and set(late) == {3.0}, f"{a} {b} {c} {late[:4]}")
+    e = play(cache=800 * MB, conf="EARLY_ROOM=off\n", t=40); d = [n for t, n in e.naps if n == 1.0]; clean(e)
+    check("R12 EARLY_ROOM=off: no look every second" + sfx, not d, f"{d[:5]}")
+
+
+def pool_tests(shell):
+    """A drop also empties the graphics pools when they hold much, once a minute at most (9.5)."""
+    sfx = f" ({PKG}, {shell})"
+
+    def refill(s):                      # free memory low and new cache at every look: a drop each time
+        s.free, s.cache = 50 * 1024, 300 * 1024
+    out = {}
+    for name, where, kb in (("big", "total_pools_kb", 300000), ("small", "total_pools_kb", 100000),
+                            ("older kernel", "total_pools_kb_ion", 300000), ("not there", None, 0)):
+        e = run(Env(free=50 * 1024, cache=300 * 1024), 130, shell=shell, conf="FLOOR_NEW_MB=64\n", actions=refill,
+                setup=lambda wd: where and open(J(wd, where), "w").write(f"{kb}\n"))
+        args = read(J(e.wd, "drop_args")).split()
+        out[name] = (args.count("3"), args.count("1"), e.log.count("kB (emptied)"), e.stderr.strip()[:60])
+        clean(e)
+    for name in out:
+        three, one, logged, err = out[name]
+        check(f"G1 graphics pools, {name}: " + ("emptied with a drop, at most once a minute" if name in ("big", "older kernel") else "a plain drop") + sfx,
+              one > 10 and not err and three == logged and (2 <= three <= 3 if name in ("big", "older kernel") else three == 0), f"{out[name]}")
+
+    def full(s):                        # much new cache and hardly any free memory: rule cache as well
+        s.free, s.cache = 250 * 1024, 1500 * 1024
+    e = run(Env(free=250 * 1024, cache=1500 * 1024), 70, shell=shell, actions=full, conf="FLOOR_MB=100\n",
+            setup=lambda wd: open(J(wd, "total_pools_kb"), "w").write("300000\n"))
+    check("G4 rule cache with hardly any free memory: the pools are emptied too" + sfx, "drop(cache)" in e.log and "(emptied)" in e.log, e.log[-160:].strip())
+    clean(e)
+
+    def plenty(s):                      # RAM is not short yet, there is only much new cache
+        s.free, s.cache = 1100 * 1024, 1500 * 1024
+    e = run(Env(free=1100 * 1024, cache=1500 * 1024), 70, shell=shell, actions=plenty,
+            setup=lambda wd: open(J(wd, "total_pools_kb"), "w").write("300000\n"))
+    args = read(J(e.wd, "drop_args")).split()
+    check("G2 graphics pools: left alone by the rule cache, while there is still RAM" + sfx,
+          len(args) > 3 and set(args) == {"1"} and "drop(cache)" in e.log and "emptied" not in e.log, f"{len(args)} drops, {set(args)}")
+    clean(e)
+
+
+    # G3 newer kernels count every pool in /proc/meminfo, the GPU driver's too. That one is used
+    e = Env(free=50 * 1024, cache=300 * 1024); e.kreclaim = (600000, 200000)
+    run(e, 130, shell=shell, conf="FLOOR_NEW_MB=64\n", actions=refill, setup=lambda wd: open(J(wd, "total_pools_kb"), "w").write("1000\n"))
+    check("G3 graphics pools: with KReclaimable in meminfo, all the pools are counted" + sfx,
+          "pools 400000kB (emptied)" in e.log and read(J(e.wd, "drop_args")).split().count("3") in (2, 3), e.log[-200:].strip())
     clean(e)
 
 
@@ -955,7 +1312,7 @@ def settings_tests(shell):
     clean(e)
     e = run(Env(free=3 * GB, alive=False), 70, shell=shell, keep=("findapp",), conf="APPS=app.first,app.second\n",
             extra_env=stub_first(sim_env("x", shell)))
-    check("S3b several apps, none open: idle polling only" + sfx, {d for (_, d) in e.naps} == {30.0} and "started" not in e.log,
+    check("S3b several apps, none open: idle polling only" + sfx, {d for (_, d) in e.naps} == {3.0} and "started" not in e.log,
           f"polls={ {d for (_, d) in e.naps} }")
     clean(e)
 
@@ -979,7 +1336,7 @@ def settings_tests(shell):
             extra_env=stub_first(sim_env("x", shell)), setup=plist([("555", "app.first")]))
     st360 = open(J(e.wd, "sys", "memory360", "state")).read().strip()
     check("S3d only a cached process after a boot: idle polling, no plus, the parked block stays parked" + sfx,
-          {d for (_, d) in e.naps} == {30.0} and "started" not in e.log and st360 == "offline" and not e.stderr.strip(),
+          {d for (_, d) in e.naps} == {3.0} and "started" not in e.log and st360 == "offline" and not e.stderr.strip(),
           f"polls={ {d for (_, d) in e.naps} } state={st360} err={e.stderr.strip()[:60]}")
     clean(e)
 
@@ -1005,6 +1362,30 @@ def settings_tests(shell):
           "app.first:sandboxed_process0:org.x.Service0:0 started (pid 777)" in e.log and "pid 500" not in e.log
           and not e.stderr.strip(), f"log={started(e)} err={e.stderr.strip()[:60]}")
     clean(e)
+
+    # S3i the app opens another process that gets a lower pid (seen with DroidDeck on the Thor):
+    #     the look every 20 checks stays with the process it had, so nothing starts again
+    e = Env(free=3 * GB, pid="777")
+    e.adj = {"500": 0, "777": 0}
+    e.at(30, lambda s: plist([("500", "app.first:g39"), ("777", "app.first")])(s.wd))
+    e = run(e, 200, shell=shell, keep=("findapp",), conf="APPS=app.first\n", extra_env=stub_first(sim_env("x", shell)),
+            setup=plist([("777", "app.first")]))
+    check("S3i another process of the app with a lower pid: the app does not count as started again" + sfx,
+          started(e) and "pid 500" not in e.log and e.log.count("started (pid 777)") == 1 and not e.stderr.strip(),
+          f"log={started(e)} err={e.stderr.strip()[:60]}")
+    clean(e)
+
+    # S3k a game takes much memory in its first seconds: it is found right away, not after the
+    #     30 seconds. Without that the look at the processes stays at 30 seconds
+    def opens(drop):
+        def fn(s):
+            s.alive = True; s.free -= drop
+        e = Env(free=4 * GB, alive=False); e.at(4, fn)
+        return run(e, 14, shell=shell)
+    e, e2 = opens(1 * GB), opens(0)
+    check("S3k a game that fills memory is found within seconds" + sfx, "started (pid" in e.log and "started (pid" not in e2.log and e2.finds <= 2 and not e.stderr.strip(),
+          f"finds={e.finds}/{e2.finds} err={e.stderr.strip()[:60]}")
+    clean(e); clean(e2)
 
     # S3g ps without process names: pidof finds the process named like the app, as up to 9.0
     e = Env(free=3 * GB, pid="777")
@@ -1184,6 +1565,7 @@ def control_tests(shell):
     check("C3 report: state, installed version and package, config, exit-info section and the log are in it" + sfx,
           r.returncode == 0 and f"running (pid {pid2})" in rep and f"installed: VERSION={VERSION} TUNING={PKG}" in rep
           and "last start: basic" in rep and "(none, defaults in use)" in rep and "-- com.droiddeck.launcher" in rep
+          and "== kernel and low memory killer" in rep and "the killer has a rule for the home screen: no" in rep
           and "== log" in rep and f"start v{VERSION}" in rep and "report written" in d.status(),
           f"rc={r.returncode} len={len(rep)} err={r.stderr.strip()[:80]}")
 
@@ -1301,7 +1683,7 @@ def control_tests(shell):
     # folder (the rest of that file stays) and starts the script; Cancel changes nothing.
     tmpbin = tempfile.mkdtemp(prefix="ddap_")
     with open(J(tmpbin, "app_process"), "w") as f:
-        f.write('#!/bin/sh\necho "$*" > "$SIMDIR/picker_arg"\n'
+        f.write('#!/bin/sh\necho "$*" > "$SIMDIR/picker_arg"; echo "$AYNRAM_OPTIONS" > "$SIMDIR/picker_options"\n'
                 'printf "# a note\\n"\n'
                 '[ "$PICKER_ANSWER" = HANG ] && exec sleep 60\n'
                 'printf "%s\\n" "$PICKER_ANSWER"\n')
@@ -1347,6 +1729,35 @@ def control_tests(shell):
     check("C10e nothing ticked: the APPS line goes, so the default applies; restarted" + sfx,
           r.returncode == 0 and "APPS=" not in uconf(d).replace("#APPS=", "") and pid2 and pid2 != pid1
           and "Watching com.droiddeck.launcher, autostart off" in d.status(), f"conf={uconf(d)!r}")
+    d.close()
+
+    # C10x what is behind Experimental in the menu
+    shown = lambda d: d.f("picker_options").strip()
+    d = Device(shell, conf="APPS=a.b\nMORE_ZRAM=off\n#EARLY_ROOM=off\n")
+    r = start(d, "CANCEL")
+    without = shown(d)
+    open(J(d.wd, "lru_gen"), "w").write("0x0000\n")
+    r = start(d, "EXPERIMENTAL EARLY_ROOM=on MORE_ZRAM=off MGLRU=off\nAPPS a.b")
+    check("C10x Experimental: the menu gets the settings as they are, MGLRU only with a kernel that leaves it off; nothing changed, nothing written" + sfx,
+          without == "EARLY_ROOM=on MORE_ZRAM=off" and shown(d) == "EARLY_ROOM=on MORE_ZRAM=off MGLRU=off"
+          and uconf(d) == "MORE_ZRAM=off\n#EARLY_ROOM=off\nAPPS=a.b\n", f"{without!r} {shown(d)!r} conf={uconf(d)!r}")
+    r = start(d, "EXPERIMENTAL EARLY_ROOM=off MORE_ZRAM=on MGLRU=on\nAPPS a.b")
+    changed = uconf(d)
+    r = start(d, "CANCEL")
+    check("C10y Experimental: changes go into dropcache.conf, a default takes the line out, and the menu shows them the next time" + sfx,
+          changed == "EARLY_ROOM=off\nAPPS=a.b\nMGLRU=on\n" and d.f("dropcache.conf") == changed
+          and shown(d) == "EARLY_ROOM=off MORE_ZRAM=on MGLRU=on" and "ignored" not in d.f("dropcache_log.txt"), f"conf={changed!r} {shown(d)!r}")
+    marker = J(d.wd, "marker")
+    r = start(d, f"EXPERIMENTAL EARLY_ROOM=;touch {marker} LOW_MB=1 MGLRU=maybe * MGLRU=off\nAPPS a.b")
+    check("C10z Experimental: only the known settings and on or off are taken" + sfx,
+          uconf(d) == "EARLY_ROOM=off\nAPPS=a.b\n" and not os.path.exists(marker), f"conf={uconf(d)!r}")
+    open(J(d.wd, "lmkd"), "w").write("x com.android.launcher3 x")
+    r = start(d, "EXPERIMENTAL EARLY_ROOM=on MORE_ZRAM=on HOLD_CACHE=off MGLRU=off\nAPPS a.b")
+    first, off = shown(d), uconf(d)
+    r = start(d, "EXPERIMENTAL EARLY_ROOM=on MORE_ZRAM=on HOLD_CACHE=on MGLRU=off\nAPPS a.b")
+    check("C10w Experimental: holding the file cache is shown where the low memory killer has that rule" + sfx,
+          first == "EARLY_ROOM=off MORE_ZRAM=on HOLD_CACHE=on MGLRU=off" and sorted(off.split()) == ["APPS=a.b", "HOLD_CACHE=off"]
+          and shown(d) == "EARLY_ROOM=on MORE_ZRAM=on HOLD_CACHE=off MGLRU=off" and uconf(d) == "APPS=a.b\n", f"{first!r} {off!r} {shown(d)!r} {uconf(d)!r}")
     d.close()
 
     d = Device(shell)
@@ -1940,6 +2351,103 @@ def install_tests(shell):
     shutil.rmtree(tmpbin, ignore_errors=True)
     d.close()
 
+    # I10 GitHub answers with an error once (503): the copy is not held against, and is taken at
+    #     the next start
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    newer = release_copy(d, "Documents/new/AYNRAMSCRIPT")
+    open(J(d.wd, "server_error"), "w").write("503")
+    d.ictl("start", "plus", "nowindow")
+    first = d.f("dropcache_log.txt")
+    os.remove(J(d.wd, "server_error"))
+    d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I10 GitHub answers 503 once: not taken then, taken at the next start" + sfx,
+          f"not using the copy in {newer} yet: GitHub answered with error 503" in first and f"start v{NEW} " not in first
+          and f"took the copy in {newer}" in log and f"start v{NEW} " in last_start(log), f"log={log[-300:]!r}")
+    d.close()
+
+    # I11 the release with one more file in it: refused, and taken once that file is gone
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    newer = release_copy(d, "Documents/new/AYNRAMSCRIPT")
+    extra = J(d.wd, "media0/Documents/new/AYNRAMSCRIPT/notes.txt")
+    open(extra, "w").write("mine\n")
+    d.ictl("start", "plus", "nowindow")
+    first = d.f("dropcache_log.txt")
+    os.remove(extra)
+    d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I11 a file too many in a newer copy: refused, looked at again and taken once it is gone" + sfx,
+          f"not using the copy in {newer}: notes.txt is not part of release {NEW}" in first and "found before" not in log
+          and f"start v{NEW} " in last_start(log), f"log={log[-300:]!r}")
+    d.close()
+
+    # I12 a version GitHub does not have: remembered for the day only
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    newer = release_copy(d, "Documents/new/AYNRAMSCRIPT")
+    server = J(d.wd, "server", NEW)
+    os.rename(server, server + "_later")
+    d.ictl("start", "plus", "nowindow")
+    d.ictl("start", "plus", "nowindow")
+    n = len(curls(d))
+    os.rename(server + "_later", server)
+    rej = J(d.wd, "dropcache.rejected")
+    text = read(rej)
+    open(rej, "w").write(re.sub(r"(?m)^\d{4}-\d\d-\d\d ", "2020-01-01 ", text))      # as if that was long ago
+    d.ictl("start", "plus", "nowindow")
+    log = d.f("dropcache_log.txt")
+    check("I12 a version that is no release yet: asked once a day, taken once it is one" + sfx,
+          n == 1 and f"{NEW} is not a release on GitHub" in log and "found before" in log and re.match(r"\d{4}-\d\d-\d\d ", text)
+          and f"start v{NEW} " in last_start(log), f"asked={n} rejected={text!r} log={log[-200:]!r}")
+    d.close()
+
+    # I13 the installed version does not know one of the files in its folder (9.4 took a newer
+    #     copy and installed only the files it knew): its folder is checked and installed again
+    d = update_device(shell, conf="APPS=a.b\n")
+    d.ctl("start", "plus", "nowindow")
+    newer = release_copy(d, "Documents/new/AYNRAMSCRIPT")
+    d.ictl("start", "plus", "nowindow")
+    os.remove(J(d.wd, "dropcache_picker.dex"))
+    inst = J(d.wd, "dropcache.installed")
+    open(inst, "w").write("".join(l + "\n" for l in read(inst).splitlines() if "dropcache_picker.dex" not in l))
+    d.ictl("start", "plus", "nowindow")
+    check("I13 a file of the script that is in the folder but not installed: checked and installed" + sfx,
+          os.path.exists(J(d.wd, "dropcache_picker.dex")) and "dropcache_picker.dex" in read(inst) and d.pid(),
+          f"installed={read(inst)!r}")
+    d.close()
+
+    # H1 started from inside the folder ("sh dropcache_ctl.sh start"): its full path is kept
+    d = to_sdcard(Device(shell, conf="APPS=a.b\n"))
+    subprocess.run([d.sh, "dropcache_ctl.sh", "start", "plus", "nowindow", "lock"], env=d.env, cwd=d.low,
+                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+    check("H1 started from inside the folder: the folder is kept by its full path, and locked" + sfx,
+          d.f("dropcache.folder").strip() == d.user and d.f("dropcache.locked").splitlines()[0].endswith(" " + d.user) and d.pid(),
+          f"folder={d.f('dropcache.folder')!r} log={d.f('dropcache_log.txt')[-150:]!r}")
+
+    # H2 the same folder by its other name (/storage/emulated/0/...): known as the locked one
+    os.symlink(J(d.wd, "media0"), J(d.wd, "emulated0"))
+    os.remove(J(d.low, "dropcache_status.txt"))
+    subprocess.run([d.sh, J(d.wd, "emulated0", "Download/AYNRAMSCRIPT", "dropcache_ctl.sh"), "report"], env=d.env,
+                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+    rep = read(J(d.low, "dropcache_report.txt"))
+    check("H2 the folder by its /storage/emulated/0 name: known as the locked folder" + sfx,
+          f"from: {d.user}, locked: {d.user}" in rep, f"{[l for l in rep.splitlines() if l.startswith('from:')]}")
+    d.close()
+
+    # L7 a folder whose files are not the installed ones is not locked with them in it
+    d = to_sdcard(Device(shell, conf="APPS=a.b\n"))
+    d.ctl("start", "plus", "nowindow")
+    with open(J(d.low, "dropcache_body.sh"), "a") as f:
+        f.write("echo pwned\n")
+    d.ictl("start", "plus", "nowindow", "lock")
+    log = d.f("dropcache_log.txt")
+    check("L7 changed files in the folder: the installed version runs, the folder is not locked, the log says why" + sfx,
+          d.pid() and not os.path.exists(J(d.wd, "dropcache.locked")) and "folder not locked: its files are not the installed ones" in log
+          and "The installed version runs on." in log, f"log={log[-250:]!r}")
+    d.close()
+
     # L1 the lock: a start from the start files (lock) on the internal storage. The files get
     #    444, the folder 555, dropcache.conf is made and stays the user's; how it was is noted
     d = to_sdcard(Device(shell))
@@ -2028,7 +2536,7 @@ CURL_STUB = r"""#!/bin/sh
 # redirect to $SIMDIR/server_latest, a release zip comes from $SIMDIR/server/<tag>/<zip>.
 head=; out=; url=
 while [ $# -gt 0 ]; do
-  case $1 in -o) out=$2; shift ;; --max-time) shift ;; -*I*) head=1 ;; -*) ;; *) url=$1 ;; esac
+  case $1 in -o) out=$2; shift ;; --max-time) shift ;; -w) code=1; shift ;; -*I*) head=1 ;; -*) ;; *) url=$1 ;; esac
   shift
 done
 echo "$url" >> "$SIMDIR/curl_calls"
@@ -2038,8 +2546,14 @@ if [ -n "$head" ]; then
   exit 0
 fi
 f=$SIMDIR/server/${url##*/releases/download/}
-[ -f "$f" ] || { echo "curl: (22) The requested URL returned error: 404" >&2; exit 22; }
+if [ -f "$SIMDIR/server_error" ]; then       # GitHub is down, or had too many requests
+  [ -n "$code" ] && cat "$SIMDIR/server_error"
+  echo "curl: (22) The requested URL returned an error" >&2; exit 22
+fi
+[ -f "$f" ] || { [ -n "$code" ] && printf 404; echo "curl: (22) The requested URL returned error: 404" >&2; exit 22; }
 cp "$f" "$out"
+[ -n "$code" ] && printf 200
+exit 0
 """
 
 NEW = "99.0"   # the version the update tests release
@@ -2361,10 +2875,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--shell", action="append", help="shell to test with (default: mksh)")
     ap.add_argument("--package", action="append", choices=sorted(PACKAGES), help="default: all")
-    ap.add_argument("--only", choices=("loop", "pace", "limits", "lmkd", "settings", "control", "packages"), help="one group of tests")
+    ap.add_argument("--only", choices=("loop", "pace", "limits", "lmkd", "settings", "pools", "zram", "lru", "hold", "room", "control", "packages"), help="one group of tests")
     a = ap.parse_args()
     groups = {"loop": loop_tests, "pace": pace_tests, "limits": limits_tests, "lmkd": lmkd_tests,
-              "settings": settings_tests, "control": lambda sh: (control_tests(sh), update_tests(sh), install_tests(sh))}
+              "settings": settings_tests, "pools": pool_tests, "zram": zram_tests, "lru": lru_tests, "hold": hold_tests, "room": room_tests, "control": lambda sh: (control_tests(sh), update_tests(sh), install_tests(sh))}
     # the loop and pace tests are written in the 16 GB numbers, which is what the 16gb and
     # auto packages use on the simulated 16 GB device; limits_tests covers every package
     sixteen_only = ("loop", "pace", "lmkd")

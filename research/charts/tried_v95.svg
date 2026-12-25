@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 476" role="img" aria-label="Stall and room of every setting that was tried in Breath of the Wild.">
+<metadata>Author: asa07-salihg</metadata>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .bg { fill: #ffffff; stroke: rgba(11,11,11,0.10); }
+  .ink { fill: #191919; }
+  .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; }
+  .axis { stroke: #c2c2c2; }
+  .tick { stroke: #666666; }
+  .use { stroke: #257de0; }
+  .usefill { fill: #257de0; }
+  .cache { stroke: #f47230; }
+  .cachefill { fill: #f47230; }
+  .ring { stroke: #ffffff; }
+  .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
+    .ink { fill: #efefef; }
+    .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; }
+    .axis { stroke: #474747; }
+    .tick { stroke: #9c9c9c; }
+    .use { stroke: #338ced; }
+    .usefill { fill: #338ced; }
+    .cache { stroke: #e76624; }
+    .cachefill { fill: #e76624; }
+    .ring { stroke: #191919; }
+    .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
+  }
+</style>
+<rect class="bg" x="0.5" y="0.5" width="999" height="475" rx="10"/>
+<text class="ink" x="32.0" y="42.0" font-size="19" text-anchor="start" font-weight="600">What was tried on 8 GB</text>
+<line class="grid" x1="90" x2="950" y1="416.0" y2="416.0" stroke-width="1"/>
+<text class="ink2" x="80.0" y="420.5" font-size="13" text-anchor="end">2000</text>
+<line class="grid" x1="90" x2="950" y1="306.0" y2="306.0" stroke-width="1"/>
+<text class="ink2" x="80.0" y="310.5" font-size="13" text-anchor="end">2500</text>
+<line class="grid" x1="90" x2="950" y1="196.0" y2="196.0" stroke-width="1"/>
+<text class="ink2" x="80.0" y="200.5" font-size="13" text-anchor="end">3000</text>
+<line class="grid" x1="90" x2="950" y1="86.0" y2="86.0" stroke-width="1"/>
+<text class="ink2" x="80.0" y="90.5" font-size="13" text-anchor="end">3500</text>
+<text class="ink" x="90.0" y="72.0" font-size="13" text-anchor="start">MB that could still be taken away, more is better</text>
+<text class="ink2" x="90.0" y="438.0" font-size="13" text-anchor="middle">1 s</text>
+<text class="ink2" x="204.7" y="438.0" font-size="13" text-anchor="middle">2 s</text>
+<text class="ink2" x="319.3" y="438.0" font-size="13" text-anchor="middle">3 s</text>
+<text class="ink2" x="434.0" y="438.0" font-size="13" text-anchor="middle">4 s</text>
+<text class="ink2" x="548.7" y="438.0" font-size="13" text-anchor="middle">5 s</text>
+<text class="ink2" x="663.3" y="438.0" font-size="13" text-anchor="middle">6 s</text>
+<text class="ink2" x="778.0" y="438.0" font-size="13" text-anchor="middle">7 s</text>
+<text class="ink2" x="892.7" y="438.0" font-size="13" text-anchor="middle">8 s</text>
+<text class="ink2" x="950.0" y="460.0" font-size="13" text-anchor="end">stall, less is better</text>
+<line class="axis" x1="90" x2="950" y1="416" y2="416" stroke-width="1"/>
+<circle class="quiet ring" cx="432.7" cy="346.5" r="8" stroke-width="2"/>
+<text class="ink halo" x="446.7" y="351.5" font-size="13" text-anchor="start">No script</text>
+<circle class="quiet ring" cx="295.0" cy="377.3" r="8" stroke-width="2"/>
+<text class="ink halo" x="309.0" y="382.3" font-size="13" text-anchor="start">9.4</text>
+<circle class="usefill ring" cx="205.0" cy="215.4" r="8" stroke-width="2"/>
+<text class="ink halo" x="219.0" y="220.4" font-size="13" text-anchor="start" font-weight="600">9.5 (default)</text>
+<circle class="quiet ring" cx="153.8" cy="208.3" r="8" stroke-width="2"/>
+<text class="ink halo" x="147.8" y="193.3" font-size="13" text-anchor="start">9.5 with MGLRU=on</text>
+<circle class="tick" fill="none" cx="420.2" cy="335.0" r="6" stroke-width="2"/>
+<text class="ink halo" x="408.2" y="340.0" font-size="13" text-anchor="end">zram with lz4</text>
+<circle class="tick" fill="none" cx="791.8" cy="285.8" r="6" stroke-width="2"/>
+<text class="ink halo" x="791.8" y="271.8" font-size="13" text-anchor="middle">zram with zstd</text>
+<circle class="tick" fill="none" cx="447.8" cy="194.2" r="6" stroke-width="2"/>
+<text class="ink halo" x="460.8" y="199.2" font-size="13" text-anchor="start">8 GB of zram</text>
+<circle class="tick" fill="none" cx="868.6" cy="145.0" r="6" stroke-width="2"/>
+<text class="ink halo" x="868.6" y="131.0" font-size="13" text-anchor="middle">8 GB of zram with zstd</text>
+<circle class="tick" fill="none" cx="398.5" cy="159.0" r="6" stroke-width="2"/>
+<text class="ink halo" x="386.5" y="164.0" font-size="13" text-anchor="end">swap file on the storage</text>
+<circle class="quiet ring" cx="361.8" cy="282.2" r="8" stroke-width="2"/>
+<text class="ink halo" x="361.8" y="267.2" font-size="13" text-anchor="middle">swappiness 200</text>
+</svg>

@@ -36,9 +36,10 @@
 
 MEDIA=/data/media/0               # the internal storage itself, faster to search as root
 SDCARD=/sdcard                    # the same storage as apps see it
+EMULATED=/storage/emulated/0      # and its other name
 DIR=/data/local/tmp               # the running copy lives here
 case $0 in */*) HERE=${0%/*} ;; *) HERE=. ;; esac     # the folder this file is in
-case $HERE in "$MEDIA"/*) HERE=$SDCARD/${HERE#"$MEDIA"/} ;; esac   # written to as apps see it
+case $HERE in /*) ;; *) HERE=$(cd "$HERE" 2>/dev/null && pwd) ;; esac   # run from inside it: its full path
 [ "$1" = update ] && [ -n "$AYNRAM_HERE" ] && HERE=$AYNRAM_HERE    # the copy an update runs from
 SELF=$0
 INSTALLED=
@@ -46,6 +47,18 @@ if [ "$0" = "$DIR/dropcache_ctl.sh" ]; then        # the installed copy, and the
   INSTALLED=1; HERE=
   [ -r "$DIR/dropcache.folder" ] && read -r HERE < "$DIR/dropcache.folder"
 fi
+# A folder on the internal storage has three names. It is always kept as /sdcard/..., so that
+# it is known again (the locked folder, for example) whichever name a start came with.
+as_sdcard() {
+  case $1 in
+    "$MEDIA"/*) echo "$SDCARD/${1#"$MEDIA"/}" ;;
+    "$EMULATED"/*) echo "$SDCARD/${1#"$EMULATED"/}" ;;
+    *) echo "$1" ;;
+  esac
+}
+HERE=$(as_sdcard "$HERE")
+LRUF=/sys/kernel/mm/lru_gen/enabled   # the kernel's newer page reclaim (MGLRU)
+LMKDF=/system/bin/lmkd                # Android's low memory killer (HOLD_CACHE)
 BOOTF=/data/boot_start.sh         # AYN's firmware runs this file at boot, if it exists
 umask 022                         # what it writes can be read by apps and over adb
 
@@ -189,9 +202,12 @@ install_files() {
 }
 
 # Are the files of folder $1 that run as root still the ones installed from it? 1 = one of
-# them changed or is gone.
+# them changed or is gone, or there is one that is not installed.
 same_as_installed() {
   [ -s "$INSTF" ] || return 1
+  for file in $CODE; do
+    [ ! -f "$1/$file" ] || grep -q "  $file\$" "$INSTF" || return 1
+  done
   while read -r sum file; do
     [ "$(sha256_of "$1/$file")" = "$sum" ] || return 1
   done < "$INSTF"
@@ -265,7 +281,6 @@ unlock_one() { chown "$2" "$1" && chmod "$3" "$1"; }                    # HOOK:u
 lower_of() {
   case $1 in
     "$SDCARD"/*) echo "$MEDIA/${1#"$SDCARD"/}" ;;
-    /storage/emulated/0/*) echo "$MEDIA/${1#/storage/emulated/0/}" ;;
     *) return 1 ;;
   esac
 }
@@ -275,6 +290,7 @@ folder_locked() {
   lk=; lk_owner=; lk_mode=
   [ -r "$LOCKF" ] || return 1
   read -r lk_owner lk_mode lk < "$LOCKF"
+  lk=$(as_sdcard "$lk")            # 9.4 could note it by another name
   [ -n "$lk" ]
 }
 
@@ -351,7 +367,7 @@ cmd_start() {
   fi
   # The files to start. Run by path, this folder's, copied to $DIR first. The installed copy
   # starts its own files, unless another copy takes over (see "other copies").
-  note=; t_find=$(now_ms); search=
+  note=; t_find=$(now_ms); search=; changed_here=
   if [ -n "$INSTALLED" ]; then
     SRC=$DIR
     if [ ! -r "$BODY" ] || [ ! -r "$DIR/dropcache_tuning.sh" ]; then
@@ -389,8 +405,12 @@ cmd_start() {
   [ -n "$note" ] && log "$note"
   [ -z "$AYNRAM_MSG" ] && AYNRAM_MSG=$note
   # The lock. The start files ask for it, and it stays on (with any new files) until
-  # uninstall or unlock.
-  if [ -n "$lockit" ] || { folder_locked && [ "$lk" = "$HERE" ]; }; then
+  # uninstall or unlock. A folder with files in it that are not the installed ones is not
+  # locked, so that a clean copy can be unpacked over them.
+  if [ -n "$changed_here" ]; then
+    [ -z "$lockit" ] || { folder_locked && [ "$lk" = "$HERE" ]; } ||
+      log "folder not locked: its files are not the installed ones. Unpack the zip there again."
+  elif [ -n "$lockit" ] || { folder_locked && [ "$lk" = "$HERE" ]; }; then
     lock_folder
   fi
   t_find=$(( $(now_ms) - t_find ))
@@ -628,6 +648,16 @@ cmd_report() {
     echo "-- vendor lmkd settings"
     grep -o 'Name="ro\.lmk\.[a-z_]*" *Value="[^"]*"' /vendor/etc/perf/perfconfigstore.xml 2>&1
     echo
+    echo "== kernel and low memory killer"
+    echo "kernel: $(uname -r)"
+    echo "swappiness: $(cat /proc/sys/vm/swappiness 2>/dev/null)"
+    echo "Multi-gen LRU: $(cat "$LRUF" 2>/dev/null || echo "not in this kernel")"
+    if grep -q com.android.launcher3 "$LMKDF" 2>/dev/null; then echo "the killer has a rule for the home screen: yes"; else echo "the killer has a rule for the home screen: no"; fi
+    home=$(pidof com.android.launcher3 2>/dev/null); home=${home%% *}
+    echo "home screen: oom_score_adj $(cat "/proc/${home:-none}/oom_score_adj" 2>/dev/null || echo "not running")"
+    echo "screens: $(dumpsys display 2>/dev/null | grep -c '^  Display [0-9]*:')"
+    if [ -w /dev/memcg/cgroup.procs ]; then echo "memory groups: v1"; else echo "memory groups: not v1"; fi
+    echo
     echo "== graphics memory (what can keep the RAM from going back)"
     echo "freed graphics memory kept in the pools: $(cat /sys/kernel/dma_heap/total_pools_kb 2>/dev/null || echo unknown) kB"
     if command -v timeout > /dev/null 2>&1; then
@@ -657,7 +687,15 @@ cmd_report() {
     echo
     echo "== recent kills (who closed what, newest last)"
     logcat -d -b events 2>/dev/null | grep -e 'am_kill' | tail -n 30
-    logcat -d 2>/dev/null | grep -i -e 'lowmemorykiller' -e 'lmkd' -e 'phantom' | grep -v 'avc:' | tail -n 30
+    logcat -d 2>/dev/null | grep -e "lowmemorykiller.*Kill '" -e 'kill_one_process' | tail -n 40
+    echo "-- the killer's last other lines"
+    logcat -d 2>/dev/null | grep -i -e 'lowmemorykiller' -e 'lmkd' -e 'phantom' | grep -v -e 'avc:' -e "Kill '" -e 'kill_one_process' | tail -n 30
+    echo
+    echo "== compressed memory (zram)"
+    cat /proc/swaps 2>/dev/null
+    for z in /sys/block/zram*; do
+      [ -r "$z/mm_stat" ] && awk -v z="${z##*/}" '{ printf "%s: %d MB held in %d MB\n", z, $1 / 1048576, $3 / 1048576 }' "$z/mm_stat"
+    done 2>/dev/null
     echo
     echo "== the window, last time (with timings)"
     cat "$WINDOWF" 2>/dev/null || echo "not opened yet"
@@ -689,9 +727,7 @@ all_copies() {
   if ls "$MEDIA" > /dev/null 2>&1; then root=$MEDIA; else root=$SDCARD; fi
   find "$root" -path "$root/Android" -prune -o -name dropcache_ctl.sh -print 2>/dev/null |
     while IFS= read -r found; do
-      dir=${found%/*}
-      case $dir in "$MEDIA"/*) dir=$SDCARD/${dir#"$MEDIA"/} ;; esac
-      echo "$dir"
+      as_sdcard "${found%/*}"
     done
 }
 
@@ -727,8 +763,10 @@ other_copy() {
 # Takes the copy in folder $1 if it is the release, and with "alone" also when that cannot be
 # checked. Once it takes it, it does not come back, as that version runs on. -> $note
 check_copy() {
-  key="$(sha256_of "$1/dropcache_ctl.sh")  $1"
-  if grep -qxF "$key" "$REJECTF" 2>/dev/null; then
+  # A copy that is not the release is not downloaded and compared again, unless a file in it
+  # changes. That its version is no release is only remembered for the day.
+  key="$(folder_sum "$1")  $1"; day=$(date '+%Y-%m-%d')
+  if grep -qxF -e "$key" -e "$day $key" "$REJECTF" 2>/dev/null; then
     note="not using the copy in $1: it is not the release (found before)"
   else
     verify_copy "$1"
@@ -740,13 +778,23 @@ check_copy() {
     elif [ $rc = 2 ]; then
       note="not using the copy in $1 yet: $why"
     else
+      [ $rc = 3 ] && key="$day $key"
       echo "$key" >> "$REJECTF"; chmod 666 "$REJECTF" 2>/dev/null
       note="not using the copy in $1: $why"
     fi
     rm -rf "$STAGE" "$UPDDIR"
   fi
-  [ "$2" = changed ] && note="$note. The installed version runs on."
+  [ "$2" = changed ] && { changed_here=1; note="$note. The installed version runs on."; }
   return 1
+}
+
+# One sha256 for all files of the copy in folder $1 that have to match the release.
+folder_sum() {
+  for f in "$1"/*; do
+    [ -f "$f" ] || continue
+    case ${f##*/} in dropcache.conf|dropcache_status.txt|dropcache_report.txt|dropcache_apps.txt) continue ;; esac
+    echo "$(sha256_of "$f")  ${f##*/}"
+  done | { sha256sum 2>/dev/null || toybox sha256sum 2>/dev/null; } | cut -d ' ' -f 1
 }
 
 # Installs the copy in folder $1 from the files in $2, as $3 says, and starts that version.
@@ -770,7 +818,7 @@ take_copy() {
 }
 
 # Is folder $1 the official release? 0 = yes, and the release's files are in $UPDDIR/files.
-# 1 = no. 2 = there is no way to check it now. -> $why
+# 1 = no. 2 = there is no way to check it now. 3 = GitHub has no such release. -> $why
 verify_copy() {
   why=
   v=$(sed -n 's/^VERSION=//p' "$1/dropcache_body.sh" 2>/dev/null | head -n 1)
@@ -781,10 +829,11 @@ verify_copy() {
   zip=AynRamScript-$pk.zip
   rm -rf "$UPDDIR"
   mkdir -p "$UPDDIR/files" 2>/dev/null || { why="could not make $UPDDIR"; return 2; }
-  curl -fsSL --max-time 120 -o "$UPDDIR/$zip" "$REPO_URL/releases/download/$v/$zip" < /dev/null > /dev/null 2>&1
-  case $? in
-    0) ;;
-    22) rm -rf "$UPDDIR"; why="$v is not a release on GitHub"; return 1 ;;
+  code=$(curl -fsSL --max-time 120 -w '%{http_code}' -o "$UPDDIR/$zip" "$REPO_URL/releases/download/$v/$zip" < /dev/null 2>/dev/null)
+  case "$? $code" in
+    "0 "*) ;;
+    "22 404") rm -rf "$UPDDIR"; why="$v is not a release on GitHub"; return 3 ;;
+    "22 "*) rm -rf "$UPDDIR"; why="GitHub answered with error $code"; return 2 ;;     # too many requests, or down
     *) rm -rf "$UPDDIR"; why="GitHub could not be reached to check it (Wi-Fi off?)"; return 2 ;;
   esac
   unzip_release "$UPDDIR/$zip" "$UPDDIR/files" || { rm -rf "$UPDDIR"; why="the zip of $v could not be unpacked"; return 2; }
@@ -803,7 +852,7 @@ verify_copy() {
   return 0
 }
 
-# The value of $1 (AUTOSTART, WINDOW or NOTIFY) in the dropcache.conf of this folder: on, off
+# The value of $1 (AUTOSTART, WINDOW, NOTIFY and others that are on or off) in the dropcache.conf of this folder: on, off
 # or nothing. Read the way the script itself reads that file: a line with anything else as
 # its value does not count, and of the lines that do, the last one wins.
 conf_value() {
@@ -844,6 +893,23 @@ set_conf() {
   ' "$conf" > "$conf.new" 2>/dev/null && mv -f "$conf.new" "$conf" 2>/dev/null && users_file "$conf"
 }
 
+# What is behind Experimental in the menu, and how it is set now. -> $options ("KEY=on KEY=off").
+# MGLRU only if the kernel has it and Android leaves it off, HOLD_CACHE only if the low memory
+# killer has the rule that it is for (dropcache_body.sh, 12).
+experimental() {
+  options=
+  for key in EARLY_ROOM MORE_ZRAM HOLD_CACHE MGLRU; do
+    [ $key != HOLD_CACHE ] || grep -q com.android.launcher3 "$LMKDF" 2>/dev/null || continue
+    value=$(conf_value $key)
+    if [ $key = MGLRU ]; then
+      if [ -z "$value" ]; then value=off; fi
+      if [ $value = off ]; then case $(cat "$LRUF" 2>/dev/null) in 0|0x0000) ;; *) continue ;; esac; fi
+    fi
+    options="$options $key=${value:-on}"
+  done
+  options=${options# }
+}
+
 # The window: the apps on the handheld with the watched ones ticked, and the autostart
 # switch. Start writes both into dropcache.conf. -> 0 after Start, 1 after Cancel (or when
 # it can't go on; $why_not says why), 2 when the window can't be shown on this device,
@@ -881,7 +947,8 @@ show_window() {
   # MENU=layer in dropcache.conf: the menu goes straight to its layer, without trying a window
   menu_kind=$(sed -n 's/^ *MENU *= *//p' "$HERE/dropcache.conf" 2>/dev/null | tr -d '\r' | sed 's/#.*//; s/ *$//' |
               grep -x layer | tail -n 1)
-  output=$(AYNRAM_MENU=$menu_kind CLASSPATH="$DIR/$PICKER" $limit app_process /system/bin --nice-name=aynramscript_picker Picker \
+  experimental
+  output=$(AYNRAM_MENU=$menu_kind AYNRAM_OPTIONS=$options CLASSPATH="$DIR/$PICKER" $limit app_process /system/bin --nice-name=aynramscript_picker Picker \
            "$watched" "$auto" "$state" "$switch" "$version" "$AYNRAM_MSG" 2>/dev/null | tr -d '\r')
   {
     echo "$(date '+%m-%d %T') the window, from $HERE"
@@ -919,6 +986,13 @@ show_window() {
   fi
   case $picked_auto in on|off) set_conf AUTOSTART "$picked_auto" ;; esac
   case $picked_mode in plus|basic) mode=$picked_mode ;; esac     # the Basic / Plus switch
+  for pair in $(printf '%s\n' "$output" | sed -n 's/^EXPERIMENTAL //p' | tail -n 1); do
+    case " $options " in *" $pair "*) continue ;; esac           # as it was
+    case $pair in
+      EARLY_ROOM=on|MORE_ZRAM=on|HOLD_CACHE=on|MGLRU=off) set_conf "${pair%=*}" "" ;;       # the default: no line
+      EARLY_ROOM=off|MORE_ZRAM=off|HOLD_CACHE=off|MGLRU=on) set_conf "${pair%=*}" "${pair#*=}" ;;
+    esac
+  done
   return 0
 }
 
@@ -950,7 +1024,7 @@ list_apps_file() {
     echo
     echo "APPS=com.droiddeck.launcher,another.package.name"
     echo
-    echo "The script only acts while one of them is open. Only DroidDeck has been tested."
+    echo "The script only acts while one of them is open."
     echo
     echo "$title"
     printf '%s\n' "$installed" | sed 's/^/  /'
@@ -1015,7 +1089,8 @@ cmd_uninstall() {
   rm -f "$BODY" "$BODY.new" "$DIR/dropcache_tuning.sh" "$DIR/dropcache_tuning.sh.new" \
         "$CONF" "$MODEF" "$LOG" "$LOG.tmp" "$STOP" "$DIR/$PICKER" "$DIR/$PICKER.new" "$FOLDERF" \
         "$STANDBYF" "$WINDOWF" "$NEWERF" "$DIR/dropcache_boot.tmp" "$UPDCTL" \
-        "$DIR/dropcache_ctl.sh" "$DIR/dropcache_ctl.sh.new" "$INSTF" "$LOCKF" "$REJECTF"
+        "$DIR/dropcache_ctl.sh" "$DIR/dropcache_ctl.sh.new" "$INSTF" "$LOCKF" "$REJECTF" \
+        "$DIR/dropcache_zram" "$DIR/dropcache_swappiness" "$DIR/dropcache_asked"
   rm -rf "$UPDDIR" "$STAGE"
   if [ -z "$boot_clean" ]; then
     say "uninstalled, but the autostart line in $BOOTF could not be taken out. Remove that line by hand."

@@ -1,0 +1,188 @@
+Breath of the Wild in Eden Nightly on a Thor Max cut down to the memory of a Thor Base.
+How it was measured is in FINDINGS.md, section 13. Stall is PSI "full" in seconds. The CPU was capped at 1.0 to 1.1 GHz and
+the GPU at 680 MHz in every run.
+This is the second day, 2026-12-24 from 06:17 on.
+
+At 06:56, at the end of S_1r, the audio service of the Thor got stuck, and I only noticed it in the evening. From then on it took
+about half a core whenever something played sound, in every run below, with and without the script. So compare these runs with
+each other and not with those of the other two days. Before that were only R_1 to R_4 and S_1. FINDINGS.md, section 13, has more on it.
+
+before  from the start of the game to the moment it asks for its memory
+burst   the seconds in which it asks for about 4 GB
+load    the loading screens
+still   one minute with nobody touching anything
+total   all four together
+taken   MB taken away after that until Android closed the game
+turn    MB that were available when AYN's low memory killer got to the home screen of the lower screen. With 200 or
+        less it closes that, and the game right after it. - where I did not keep the log of the run
+drops   how often the script dropped the file cache up to the end of the minute
+fps     in that minute. Eden shows each of its 30 frames twice
+adj     oom_score_adj of the game when it was closed. 50 is the early close
+
+Every run that counts is here, the ones that ended badly too. Left out:
+  T_2, G_9, Eden did not load the save. T_2r and G_9r are the repeats
+  MO_1, MO_2 and XO_1 to XO_4 are in, but they ran with the limits of the 16 GB package by mistake
+  F_1 and F_1r, a bug in that version kept it from putting swappiness back
+  N_10, N_11, B_6, B_11, G_2, G_4, J_1, J_3 and T_4, I was reading files from the Thor or testing something on it during the run
+
+== 06:17 to 13:00, with AYN's panel open on the lower screen
+The panel draws all the time and costs a few frames a second at my CPU limits, so compare these only with each other.
+
+9.4 (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+P94_5     12:31:08    0.02   1.95  0.16   0.17   2.32   2400   309     20   50.6    0
+
+9.5 without HOLD_CACHE
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+R_1       06:17:11    0.04   1.57  0.37   0.16   2.14   2816   368     11   51.9    0
+R_2       06:23:40    0.10   1.30  0.20   0.17   1.77   2336   261     10   53.2    0
+R_3       06:30:11    0.09   1.57  0.08   0.17   1.90   3104   287     12   55.1    0
+R_4       06:37:11    0.11   1.39  0.08   0.22   1.81   3104   262     11   54.2    0
+R_5       07:09:47    0.09   1.33  0.25   0.12   1.80   1920   179      9   51.5   50
+R_6       07:43:51    0.05   1.71  0.29   0.14   2.19   2560   377     12   51.9    0
+R_7       08:04:20    0.07   1.53  0.20   0.21   2.05   2848   246      9   51.1    0
+R_8       08:31:37    0.10   1.48  0.27   0.14   1.99   2848   296      9   50.6    0
+R_9       08:45:40    0.09   1.34  0.24   0.10   1.78   3008   347     10   50.9    0
+R_10      09:06:49    0.09   1.57  0.22   0.14   2.01   2848   323     11   51.0    0
+R_11      09:34:02    0.08   1.55  0.26   0.10   1.99   3008   287     11   50.7    0
+
+The same with swappiness 140
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Q_1       07:03:05    0.03   1.61  0.32   0.12   2.07   2912   250     11   51.0    0
+Q_2       07:50:22    0.07   1.66  0.16   0.16   2.05   2624   294     12   50.6    0
+Q_3       07:57:18    0.08   1.56  0.13   0.24   2.02   2912   338     13   51.2    0
+
+The same with swappiness 140, no cache dropped when the app opens
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+B_1       07:16:17    0.06   1.61  0.28   0.19   2.18   2976   398     18   50.3    0
+B_2       07:36:47    0.07   1.47  0.31   0.08   1.94   3040   336     15   50.8    0
+B_3       08:11:21    0.08   1.75  0.23   0.13   2.19   2912   277     12   49.7    0
+B_4       08:24:46    0.07   1.64  0.17   0.07   1.95   2624   290     11   51.1    0
+B_5       08:38:37    0.07   1.50  0.09   0.27   1.93   2976   269     13   50.9    0
+B_7       08:59:46    0.06   1.42  0.15   0.17   1.82   2944   398     14   51.0    0
+B_8       09:13:48    0.07   1.44  0.07   0.28   1.87   2592   217     13   50.2    0
+B_9       09:26:59    0.07   1.40  0.27   0.13   1.88   3040   390     17   49.9    0
+B_10      09:41:06    0.06   1.52  0.13   0.08   1.80   1376   170     12   51.5   50
+
+The same with swappiness 200 all the time
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+S_1       06:44:11    0.15   2.05  0.69   0.64   3.54   2624   305     18   54.5    0
+S_1r      06:51:34    0.14   1.93  0.79   0.34   3.20   2592   359     13   54.8    0
+
+A first try at holding the cache, also while the game loads (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+G_1       10:08:23    0.08   4.79  0.25   0.23   5.40   3040   205     11   51.1    0
+
+Cache held for 15 seconds at a time
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+G_3       11:08:07    0.07   1.64  0.22   0.12   2.06   2976   330     11   50.5    0
+G_5       11:28:39    0.09   1.60  0.26   0.13   2.08   2912   340     11   50.3    0
+G_6       11:35:40    0.07   1.38  0.11   0.17   1.73   2656   319     10   51.0    0
+G_7       11:42:35    0.08   1.61  0.23   0.18   2.10   3040   366     12   50.4    0
+G_8       11:49:43    0.08   1.32  0.26   0.01   1.68   2944   266      9   51.1    0
+G_9r      12:03:20    0.08   1.45  0.14   0.14   1.82   2944   298     11   51.0    0
+G_10      12:10:22    0.08   1.53  0.24   0.01   1.87   2848   332     10   50.9    0
+G_11      12:17:20    0.07   1.69  0.20   0.23   2.19   2976   407     12   50.9    0
+G_12      12:24:24    0.08   1.50  0.22   0.17   1.99   2368   338     13   50.9    0
+
+EARLY_ROOM=off
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+E_2       10:01:20    0.02   2.23  0.20   0.34   2.80   3008   496     14   49.5    0
+E_3       10:26:17    0.02   2.77  0.48   0.19   3.47   3072   281     16   50.6    0
+E_4       10:53:59    0.03   1.97  0.11   0.22   2.37   2784   366     14   50.5    0
+E_5       11:15:11    0.02   1.92  0.20   0.21   2.37   1888   160     17   49.6   50
+
+Apps in the background closed below 260 MB (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+J_2       10:47:31    0.10   1.55  0.12   0.21   1.99   1888   165     11   50.3   50
+
+Only EARLY_ROOM (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+A10_5     12:37:51    0.09   1.41  0.18   0.19   1.88   1856   194     10   50.1   50
+
+== From 13:39 on, without the panel
+
+No script
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+N_13      16:43:11    0.01   3.10  0.53   0.43   4.06   2368   398      0   52.9    0
+N_14      16:56:26    0.03   3.05  0.62   0.47   4.17   2304   368      0   53.0    0
+N_15      17:23:47    0.03   3.05  0.57   0.42   4.08   2240   366      0   53.6    0
+N_16      18:07:19    0.03   2.93  0.41   0.60   3.97   2368   396      0   53.1    0
+
+9.4
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+P94_6     16:49:51    0.03   2.36  0.21   0.17   2.78   2368   393     20   52.5    0
+P94_7     17:10:13    0.03   1.95  0.26   0.08   2.33   2400   269     15   49.7    0
+P94_8     17:37:56    0.02   2.17  0.24   0.14   2.58   2208   316     16   52.1    0
+P94_9     19:03:32    0.02   2.09  0.10   0.28   2.49   2400   244     17   52.6    0
+
+9.5 without the drop when the game starts to ask
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+XW_1      17:53:12    0.08   1.44  0.08   0.09   1.69   3136   384      9   53.9    0
+XW_2      18:28:11    0.09   1.42  0.16   0.14   1.81   2944   368      9   52.8    0
+XW_3      18:49:28    0.09   1.81  0.16   0.25   2.31   2784   351     10   53.7    0
+XW_4      19:10:17    0.08   1.28  0.24   0.18   1.78   2912   255     10   53.5    0
+XW_5      19:24:28    0.10   1.45  0.17   0.14   1.86   3104   302      8   52.7    0
+XW_6      19:50:02    0.10   1.55  0.27   0.13   2.05   2816   357     11   53.6    0
+XW_7      20:11:15    0.08   1.70  0.19   0.08   2.04   3072   331     10   53.3    0
+
+9.5
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+XP_1      19:42:54    0.09   1.46  0.11   0.14   1.81   3008   339      8   52.4    0
+XP_2      19:57:00    0.10   1.48  0.12   0.16   1.85   3136   355     10   53.2    0
+XP_3      20:04:08    0.09   1.33  0.25   0.24   1.91   3040   374      9   53.6    0
+XP_4      20:18:25    0.08   1.42  0.17   0.13   1.81   2944   330     10   52.5    0
+
+9.5, cache held until the turn, lets go after 1 second of stall
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+X_1       15:09:08    0.09   1.41  0.33   0.10   1.92   3040   302     10   53.6    0
+X_2       15:16:16    0.08   1.82  0.26   0.11   2.27   2976   225     14   53.5    0
+X_3       15:23:20    0.08   1.54  0.20   0.19   2.02   2880   345     12   52.9    0
+X_4       15:37:28    0.07   1.36  0.11   0.15   1.70   3008   283      9   54.2    0
+X_5       15:44:36    0.09   1.49  0.18   0.08   1.84   3008   286      8   53.1    0
+X_6       15:51:42    0.09   1.67  0.26   0.10   2.13   2848   289     12   53.4    0
+
+9.5, cache held for 15 seconds at a time
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+T_1       13:39:22    0.07   1.71  0.17   0.13   2.08   2880   329     10   53.7    0
+T_2r      14:00:00    0.11   1.67  0.28   0.09   2.14   3008   201     11   52.8    0
+T_3       14:13:43    0.10   1.45  0.20   0.14   1.90   2912   369     12   53.0    0
+T_5       14:41:54    0.11   1.51  0.28   0.12   2.04   2976   220     10   52.3    0
+T_6       14:54:57    0.09   1.69  0.21   0.34   2.36   2976   326     12   53.6    0
+T_7       15:30:23    0.08   1.93  0.27   0.12   2.43   2944   361     15   53.6    0
+
+The same with MGLRU=on
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+TM_1      13:46:23    0.08   0.97  0.36   0.17   1.57   3104   318     11   52.9    0
+TM_2      14:07:07    0.06   0.81  0.26   0.12   1.25   2112   185     14   54.0   50
+TM_3      14:20:45    0.07   0.84  0.14   0.22   1.28   3008   316     13   52.8    0
+TM_4      14:34:47    0.07   0.68  0.21   0.30   1.26   3008   271     12   53.0    0
+TM_5      14:48:58    0.06   0.66  0.11   0.08   0.92    992   185     13   53.5   50
+TM_6      15:02:04    0.07   0.64  0.54   0.08   1.32   3008   371      6   53.7    0
+
+Lets go after 1 second, Multi-gen LRU only while the game loads
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+Y_1       17:03:03    0.08   0.93  0.18   0.35   1.54   3072   321      9   53.1    0
+Y_2       17:17:03    0.05   0.95  0.13   0.46   1.60   2592   197     14   52.9   50
+
+Lets go after 3 seconds, Multi-gen LRU only while the game loads (one run)
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+W_1       17:30:59    0.05   1.00  0.97   0.12   2.17   2560   294     17   52.6    0
+
+Lets go after 3 seconds, MGLRU=on
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+MW_1      17:46:07    0.08   1.10  0.20   0.20   1.58   2976   259     14   53.6    0
+MW_2      18:00:23    0.07   1.15  0.18   0.33   1.73   2912   509     11   52.5    0
+MW_3      18:21:04    0.06   0.71  0.14   0.45   1.36   2944   205     15   53.5    0
+
+With the limits of the 16 GB package and one early drop, MGLRU=on
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+MO_1      18:13:56    0.07   1.32  0.19   0.15   1.74   3072   322     16   53.7    0
+MO_2      18:35:16    0.07   0.81  0.69   0.14   1.70   2944   210     10   52.0    0
+
+With the limits of the 16 GB package and one early drop
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+XO_1      18:42:20    0.09   1.26  0.13   0.18   1.66   3040   281      9   53.5    0
+XO_2      18:56:30    0.08   1.25  0.22   0.17   1.73   2816   278     11   53.0    0
+XO_3      19:17:24    0.08   1.51  0.20   0.05   1.84   2880   313     12   53.0    0
+XO_4      19:31:37    0.09   1.47  0.17   0.10   1.83   2944   323      9   53.6    0

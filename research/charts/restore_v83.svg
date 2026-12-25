@@ -14,6 +14,7 @@
   .cachefill { fill: #f47230; }
   .ring { stroke: #ffffff; }
   .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
   @media (prefers-color-scheme: dark) {
     .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
     .ink { fill: #efefef; }
@@ -27,6 +28,7 @@
     .cachefill { fill: #e76624; }
     .ring { stroke: #191919; }
     .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
   }
 </style>
 <rect class="bg" x="0.5" y="0.5" width="999" height="439" rx="10"/>

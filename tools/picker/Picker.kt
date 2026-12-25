@@ -10,8 +10,8 @@
 // Update. The fourth sets the Basic / Plus switch (plus if not given). The fifth is the version,
 // shown at the top, and the sixth a line shown under it (what the last update check said).
 // It answers and exits:
-//   MODE plus|basic, AUTOSTART on|off, then APPS pkg,pkg,...   after Start or Update (or the
-//                                             controller's Start button)
+//   MODE plus|basic, AUTOSTART on|off, EXPERIMENTAL KEY=on|off ... (only if it was opened with
+//   settings to show), then APPS pkg,pkg,...  after Start or Update (or the controller's Start button)
 //   STOP                                      after Stop
 //   UPDATE                                    after Check for updates (the choices in the
 //                                             window are not saved; it opens again afterwards)
@@ -26,8 +26,9 @@
 // finding a window type that gets key and keyboard focus. Where Android refuses every window
 // type (Android 15 and later), the same views are drawn onto a layer of their own instead
 // (Layer.kt), with a keyboard of the menu's own for the search bar. AYNRAM_MENU=layer in the
-// environment goes straight to the layer, to try it where windows work. Build it with
-// tools/build_picker.sh.
+// environment goes straight to the layer, to try it where windows work. AYNRAM_OPTIONS holds
+// the settings behind the Experimental button and how they are now (KEY=on KEY=off ...). Build
+// it with tools/build_picker.sh.
 
 import android.content.Context
 import android.content.Intent
@@ -73,6 +74,18 @@ object Picker {
     class App(val label: String, val pkg: String, val info: ResolveInfo?) {
         @Volatile var icon: Drawable? = null      // loaded in the background, after the names
     }
+
+    // What the Experimental button shows: the key in dropcache.conf, a name and a line about it
+    private class Option(val key: String, val title: String, val about: String)
+    private val options = listOf(
+        Option("EARLY_ROOM", "Make room when the game opens",
+            "Compresses background apps and clears the file cache before the game asks for its memory. The handheld stands still less while it loads. Android may close some of those apps."),
+        Option("MORE_ZRAM", "More compressed memory",
+            "Adds a second space for compressed memory once the first one is half full, so the game has more room. It is in RAM and goes away after the game."),
+        Option("HOLD_CACHE", "Hold the file cache",
+            "When RAM is nearly used up, Android sometimes closes the game too early. This keeps the file cache until that moment has passed. In my tests it happened less often this way."),
+        Option("MGLRU", "Multi-gen LRU",
+            "A newer way for the kernel to find memory that is not in use. My test games loaded smoother with it, but Android closed one of them early more often. It is off by default."))
 
     private lateinit var wm: WindowManager
     private var root: View? = null
@@ -198,6 +211,11 @@ object Picker {
         val plusAtStart = args.getOrNull(3)?.trim() != "basic"
         val version = args.getOrNull(4)?.trim().orEmpty()
         val message = args.getOrNull(5)?.trim().orEmpty()
+        val optionsOn = LinkedHashMap<String, Boolean>()
+        System.getenv("AYNRAM_OPTIONS")?.split(" ")?.forEach { pair ->
+            val key = pair.substringBefore("=")
+            if (options.any { it.key == key }) optionsOn[key] = pair.endsWith("=on")
+        }
 
         Looper.prepareMainLooper()
         // app_process skips what zygote does for apps: loading the system fonts
@@ -270,6 +288,9 @@ object Picker {
         var onLayer = false
         var keysOpen: () -> Boolean = { false }
         var closeKeys: () -> Unit = {}
+        // Whether Experimental is open instead of the apps, and going back to them (B does that first)
+        var experimental = false
+        var closeExperimental: () -> Unit = {}
         // The controller: up from the top goes round to the buttons at the bottom, and down from
         // the bottom to the first app. Y flips Basic / Plus, X flips Autostart.
         val dim = object : FrameLayout(ctx) {
@@ -314,7 +335,9 @@ object Picker {
                     return true
                 }
                 if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_BUTTON_B) {
-                    if (e.action == KeyEvent.ACTION_UP) finish("CANCEL")
+                    if (e.action == KeyEvent.ACTION_UP) {
+                        if (experimental) closeExperimental() else finish("CANCEL")
+                    }
                     return true
                 }
                 val flip = when (e.keyCode) {
@@ -342,7 +365,7 @@ object Picker {
             setColor(bg)
             cornerRadius = 12 * dp
         }
-        val width = minOf((metrics.widthPixels * 0.7f).toInt(), px(560))
+        val width = minOf((metrics.widthPixels * 0.82f).toInt(), px(620))
         val height = (metrics.heightPixels * 0.85f).toInt()
         dim.addView(box, FrameLayout.LayoutParams(width, height, Gravity.CENTER))
 
@@ -423,25 +446,59 @@ object Picker {
         // once the search bar is there; the keyboard is closed by keysAway.
         var pickedInSearch: (String) -> Unit = {}
         var keysAway: () -> Unit = {}
+        fun newRow() = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(8), px(8), px(8), px(8))
+            isFocusable = true
+            isClickable = true
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), ColorDrawable(hl))
+                addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(hl))
+                addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+            }
+        }
+        fun newTick(on: Boolean) = CheckBox(ctx).apply {
+            isChecked = on
+            isClickable = false
+            isFocusable = false
+        }
+        fun fillExperimental() {
+            for (option in options) {
+                if (option.key !in optionsOn) continue
+                val row = newRow()
+                val tick = newTick(optionsOn[option.key] == true)
+                row.addView(tick)
+                val texts = LinearLayout(ctx)
+                texts.orientation = LinearLayout.VERTICAL
+                texts.addView(TextView(ctx).apply {
+                    text = option.title
+                    setTextColor(fg)
+                    textSize = 16f
+                })
+                texts.addView(TextView(ctx).apply {
+                    text = option.about
+                    setTextColor(fg2)
+                    textSize = 13f
+                })
+                row.addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                    setMargins(px(8), 0, px(8), 0)
+                })
+                row.setOnClickListener {
+                    val on = optionsOn[option.key] != true
+                    optionsOn[option.key] = on
+                    tick.isChecked = on
+                }
+                rows.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
+        }
         fun fill() {
             rows.removeAllViews()
             iconViews.clear()
+            if (experimental) return fillExperimental()
             for (app in shown) {
-                val row = LinearLayout(ctx)
-                row.orientation = LinearLayout.HORIZONTAL
-                row.gravity = Gravity.CENTER_VERTICAL
-                row.setPadding(px(8), px(8), px(8), px(8))
-                row.isFocusable = true
-                row.isClickable = true
-                row.background = StateListDrawable().apply {
-                    addState(intArrayOf(android.R.attr.state_focused), ColorDrawable(hl))
-                    addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(hl))
-                    addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
-                }
-                val tick = CheckBox(ctx)
-                tick.isChecked = app.pkg in ticked
-                tick.isClickable = false
-                tick.isFocusable = false
+                val row = newRow()
+                val tick = newTick(app.pkg in ticked)
                 row.addView(tick)
                 val image = ImageView(ctx)
                 app.icon?.let { image.setImageDrawable(it) }
@@ -495,8 +552,8 @@ object Picker {
             }
         })
 
-        // Basic [switch] Plus and Autostart [switch] on the left; Cancel, Stop (while it runs) and
-        // Start or Update on the right
+        // Basic [switch] Plus, Autostart [switch] and Experimental on the left; Cancel, Stop (while
+        // it runs) and Start or Update on the right
         val buttons = LinearLayout(ctx)
         buttons.orientation = LinearLayout.HORIZONTAL
         buttons.gravity = Gravity.CENTER_VERTICAL
@@ -536,6 +593,27 @@ object Picker {
         } catch (t: Throwable) {
             trace("no autostart switch", t)
         }
+        if (optionsOn.isNotEmpty()) {
+            val button = Button(ctx, null, android.R.attr.borderlessButtonStyle)
+            button.isAllCaps = false
+            button.maxLines = 1           // not isSingleLine: on a layer its text would not be drawn
+            button.text = "Experimental"
+            // The list shows those settings instead of the apps, and the same button goes back
+            fun show(on: Boolean) {
+                experimental = on
+                keysAway()
+                button.text = if (on) "Apps" else "Experimental"
+                search?.visibility = if (on) View.INVISIBLE else View.VISIBLE
+                fill()
+                scroll.scrollTo(0, 0)
+                button.requestFocus()
+            }
+            button.setOnClickListener { show(!experimental) }
+            closeExperimental = { show(false) }
+            buttons.addView(button, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                setMargins(px(8), 0, 0, 0)
+            })
+        }
         buttons.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
         val cancel = Button(ctx, null, android.R.attr.borderlessButtonStyle)
         cancel.text = "Cancel"
@@ -564,6 +642,9 @@ object Picker {
             println("MODE " + if (plus?.isChecked ?: plusAtStart) "plus" else "basic")
             val on = autostart?.isChecked ?: autostartAtStart
             println("AUTOSTART " + if (on) "on" else "off")
+            if (optionsOn.isNotEmpty()) {
+                println("EXPERIMENTAL " + optionsOn.entries.joinToString(" ") { it.key + if (it.value) "=on" else "=off" })
+            }
             finish("APPS " + ticked.joinToString(","))
         }
         note("views ready")

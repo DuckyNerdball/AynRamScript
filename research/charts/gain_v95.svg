@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 350" role="img" aria-label="Averages of all runs. With 9.5 everything stood still for less time, and more RAM could be used before Android closed the game.">
+<metadata>Author: asa07-salihg</metadata>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .bg { fill: #ffffff; stroke: rgba(11,11,11,0.10); }
+  .ink { fill: #191919; }
+  .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; }
+  .axis { stroke: #c2c2c2; }
+  .tick { stroke: #666666; }
+  .use { stroke: #257de0; }
+  .usefill { fill: #257de0; }
+  .cache { stroke: #f47230; }
+  .cachefill { fill: #f47230; }
+  .ring { stroke: #ffffff; }
+  .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
+    .ink { fill: #efefef; }
+    .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; }
+    .axis { stroke: #474747; }
+    .tick { stroke: #9c9c9c; }
+    .use { stroke: #338ced; }
+    .usefill { fill: #338ced; }
+    .cache { stroke: #e76624; }
+    .cachefill { fill: #e76624; }
+    .ring { stroke: #191919; }
+    .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
+  }
+</style>
+<rect class="bg" x="0.5" y="0.5" width="999" height="349" rx="10"/>
+<text class="ink" x="32.0" y="42.0" font-size="19" text-anchor="start" font-weight="600">What 9.5 changes in two heavy games</text>
+<text class="ink" x="128.0" y="78.0" font-size="13" text-anchor="start">Time everything stood still, less is better</text>
+<text class="ink" x="580.0" y="78.0" font-size="13" text-anchor="start">Extra RAM before the game was closed, more is better</text>
+<text class="ink" x="32.0" y="112.0" font-size="14" text-anchor="start" font-weight="600">Breath of the Wild on 8 GB</text>
+<text class="ink" x="114.0" y="145.0" font-size="14" text-anchor="end">No script</text>
+<path class="quiet" d="M128 128 h261.9 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-261.9 z"/>
+<text class="ink" x="403.9" y="145.0" font-size="14" text-anchor="start" font-weight="600">4.0 s</text>
+<path class="quiet" d="M580 128 h139.4 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-139.4 z"/>
+<text class="ink" x="733.4" y="145.0" font-size="14" text-anchor="start" font-weight="600">2.3 GB</text>
+<text class="ink" x="114.0" y="179.0" font-size="14" text-anchor="end">9.4</text>
+<path class="quiet" d="M128 162 h181.8 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-181.8 z"/>
+<text class="ink" x="323.8" y="179.0" font-size="14" text-anchor="start" font-weight="600">2.8 s</text>
+<path class="quiet" d="M580 162 h130.7 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-130.7 z"/>
+<text class="ink" x="724.7" y="179.0" font-size="14" text-anchor="start" font-weight="600">2.1 GB</text>
+<text class="ink" x="114.0" y="213.0" font-size="14" text-anchor="end" font-weight="600">9.5</text>
+<path class="usefill" d="M128 196 h129.6 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-129.6 z"/>
+<text class="ink" x="271.6" y="213.0" font-size="14" text-anchor="start" font-weight="600">2.0 s</text>
+<text class="usefill" x="317.6" y="213.0" font-size="14" text-anchor="start" font-weight="600">50 % less</text>
+<path class="usefill" d="M580 196 h176.3 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-176.3 z"/>
+<text class="ink" x="770.3" y="213.0" font-size="14" text-anchor="start" font-weight="600">2.8 GB</text>
+<text class="usefill" x="832.3" y="213.0" font-size="14" text-anchor="start" font-weight="600">600 MB more</text>
+<text class="ink" x="32.0" y="256.0" font-size="14" text-anchor="start" font-weight="600">UNBEATABLE on 12 GB</text>
+<text class="ink" x="114.0" y="289.0" font-size="14" text-anchor="end">No script</text>
+<path class="quiet" d="M128 272 h150.0 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-150.0 z"/>
+<text class="ink" x="292.0" y="289.0" font-size="14" text-anchor="start" font-weight="600">2.3 s</text>
+<path class="quiet" d="M580 272 h200.0 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-200.0 z"/>
+<text class="ink" x="794.0" y="289.0" font-size="14" text-anchor="start" font-weight="600">3.2 GB</text>
+<text class="ink" x="114.0" y="323.0" font-size="14" text-anchor="end" font-weight="600">9.5</text>
+<path class="usefill" d="M128 306 h106.1 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-106.1 z"/>
+<text class="ink" x="248.1" y="323.0" font-size="14" text-anchor="start" font-weight="600">1.7 s</text>
+<text class="usefill" x="294.1" y="323.0" font-size="14" text-anchor="start" font-weight="600">29 % less</text>
+<path class="usefill" d="M580 306 h226.4 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-226.4 z"/>
+<text class="ink" x="820.4" y="323.0" font-size="14" text-anchor="start" font-weight="600">3.6 GB</text>
+<text class="usefill" x="882.4" y="323.0" font-size="14" text-anchor="start" font-weight="600">430 MB more</text>
+</svg>

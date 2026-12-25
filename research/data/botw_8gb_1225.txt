@@ -1,0 +1,60 @@
+Breath of the Wild in Eden Nightly on a Thor Max cut down to the memory of a Thor Base.
+How it was measured is in FINDINGS.md, section 13. Stall is PSI "full" in seconds. The CPU was capped at 1.0 to 1.1 GHz and
+the GPU at 680 MHz in every run.
+This is the third day, 2026-12-25 from 03:17 on. The audio service was healthy and AYN's panel closed in every run.
+
+before  from the start of the game to the moment it asks for its memory
+burst   the seconds in which it asks for about 4 GB
+load    the loading screens
+still   one minute with nobody touching anything
+total   all four together
+taken   MB taken away after that until Android closed the game
+turn    MB that were available when AYN's low memory killer got to the home screen of the lower screen. With 200 or
+        less it closes that, and the game right after it. - where I did not keep the log of the run
+drops   how often the script dropped the file cache up to the end of the minute
+fps     in that minute. Eden shows each of its 30 frames twice
+adj     oom_score_adj of the game when it was closed. 50 is the early close
+
+Left out: N_23, Eden did not load the save, N_23r is the same once more.
+PP_1 to PP_4 are 9.5 with POLL=2 and FAST_POLL=2 in dropcache_tuning.sh.
+
+No script
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+N_17      03:26:06    0.02   2.99  0.28   0.70   3.99   2304   405      0   56.4    0
+N_18      03:45:46    0.03   3.15  0.35   0.53   4.09   2336   356      0   55.8    0
+N_19      04:05:25    0.04   3.08  0.42   0.48   4.02   2304   413      0   55.3    0
+N_20      04:24:58    0.02   2.99  0.33   0.45   3.79   2336   348      0   56.3    0
+N_21      05:53:21    0.02   3.09  0.45   0.45   4.03   2304   381      0   56.9    0
+N_22      06:13:08    0.03   2.94  0.44   0.51   3.93   2336   385      0   56.9    0
+N_23r     06:39:13    0.02   2.97  0.47   0.46   3.92   2304   397      0   55.2    0
+N_24      06:58:43    0.04   3.10  0.61   0.38   4.14   2304   425      0   56.7    0
+
+9.4
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+P94_10    03:32:33    0.04   2.22  0.33   0.26   2.85   2368   471     18   55.1    0
+P94_11    03:52:10    0.02   2.24  0.12   0.28   2.67   2272   104     18   56.5   50
+P94_12    04:11:51    0.04   2.44  0.43   0.19   3.14   1728   180     18   56.7   50
+P94_13    04:31:24    0.03   2.02  0.14   0.18   2.37   2368   352     19   56.8    0
+P94_14    05:59:48    0.03   2.89  0.36   0.51   3.79   2304   278     19   56.2    0
+P94_15    06:19:35    0.04   2.06  0.14   0.16   2.40   2240   278     17   56.5    0
+P94_16    06:45:40    0.02   2.10  0.29   0.11   2.54   1920   147     18   56.9   50
+P94_17    07:05:11    0.02   2.04  0.35   0.12   2.54   2208   452     19   55.9    0
+
+9.5
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+XP_5      03:19:25    0.09   1.42  0.19   0.14   1.83   2752   336      9   56.9    0
+XP_6      03:39:08    0.10   1.44  0.16   0.09   1.79   2784   345      8   57.3    0
+XP_7      03:58:40    0.10   1.84  0.07   0.15   2.16   2816   326     12   56.5    0
+XP_8      04:18:09    0.09   1.57  0.21   0.08   1.95   3040   293      9   56.0    0
+XP_9      05:46:32    0.10   1.58  0.18   0.11   1.97   3008   300      8   56.6    0
+XP_10     06:06:20    0.09   1.66  0.12   0.12   1.99   2848   277     10   56.9    0
+XP_11     06:26:09    0.11   1.84  0.14   0.16   2.26   3040   285     12   56.7    0
+XP_12     06:52:04    0.10   1.43  0.12   0.11   1.77   2848   287      8   56.9    0
+XP_13     08:36:54    0.11   1.85  0.22   0.12   2.31   3072   395     12   55.4    0
+
+9.5 with a look every 2 seconds instead of 3
+run          start  before  burst  load  still  total  taken  turn  drops    fps  adj
+PP_1      08:29:58    0.11   1.92  0.17   0.04   2.23   2976   271      9   56.7    0
+PP_2      08:43:52    0.10   1.34  0.17   0.24   1.85   2432   252     10   55.5    0
+PP_3      09:24:22    0.10   1.56  0.18   0.21   2.05   3072   350      9   57.2    0
+PP_4      09:39:43    0.10   1.88  0.12   0.24   2.34   2464   324     12   56.9    0

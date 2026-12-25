@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 236" role="img" aria-label="Memory at a loading screen: 6.7 GB shown as available, 6.3 GB file cache, 0.2 GB free.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 210" role="img" aria-label="Memory at a loading screen: 6.7 GB shown as available, 6.3 GB file cache, 0.2 GB free.">
 <metadata>Author: asa07-salihg</metadata>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -14,6 +14,7 @@
   .cachefill { fill: #f47230; }
   .ring { stroke: #ffffff; }
   .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
   @media (prefers-color-scheme: dark) {
     .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
     .ink { fill: #efefef; }
@@ -27,19 +28,19 @@
     .cachefill { fill: #e76624; }
     .ring { stroke: #191919; }
     .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
   }
 </style>
-<rect class="bg" x="0.5" y="0.5" width="999" height="235" rx="10"/>
+<rect class="bg" x="0.5" y="0.5" width="999" height="209" rx="10"/>
 <text class="ink" x="32.0" y="42.0" font-size="19" text-anchor="start" font-weight="600">What &quot;available&quot; means at a loading screen</text>
-<text class="ink2" x="32.0" y="66.0" font-size="14" text-anchor="start">AYN Thor Max 16 GB, measured at a loading screen. The memory shown as available is almost all file cache.</text>
-<text class="ink" x="220.0" y="116.0" font-size="14" text-anchor="end">Shown as available</text>
-<path class="quiet" d="M232,100 h572.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-572.2 z"/>
-<text class="ink" x="818.2" y="116.0" font-size="14" text-anchor="start" font-weight="600">6.7 GB</text>
-<text class="ink" x="220.0" y="158.0" font-size="14" text-anchor="end">File cache</text>
-<path class="quiet" d="M232,142 h537.8 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-537.8 z"/>
-<text class="ink" x="783.8" y="158.0" font-size="14" text-anchor="start" font-weight="600">6.3 GB</text>
-<text class="ink" x="220.0" y="200.0" font-size="14" text-anchor="end">Actually free</text>
-<path class="usefill" d="M232,184 h13.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-13.2 z"/>
-<text class="ink" x="259.2" y="200.0" font-size="14" text-anchor="start" font-weight="600">0.2 GB</text>
-<line class="axis" x1="232" x2="232" y1="92" y2="214" stroke-width="1"/>
+<text class="ink" x="220.0" y="90.0" font-size="14" text-anchor="end">Shown as available</text>
+<path class="quiet" d="M232,74 h572.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-572.2 z"/>
+<text class="ink" x="818.2" y="90.0" font-size="14" text-anchor="start" font-weight="600">6.7 GB</text>
+<text class="ink" x="220.0" y="132.0" font-size="14" text-anchor="end">File cache</text>
+<path class="quiet" d="M232,116 h537.8 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-537.8 z"/>
+<text class="ink" x="783.8" y="132.0" font-size="14" text-anchor="start" font-weight="600">6.3 GB</text>
+<text class="ink" x="220.0" y="174.0" font-size="14" text-anchor="end">Actually free</text>
+<path class="usefill" d="M232,158 h13.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-13.2 z"/>
+<text class="ink" x="259.2" y="174.0" font-size="14" text-anchor="start" font-weight="600">0.2 GB</text>
+<line class="axis" x1="232" x2="232" y1="66" y2="188" stroke-width="1"/>
 </svg>

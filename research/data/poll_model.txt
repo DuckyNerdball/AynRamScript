@@ -1,0 +1,34 @@
+How often the script looks at the memory, tried in the model of section 7 in FINDINGS.md on 2026-12-25.
+Two searches with about 245000 sessions in all. A row is the last part of a search, with sessions that were not used to pick the settings.
+closed   sessions in which the game was closed, with plus / without plus
+stall    seconds everything stood still in a session, on average
+drops    how often the cache was dropped in a session, on average
+Limits in MB. Every session of a row is the same for all settings of that part.
+
+Heavy loads, some of the loading spikes up to 2.5 times as big as on my Thor, 15 minutes each
+first search
+setting                                                                   sessions  closed with plus  without plus  stall  drops
+9.5, a look every 3 seconds                                                   4049          543/2786      581/1263   1.25    6.8
+a look every 2 seconds                                                        4049          306/2786      568/1263   1.20    7.7
+a look every second                                                           4049          272/2786      550/1263   1.12    8.7
+every 3 seconds, best limits found (HIGH 3456 CAP 704 LOW 1664 FLOOR 544)     4049          408/2786      557/1263   1.13    9.2
+every second, best limits found (HIGH 3712 CAP 1088 LOW 896 FLOOR 576)        4049          260/2786      519/1263   1.11    8.4
+second search
+9.5, a look every 3 seconds                                                   2927          449/2086      362/841    1.18    6.8
+a look every 2 seconds                                                        2927          262/2086      335/841    1.11    7.7
+every 2 seconds, best limits found (HIGH 3840 CAP 1216 LOW 1472 FLOOR 256)    2927          256/2086      300/841    1.07    7.9
+
+Loads as big as on my Thor
+setting                                                                   sessions  closed with plus  without plus  stall  drops
+15 minutes, every 3 seconds                                                   4355            1/3100       15/1255   0.24    5.6
+15 minutes, every 2 seconds                                                   4355            0/3100       11/1255   0.23    5.8
+15 minutes, every second                                                      4355            0/3100       10/1255   0.24    6.2
+one hour, every 3 seconds                                                     1088            2/774        42/314    1.09   13.4
+one hour, every 2 seconds                                                     1088            0/774        38/314    1.10   14.0
+one hour, every second                                                        1088            0/774        37/314    1.10   14.9
+15 minutes with a download of 20 MB/s, every 3 seconds                        4355            9/3025       66/1330   0.37   17.0
+15 minutes with a download of 20 MB/s, every 2 seconds                        4355            0/3025       65/1330   0.34   18.0
+15 minutes with a download of 20 MB/s, every second                           4355            0/3025       73/1330   0.35   19.1
+one hour with a download of 5 MB/s, every 3 seconds                           1088            2/773        43/315    1.11   24.1
+one hour with a download of 5 MB/s, every 2 seconds                           1088            0/773        40/315    1.12   25.1
+one hour with a download of 5 MB/s, every second                              1088            0/773        36/315    1.13   26.2

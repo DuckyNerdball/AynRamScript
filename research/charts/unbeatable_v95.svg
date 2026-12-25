@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 268" role="img" aria-label="Stall and room of every run of UNBEATABLE, without the script and with 9.5.">
+<metadata>Author: asa07-salihg</metadata>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .bg { fill: #ffffff; stroke: rgba(11,11,11,0.10); }
+  .ink { fill: #191919; }
+  .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; }
+  .axis { stroke: #c2c2c2; }
+  .tick { stroke: #666666; }
+  .use { stroke: #257de0; }
+  .usefill { fill: #257de0; }
+  .cache { stroke: #f47230; }
+  .cachefill { fill: #f47230; }
+  .ring { stroke: #ffffff; }
+  .quiet { fill: #c2c2c2; }
+  .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; stroke: rgba(255,255,255,0.10); }
+    .ink { fill: #efefef; }
+    .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; }
+    .axis { stroke: #474747; }
+    .tick { stroke: #9c9c9c; }
+    .use { stroke: #338ced; }
+    .usefill { fill: #338ced; }
+    .cache { stroke: #e76624; }
+    .cachefill { fill: #e76624; }
+    .ring { stroke: #191919; }
+    .quiet { fill: #5c5c5c; }
+    .halo { stroke: #191919; }
+  }
+</style>
+<rect class="bg" x="0.5" y="0.5" width="999" height="267" rx="10"/>
+<text class="ink" x="32.0" y="42.0" font-size="19" text-anchor="start" font-weight="600">UNBEATABLE on 12 GB</text>
+<text class="ink" x="112.0" y="135.0" font-size="14" text-anchor="end">No script</text>
+<text class="ink" x="112.0" y="185.0" font-size="14" text-anchor="end" font-weight="600">9.5 (default)</text>
+<text class="ink" x="136.0" y="90.0" font-size="13" text-anchor="start">Stall, less is better</text>
+<line class="grid" x1="136.0" x2="136.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="136.0" y="234.0" font-size="13" text-anchor="middle">0</text>
+<line class="grid" x1="224.5" x2="224.5" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="224.5" y="234.0" font-size="13" text-anchor="middle">1</text>
+<line class="grid" x1="313.0" x2="313.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="313.0" y="234.0" font-size="13" text-anchor="middle">2</text>
+<line class="grid" x1="401.5" x2="401.5" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="401.5" y="234.0" font-size="13" text-anchor="middle">3</text>
+<line class="grid" x1="490.0" x2="490.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="490.0" y="234.0" font-size="13" text-anchor="middle">4 s</text>
+<line class="tick" x1="340.4" x2="340.4" y1="117.0" y2="143.0" stroke-width="2"/>
+<circle class="quiet ring" cx="310.3" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="329.8" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="330.7" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="331.6" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="336.0" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="346.6" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="398.0" cy="130.0" r="6" stroke-width="1.5"/>
+<line class="tick" x1="282.2" x2="282.2" y1="167.0" y2="193.0" stroke-width="2"/>
+<circle class="usefill ring" cx="273.2" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="273.2" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="275.8" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="278.5" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="287.3" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="292.6" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="294.4" cy="180.0" r="6" stroke-width="1.5"/>
+<text class="ink halo" x="340.4" y="113.0" font-size="12" text-anchor="middle" font-weight="600">2.3 s</text>
+<text class="ink halo" x="282.2" y="163.0" font-size="12" text-anchor="middle" font-weight="600">1.7 s</text>
+<text class="ink" x="600.0" y="90.0" font-size="13" text-anchor="start">RAM that could still be taken away, more is better</text>
+<line class="grid" x1="600.0" x2="600.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="600.0" y="234.0" font-size="13" text-anchor="middle">2500</text>
+<line class="grid" x1="682.5" x2="682.5" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="682.5" y="234.0" font-size="13" text-anchor="middle">3000</text>
+<line class="grid" x1="765.0" x2="765.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="765.0" y="234.0" font-size="13" text-anchor="middle">3500</text>
+<line class="grid" x1="847.5" x2="847.5" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="847.5" y="234.0" font-size="13" text-anchor="middle">4000</text>
+<line class="grid" x1="930.0" x2="930.0" y1="108" y2="214" stroke-width="1"/>
+<text class="ink2" x="930.0" y="234.0" font-size="13" text-anchor="middle">4500 MB</text>
+<line class="tick" x1="731.3" x2="731.3" y1="117.0" y2="143.0" stroke-width="2"/>
+<circle class="quiet ring" cx="720.8" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="720.8" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="726.1" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="726.1" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="731.3" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="747.2" cy="130.0" r="6" stroke-width="1.5"/>
+<circle class="quiet ring" cx="747.2" cy="130.0" r="6" stroke-width="1.5"/>
+<line class="tick" x1="801.5" x2="801.5" y1="167.0" y2="193.0" stroke-width="2"/>
+<circle class="usefill ring" cx="784.1" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="784.1" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="800.0" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="805.3" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="805.3" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="815.8" cy="180.0" r="6" stroke-width="1.5"/>
+<circle class="usefill ring" cx="815.8" cy="180.0" r="6" stroke-width="1.5"/>
+<text class="ink halo" x="731.3" y="113.0" font-size="12" text-anchor="middle" font-weight="600">3296 MB</text>
+<text class="ink halo" x="801.5" y="163.0" font-size="12" text-anchor="middle" font-weight="600">3721 MB</text>
+</svg>

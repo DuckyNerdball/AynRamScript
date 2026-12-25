@@ -187,6 +187,10 @@ make the script act earlier at the start of a session. It is not in 8.0 because 
 when the script drops, and there was no session to try it in. The 12 and 8 GB packages
 should be looked at when one report from such a device shows its line.
 
+I tried it in the model for 9.5, 40 sessions each. With plus it changes next to nothing, because nearly all of the RAM is in Normal then. Without plus the
+script dropped the cache about twice as often (19 times a session instead of 9, with spikes half as big again), and the game was closed 7 times instead of 5.
+With spikes twice as big it was 23 instead of 22. So the rules still go by `MemFree`. What helps in the model is plus itself, with 0 instead of 5 and 4 instead of 22.
+
 ## 8. GPU memory and the Movable zone (8.2)
 
 The first report from a 12 GB Thor Pro (not published here) showed the case section 7
@@ -474,3 +478,360 @@ Thor any app can run any command as root without asking, and does not need this 
 files for it. The lock and the installed copy still keep the script's own files from being
 changed through the storage, but on the Thor they are not a wall against an app that means
 harm. No script can be.
+
+## 13. Fitting a game into 8 GB (9.5)
+
+Measured on my Thor Max on 2026-12-23, 24 and 25.
+
+### How it was measured
+
+A program took 8064 MB away, so that 7191 MB were left, as much as a Thor Base has. The Movable
+zone was empty and the watermarks were those of a Base. Eight apps were opened first and left in the background. Then Breath
+of the Wild was started in Eden Nightly, always with the same save as the only one in its folder.
+Nobody moved Link. Pictures after loading and one minute later show him on the same spot in
+every run that counts. After that minute the RAM was taken away, 32 MB a second, until Android closed the game.
+
+"Stall" is how long every task that wanted to run was waiting for memory (PSI `full`), from the start
+of the game to the end of that minute. The CPU limit, the temperature, the swap and the save were
+checked before every run, and the runs with and without the script took turns.
+
+The CPU was capped at 1.0 to 1.1 GHz and the GPU at 680 MHz in all of it, the way I play. The Thor's fastest core can go to about three times that.
+At normal speed the stalls should be shorter, but I have not measured that. On the third day the Thor lay on a table the whole time.
+
+Every run that counts is in `data/botw_8gb_1223.txt`, `botw_8gb_1224.txt` and `botw_8gb_1225.txt`, the ones that ended badly too. The files also
+say which runs are left out, and why. These are from the night to 25 December, one version after the other in turns.
+
+| | Runs | Stall | RAM that could still be taken away | Closed early |
+|---|---|---|---|---|
+| No script | 8 | 3.8 to 4.1 s, 4.0 on average | 2304 to 2336 MB | none |
+| 9.4 | 8 | 2.4 to 3.8 s, 2.8 on average | 2208 to 2368 MB | 3, after 2272, 1728 and 1920 MB |
+| 9.5 | 9 | 1.8 to 2.3 s, 2.0 on average | 2752 to 3072 MB | none |
+
+![Breath of the Wild on 8 GB, every run](charts/runs_v95.svg)
+
+One dot is one run, and the line is the average. The frame rate was the same, 56, 56 and 57 frames a second (Eden shows each of its 30 frames twice). Up to the end of the minute
+9.4 dropped the cache 18 times on average, and 9.5 10 times.
+
+In more than 200 runs the Thor itself never crashed or restarted during a game. The script does not change Android's low memory
+killer or its settings.
+
+What the new parts do on their own is from the first day, when there was no `HOLD_CACHE` yet.
+
+| 9.5 without `HOLD_CACHE` | Runs | Stall | RAM that could still be taken away | Closed early |
+|---|---|---|---|---|
+| as it is | 9 | 1.6 to 2.5 s, 2.1 on average | 2592 to 2944 MB | 2, after 1536 and 1440 MB |
+| `EARLY_ROOM` and `MORE_ZRAM` off | 4 | 2.4 to 2.8 s, 2.6 on average | 2272 to 2304 MB | none |
+| only `EARLY_ROOM` | 3 | 2.0 to 2.7 s, 2.3 on average | 2144 to 2304 MB | none |
+| only `MORE_ZRAM` | 4 | 2.4 to 3.3 s, 2.8 on average | 2784 to 2912 MB | none |
+
+So the 600 MB more come from the second zram. Making room early only clearly shortens the stall when the second zram
+is there too.
+
+In most runs the picture stands still once for 0.3 to 0.5 seconds, a minute or so after loading. That is Android
+counting the game's memory (`am_pss` in the event log), which takes 370 to 430 ms with a game of 5.5 GB.
+It does so with and without the script.
+
+It is one game on one handheld. Two more runs with a second zram and without the script ended in Eden itself,
+once in a crash while loading and once with a black screen. The second zram held nothing yet at that point, and it did not
+happen again in the other runs with it, so I can't say that it has to do with it, or rule it out. Eden also stopped on a
+black screen once with 9.4, which has no second zram.
+
+### The moment that matters
+
+About three quarters of the stall come from one moment. Eden asks for about 4 GB within 5 seconds, about 15 seconds after the
+game was started in it. Before that nothing much happens. So the script now uses that time.
+It puts the apps in the background (`oom_score_adj` 200 and more) into a memory group of their
+own (`/dev/memcg`, cgroup v1), has the kernel empty that group, puts them back and drops
+the cache and the pools. That took 5 to 6 seconds. 21 apps went from 1.2 GB to under 0.1 GB, and free memory from 1.8 to
+4.2 GB. The stall at that moment went from about 3.0 to 1.5 seconds.
+
+![Free memory and stall while the game starts](charts/moment_v95.svg)
+
+One run each from the same night, the one closest to the average (`data/botw_moment_1225.txt`). Eden itself was open for half a minute
+before the game was started in it, so the moment is at about 45 seconds here. With 9.5 more memory is free then.
+
+The files the game reads while it starts pile up in the cache again, about 650 MB until it asks. So the script looks at the memory every
+second after it made room, for ten minutes at most. Once free memory falls by 768 MB within two seconds, it drops the cache once more, if 512 MB
+or more came since. That happens one time per start, about 3 seconds before the 4 GB are gone. In every run about 2.5 GB were free right before
+that then, and 1.9 GB without it. The stall was 1.8 seconds on average in 4 runs with it and 1.9 in 7 runs without it, all on the second day (XP_1 to XP_4, XW_1 to XW_7). Two equal runs
+differ by more than that, so I can't say that it shortens the stall. It did not cost anything either, with 3032 MB against 2967 MB that could be
+taken away, and 9 drops against 10.
+
+Would even more free memory help? I compared how much was free right before that moment with the stall that followed, in 76 runs of all versions.
+
+| Free before the game asks | Runs | Stall while it asks |
+|---|---|---|
+| under 1.6 GB | 13 | 2.4 s |
+| 1.6 to 2.0 GB | 11 | 1.7 s |
+| 2.0 to 2.3 GB | 26 | 1.4 s |
+| 2.3 to 2.7 GB | 18 | 1.2 s |
+| over 2.7 GB | 8 | 1.2 s |
+
+From about 2.3 GB on it gets no shorter, and 9.5 has about 2.5 GB. So clearing even more, or more often, is not worth it.
+
+### Would looking more often help?
+
+The script looks at the memory every 3 seconds while a game is open. I let the model of section 7 search for better numbers, for the time between two looks
+and for all the limits together, with about 245000 sessions in all (`data/poll_model.txt`). Other limits alone gained little. The time between two looks was
+the one that mattered. With heavy loads the game was closed in 27.8 % of 4049 new sessions with a look every 3 seconds, in 21.6 % with one every 2 seconds
+and in 20.3 % with one every second. With loads as big as on my Thor the game was rarely closed with plus either way, 14 times in 7672 sessions with 3 seconds and
+never with 2.
+
+So I tried 2 seconds on the Thor. Before I looked at any result I wrote down what it had to reach, and it missed one of those numbers by a little, the room with
+Breath of the Wild (2750 MB).
+
+| Third day | Runs | Stall, on average | RAM that could still be taken away, on average | Drops |
+|---|---|---|---|---|
+| Breath of the Wild, every 3 seconds (9.5) | 9 | 2.00 s | 2912 MB | 10 |
+| Breath of the Wild, every 2 seconds | 4 | 2.12 s | 2736 MB | 10 |
+| UNBEATABLE, every 3 seconds (9.5) | 7 | 1.65 s | 3721 MB | |
+| UNBEATABLE, every 2 seconds | 4 | 1.55 s | 3760 MB | |
+
+The frame rate was the same, and no game was closed early. The differences are small enough to be chance. So 2 seconds is not worse as far as I can tell, but it
+showed no gain either. What it is good for in the model, games that would be closed, did not happen in any of these runs. I stayed with 3 seconds, the setting
+that all the other runs were made with.
+
+Up to 9.4 the script also needed up to 30 seconds to notice that an app was opened. Now it looks
+at the last process number in `/proc/loadavg` every 3 seconds and only then for the app.
+
+### A second zram
+
+In the runs without the script Android's killer gave the full swap as its reason ("device is low
+on swap (0kB < 419428kB) and thrashing"). A second zram of the same size with a lower priority moved
+that point to 3008, 3040 and 3072 MB in three runs, with the same stall as before. The game's memory packs well. The
+first zram held 4 GB in about 1 GB.
+
+Other ways to pack instead of lzo-rle, one run each. lz4 made no difference (3.9 s, 2368 MB). zstd stalled
+nearly twice as long (7.1 s, 2592 MB with 4 GB, and 7.8 s, 3232 MB with 8 GB, against 4.1 s and 3008 MB for 8 GB of lzo-rle).
+
+### The last of the cache
+
+A first version of 9.5 stalled as little as this one, but in 5 of 6 runs Android closed the game early,
+after 1344 to 1952 MB. That version had brought the file cache down to about 90 to 160 MB by then. Without the script about
+400 MB were left at the same point. So 9.5 leaves cache alone once there is less than 400 MB of it (`KEEP_MB`).
+
+That made it rarer. The reason only became clear on the second day.
+
+### The 200 MB rule on the Thor
+
+A game can be closed on the Thor although there is RAM left. AYN changed the low memory killer, and the home screen of the lower screen is part of it.
+
+1. RAM gets tight, and the killer closes the apps in the background one by one.
+2. Once in a game it gets to the home screen of the lower screen.
+3. If more than 200 MB is available at that moment, it leaves the home screen alone and nothing happens.
+4. With 200 MB or less it closes it. The home screen starts again at once, Android takes it for the app in front, and the game is closed right after.
+
+I found this in the logs. The next section shows how, and what 9.5 does about it.
+
+### Why the game was closed early
+
+The log shows the same thing each time. During one long stall the killer closes an app every 45 milliseconds. Once the
+ones in the background are gone, it takes the launcher of the lower screen. That starts again at once, Android counts it
+as the app in front, and the game goes from `oom_score_adj` 0 to 50 and is next.
+
+But it does not always take the launcher. AYN changed the killer on the Thor. The names `com.android.launcher3`,
+`com.android.settings` and `com.papegames.infinitynikki` are in its binary, and before it closes the launcher it writes a
+line to the log with the memory that is available. If that is more than 200 MB (51200 pages), it leaves the launcher alone.
+
+That is exactly what the logs show. In 240 test runs it got to the launcher. It closed it 19 times, with 51165 pages available
+at most, and left it alone 221 times, with 51517 pages or more. The game was closed early in those 19 runs. It happened with
+every version I tried, and once without the script (N100_1).
+
+It also gets there only once in a game. The line is there exactly once in each of the 240 logs, and the launcher was not
+looked at again for the rest of the game, up to 163 seconds. So the game only has to get past that one moment with more than 200 MB available.
+
+`HOLD_CACHE` is for that. While less than 320 MB is available, the script sets the kernel's `swappiness` to 200. The kernel
+then compresses memory of the apps and the game rather than dropping file cache, and file cache counts as available. It listens
+for the killer's line in the log, and once that has come it puts Android's own number back. While the game loads it does nothing, and
+if everything stands still for three seconds within ten, it lets go until things are calm again. At first that was one second. The
+memory always stalls a little before that moment, so it let go right then, and the game was closed at 197 MB once (Y_2).
+
+In the 20 runs with it as it is in 9.5 the launcher's turn came with 255 to 395 MB available, and the game was not closed early. With the
+other ways to hold it below that makes 41 runs without an early close. In the 20 runs without it, with the rest of 9.5 the same, it was
+closed early three times. That is not proof. The turn came as low as 201 MB, not far from 200, so I expect that it can still happen, only
+less often.
+
+![RAM available at that moment, run by run](charts/turn_v95.svg)
+
+One dot is one run of Breath of the Wild, the orange ones were closed early. This is only about the early close, which is rare without the script too. What
+the script is for is in the table and the chart at the top, half the stall and about 600 MB more room.
+
+What I tried before it got there, in the same runs.
+
+| | Runs | Launcher's turn at | Closed early |
+|---|---|---|---|
+| closing the apps in the background below 260 MB | 1 | 165 MB | 1 |
+| `EARLY_ROOM` off | 9 | 160 to 496 MB | 1 |
+| no cache dropped when the app opens, `swappiness` 140 | 11 | 170 to 416 MB | 1 |
+| cache held for 15 seconds at a time | 15 | 201 to 407 MB | none |
+| cache held until the turn is over, lets go after 1 second of stall | 6 | 225 to 345 MB | none |
+| the same, lets go after 3 seconds (in 9.5) | 20 | 255 to 395 MB | none |
+
+With `swappiness` at 200 all the time, from the start of the game, everything stood still for 47 to 65 seconds when RAM ran out.
+
+### What Android closes while the game loads
+
+The script itself closes nothing. But in the same runs I counted what Android closed between the start of the game and the
+end of that minute, before any RAM was taken away. This is from the first day.
+
+| | Runs | Processes closed |
+|---|---|---|
+| No script | 7 | 0 or 1 |
+| 9.4 | 4 | 5 to 8 |
+| 9.5 | 12 | 2 to 22, 11 on average |
+| 9.5, both parts off | 4 | 4 to 7 |
+| 9.5, only `EARLY_ROOM` | 4 | 13 to 19 |
+| 9.5, only `MORE_ZRAM` | 4 | 1 to 12 |
+
+Nearly always the first one goes when Eden asks for its 4 GB. So with the script the game
+waits less at that moment, but apps in the background get closed.
+
+### Multi-gen LRU
+
+The kernel of the Thor (5.15) has a second way to find memory that is not in use, Multi-gen LRU, and leaves it off.
+On the first day six runs with it switched on (`MGLRU=on`, `/sys/kernel/mm/lru_gen/enabled`) stalled for 1.2 to 1.8 seconds, 1.5 on
+average, against 2.1 without it. 2784 to 3008 MB could be taken away. In M_5 Android closed the game early, after 2016 MB, in the way
+described above. That run is not counted, because I was reading files from the Thor during it.
+
+It had done that once in six earlier runs too, after 1056 MB, while 5.8 GB of swap were still free. The system log of
+that run (G101_1) shows it step by step. The launcher of the lower screen was closed at 15:23:11.717, started again on
+top at 15:23:11.962, and the game was closed with 50 at 15:23:12.088.
+
+[A paper from HONOR](https://doi.org/10.1145/3828523.3857058) describes that Multi-gen LRU can take file cache before app
+memory nobody used for longer, and starts its aging earlier to avoid that. I tried the same from outside, by asking the
+kernel for new generations through `/sys/kernel/debug/lru_gen`. Three runs stalled for 1.1 to 1.9 seconds, and one of them
+ended early after 1728 MB. That is no better than without, so it is not in the script.
+
+On the second day I ran it together with an earlier `HOLD_CACHE`, in turns with runs without it. The stall was 0.9 to 1.6 seconds, 1.3 on
+average, against 2.2 without it, and the frame rate was the same. But Android closed the game early in 2 of 6 runs, after
+2112 and 992 MB, both times with 185 MB available at the launcher's turn. Without it that did not happen in the six runs in between.
+With the hold as it is in 9.5 three more runs stalled for 1.4 to 1.7 seconds and were not closed early, but in one of them the launcher's turn
+came with 205 MB available. That is too close, so it is off by default.
+
+### UNBEATABLE on 12 GB
+
+The same with 4032 MB taken away, as much as a 12 GB model has less, and with the 12 GB package. UNBEATABLE was started
+in DroidDeck, then the first song in the arcade menu four times in a row, with nobody playing. The stall counts from the
+start of the game to the end of the fourth round. Every run is in `data/unbeatable_12gb.txt`.
+
+| | Runs | Stall | RAM that could still be taken away |
+|---|---|---|---|
+| No script | 7 | 2.0 to 3.0 s, 2.3 on average | 3232 to 3392 MB |
+| 9.5 | 7 | 1.6 to 1.8 s, 1.7 on average | 3616 to 3808 MB |
+| 9.5 without `HOLD_CACHE` | 5 | 1.4 to 2.1 s, 1.7 on average | 3520 to 3744 MB |
+| the same with `MGLRU=on` | 4 | 1.0 to 1.3 s, 1.1 on average | 3488 to 3680 MB |
+
+![UNBEATABLE on 12 GB, every run](charts/unbeatable_v95.svg)
+
+None of these was closed early. More memory for the game does not make it draw faster.
+
+With 8064 MB taken away, as on a Base, the game was closed in all four runs, two with 9.5 and two without the script. Its
+graphics take about 3 GB that can't be compressed. The script can't make it fit there.
+
+### Other handhelds
+
+I only have a Thor Max. This is what the reports I got say about the others.
+
+| | Android | RAM the kernel sees | Android's zram | The killer's line | Screens |
+|---|---|---|---|---|---|
+| Thor Base (3 reports) | 13 | 7.0 GB | 4 GB (8 GB in one) | 388000 kB | 2 |
+| Odin 2 Portal | 13 | 7.0 GB | 4 GB | 388000 kB | 1 |
+| Odin 3 | 15 | 14.8 GB | 6 GB | 92184 kB | 1 |
+| Retroid Pocket Duo | 16 | 7.2 GB | 6 GB | 110072 kB | 2 |
+
+The Base and the Portal have the chip, the Android version and the killer settings of my Thor, so making room early and the second zram
+should do the same there. On the Odin 3 and the Duo the killer waits until much less memory is free. Nothing in 9.5 was tried on those two.
+
+On a handheld with one screen the home screen is in the background during a game, and closing it does nothing to the game. So
+`HOLD_CACHE` only acts while the home screen is on the other screen, and only if the killer has the rule. The script looks for its name in
+`/system/bin/lmkd`.
+
+One report from a Base (`data/report_base_v90_1212.txt`) shows Eden closed three times within two minutes, once with `oom_score_adj` 50, the
+number a game has after the home screen came back. The killer's own lines are not in it, so I can't tell whether it was the same thing.
+
+The Duo's report shows 1.7 GB of freed graphics memory in the driver's pools. From 9.5 a drop empties those too when free memory is low.
+
+Those reports don't say which kernel it is, how it is set and what the killer wrote about its last kills. From 9.5 they do.
+
+### AYN's panel on the lower screen
+
+On the second day all runs were slower, without the script too, about 51 frames a second instead of 56 (Eden shows each of
+its 30 frames twice). The lower screen showed AYN's panel with the clocks and the frame rate, which had come up with a reboot. It draws all the time.
+With the CPU limits I play with (1.0 to 1.1 GHz) that costs the game frames. In one game I paused the panel's process and let it run
+again, four times in a row. It was 48.7, 51.9, 52.0 and 53.2 frames with the panel and 53.3, 52.5, 55.1 and 55.3 without it.
+
+So the runs with the panel (05:59 to 13:24 on 2026-12-24) are only compared with each other. The ones after that ran without it, at about
+53 frames. The other three went to the audio service, see below.
+
+### The audio service that got stuck
+
+In the evening of the second day Steam's startup animation in DroidDeck played in slow motion, without the script too. The reason was the audio
+service of the Thor (`android.hardware.audio.service_64`). It had not survived a long standstill in the morning.
+
+That was at 06:56, in S_1r, a run with swappiness 200 all the time. While RAM ran out, everything stood still for 65 seconds within two minutes. When the
+game's sound came back, the audio processor took too long to answer (`Failed to open the graph with error -110`), and after that the service never got the
+speaker open again. It tried once more for every piece of sound, 16000 times in one run, and took about half a core for it at my CPU limits.
+Steam's home screen needed 40 to 44 seconds instead of 25. I restarted the service at 20:55, and everything was as before. A restart of the Thor does the same.
+The part that fails is Qualcomm's audio driver, going by the names in the log. I don't have its source, so I can't say why it does not recover.
+
+9.5 does not work like that test. It only sets swappiness to 200 for a short time, and lets go if everything stands still for three seconds within ten. In the
+9 runs on the third day, with the service healthy, `HOLD_CACHE` was at work and the service stayed healthy.
+
+So all runs from 06:56 to 20:55 on 24 December had this against them, with and without the script. They can be compared with each other, not with those of the
+other two days. That is why I ran the comparison at the top once more. The frame rate was back at 56 without the script and 57 with 9.5.
+
+If videos and animations with sound play too slowly on your handheld, restart it.
+
+### Why the low memory killer is left alone
+
+It would be possible to change the killer, so that it closes less or nothing at all. The script does not do that, and I don't recommend it.
+
+- It is there for the moment when RAM really runs out. Something has to go then. If the killer may not close anything, the memory is still missing, and
+  everything stands still while the kernel looks for more. The killer is what ends such a standstill.
+- A long standstill breaks things, and that costs real frames. On my Thor everything stood still for 65 seconds in one run. The audio service did not survive
+  it, and Breath of the Wild ran about 3 frames a second slower until I restarted that service 14 hours later.
+- The trigger was another setting that time ([how it happened](#the-audio-service-that-got-stuck)), but the risk is the same. The audio service broke because everything
+  stood still, and it makes no difference to it why. A killer that is held back takes away what keeps such a standstill short.
+- The game is not safe that way either. If nothing else helps, the kernel ends a process by itself, and that can be the game or a part of Android.
+- What is right for one handheld is wrong for the next. The killer steps in at 388000 kB on the Thor, the Base and the Portal, at 92184 kB on an Odin 3 and at
+  110072 kB on a Pocket Duo (see above). Raising the kernel's memory limits, which the killer goes by, can even make it close more ([REPORT.md](REPORT.md)).
+- A setting of Android can stay after a restart. What this script does is gone after one.
+
+So the script works on the reason instead. It makes room before the game asks for it and lets the RAM hold more, so the killer has less to do.
+It is made for the killer as it comes with the handheld, and I only tested it that way.
+
+### The graphics pools
+
+A Base owner's report (`data/report_base_v92_1218.txt`) has 156 drops in it, 137 of them with less than 512 MB of free memory. Half of
+those freed less than 122 MB. At the same moments the driver held a median of 196 MB, at most 455
+MB, of freed graphics memory in its pools. Nobody uses that memory. The kernel takes it back by
+itself only when it is already looking for memory everywhere.
+
+So from 9.5 a drop writes `3` instead of `1` while free memory is below `LOW_MB` and the pools hold
+more than 128 MB, once a minute at most. `3` also empties the pools, as section 9 measured after a
+game. With more free memory than that they are left alone, because new graphics buffers are
+quicker to get from them.
+
+Up to 9.4 the script only saw the pools for screen, camera and video buffers. The GPU driver has
+its own (`kgsl_pool.c`). Both are counted in `/proc/meminfo`, as `KReclaimable` that is not
+`SReclaimable`, in the kernel sources for the Snapdragon 8 Gen 2 and the 865. So the script uses
+that number now, and the old ones where that line is missing. How much it helps in a game has not
+been measured yet.
+
+### What did not make it in
+
+Tried on the Thor, in the same runs or with UNBEATABLE through DroidDeck the day before.
+
+![Stall and room of what was tried](charts/tried_v95.svg)
+
+Each point is the average of one setting, and a ring is a single run. The runs are from all three days. A single run can be off by a few hundred MB or half a second.
+
+- **Compressing the game's own memory ahead of time**, with `process_madvise`. It can't reach most of the
+  memory of Eden, which is mapped twice, and only packed about 5 MB of it. With UNBEATABLE the game was closed with 7671 MB
+  left for the whole device, and with 7959 MB without it. One run each, and two equal runs can differ by that much.
+- **Taking the memory from the game through its memory group.** That does reach memory that is mapped
+  twice, 65 MB in 0.1 to 0.3 seconds. With the group's swappiness at 200 and a second zram everything stood still for two minutes.
+- **A swap file on the storage** behind an lz4 zram, with the settings of a Magisk module that does this. 3168 MB could be taken away,
+  but tasks stood still for 3.7 seconds, against 2.1 with 9.5. One run.
+- **DAMON**, the kernel's own way to find memory nobody touches. It took 21 MB in a whole run.
+- **Closing the apps in the background**, at the start of the game or when RAM gets short. See above.

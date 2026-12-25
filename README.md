@@ -19,7 +19,7 @@ It does not change any Android or kernel setting. After a reboot it is just not 
 
 > Unofficial. Not affiliated with AYN or Retroid. Only download it from this repository's [Releases](https://github.com/asa07-salihg/AynRamScript/releases).
 
-https://github.com/user-attachments/assets/876f9c00-eb95-419f-9734-b940500366cb
+https://github.com/user-attachments/assets/51b5849a-8bd1-4035-8086-2ff0bc8cccf0
 
 ## Which package
 
@@ -49,8 +49,13 @@ While it runs you'll see a notification. **Tap it to open the menu**, or **swipe
 **To change your apps or autostart, or to see if it's running,** tap the notification or pick `dropcache_run_plus.sh` again. The dot next to the search bar shows **On** or **Off**. **Update** saves your changes, **Stop** stops the script, and **Cancel** leaves everything as it was.
 
 <p align="center">
-  <img src="artwork/menu_light.png" alt="The menu: a search bar, the Off dot, the version with Check for updates and what the last check said, the apps with tick boxes, the Basic / Plus and Autostart switches, and Cancel and Start" width="49%">
+  <img src="artwork/menu_light.png" alt="The menu: a search bar, the Off dot, the version with Check for updates, the apps with tick boxes, the Basic / Plus and Autostart switches, Experimental, and Cancel and Start" width="49%">
   <img src="artwork/menu_dark.png" alt="The same menu in dark mode" width="49%">
+</p>
+
+<p align="center">
+  <img src="artwork/experimental_light.png" alt="Experimental in the menu: Make room when the game opens, More compressed memory and Hold the file cache are ticked, Multi-gen LRU is further down and not ticked" width="49%">
+  <img src="artwork/experimental_dark.png" alt="Experimental in dark mode" width="49%">
 </p>
 
 Without autostart, pick `dropcache_run_plus.sh` again after a reboot.
@@ -89,6 +94,7 @@ Everything works the same way: open **Run script as Root**, pick one file from `
 
 - You will probably only ever need the first one. What plus adds is explained under [What it does](#what-it-does).
 - Both start files open the menu, and so does tapping the notification. **Start** (**Update** while it runs) saves your choice to `dropcache.conf` and starts or restarts the script. **Stop** stops it, and the notification stays so you can start it again. **Cancel** (or B) changes nothing and only notes in `dropcache_status.txt` whether the script is running. The **Basic / Plus** switch sets how it runs, and **Autostart** next to it whether it starts after a reboot. At the top, next to the version, **Check for updates** does what `dropcache_update.sh` does and then opens the menu again with the result. The menu remembers what you picked last time. After you tick an app you searched for, the whole list comes back, with the ticked apps on top (9.3). Nothing gets installed for it and no permission is asked.
+- **Experimental**, next to Autostart, shows the newer parts of the script instead of the apps, each with a tick to switch it on or off (9.5). The ticked ones are on by default. **Apps** (or B) goes back, and Start or Update saves. The first two are `EARLY_ROOM` and `MORE_ZRAM`. The third is `HOLD_CACHE`, only shown if your handheld's low memory killer has the rule it is for. The last is Multi-gen LRU (`MGLRU`), off by default and only shown if your handheld's kernel has it and leaves it off.
 - On a controller, **Start** is already selected when the menu opens, so just press A. The Start button does the same, B cancels, Y switches Basic / Plus and X switches Autostart. Pressing up at the top jumps to the buttons, and down at the bottom jumps back to the first app. The menu follows the system's dark mode.
 - The notification doesn't need an app either. The menu program posts it as Android's own system user, and the script checks Android's event log to tell a tap from a swipe. It uses no CPU while it waits. If you don't want it, put `NOTIFY=off` in `dropcache.conf` (8.8).
 - To skip the menu, put `WINDOW=off` in `dropcache.conf` (8.8). The start files then start right away with the apps and autostart you already saved. An app that starts the script itself can run `dropcache_ctl.sh start plus nowindow` in the folder it wants. Started by its path like that, the script uses that folder and never switches to another copy (9.4), so `AYNRAM_NEWEST=1` in front isn't needed any more, though it does no harm. Such a start leaves the folder unlocked unless `lock` is added, and `dropcache_ctl.sh unlock`, run as root, unlocks it.
@@ -112,18 +118,33 @@ This is what happens when a heavy game gets closed while loading, as far as the 
 
 <p align="center"><img src="research/charts/loading_screen.svg" alt="At a loading screen 6.7 GB showed as available, 6.3 GB of it was file cache and 0.2 GB was free" width="100%"></p>
 
-The script can't do anything about the two in the middle, so it works on the first and the last. It watches for the apps you tell it to (DroidDeck by default), and while one of them is open (a process Android only keeps cached in the background doesn't count):
+The script leaves the low memory killer alone on purpose, and I don't recommend changing it ([why](research/FINDINGS.md#why-the-low-memory-killer-is-left-alone)).
 
-- Every 3 seconds it looks at the free memory and the size of the file cache. If free memory is low and enough new cache has piled up to be worth it, it writes `1` to `/proc/sys/vm/drop_caches`. That only drops clean cache, meaning copies of files that are still on storage, so nothing is lost.
+It can't make the kernel empty the cache any faster either, so it works on the first and the last of the four points above. It watches for the apps you tell it to (DroidDeck by default), and while one of them is open (a process Android only keeps cached in the background doesn't count):
+
+- As soon as the app opens, it makes room for it, if less than 6 GB is available (9.5). The apps in the background are compressed and the file cache is dropped, before the game asks for its memory. The script closes nothing, but Android closes some of those apps itself while the game loads. Breath of the Wild in Eden, for example, takes 4 GB within a few seconds, about 15 seconds after it was started. If the kernel only starts to look for room then, everything stands still. The files the game reads before that pile up in the cache again, so once it starts to ask for its memory, the cache is dropped once more, one time per start.
+- Every 3 seconds it looks at the free memory and the size of the file cache. If free memory is low and enough new cache has piled up to be worth it, it writes `1` to `/proc/sys/vm/drop_caches`. That only drops clean cache, meaning copies of files that are still on storage, so nothing is lost. While the game runs, the last 400 MB of cache stay, because dropping them frees next to nothing, and in my tests Android closed the game sooner without this (9.5). When free memory is really low it also empties the pools in which the drivers keep freed graphics memory, if they hold more than 128 MB, once a minute at most (9.5).
+- Android compresses memory that is not in use, in a part of the RAM called zram. On the Thor that has space for 4 GB, and once it is full Android closes the game. When it is half full, the script adds a second one of the same size (9.5). It is only filled once Android's own is full. It is RAM as well, nothing is written to the storage, and it is taken away again after the game.
+- On my Thor a game can be closed with RAM still left, if less than 200 MB is available when AYN's low memory killer gets to the home screen of the lower screen ([details](research/FINDINGS.md#the-200-mb-rule-on-the-thor)). So when less than 320 MB is available, the script has the kernel compress memory rather than drop file cache, which counts as available, until that moment has passed (9.5). In my tests the game was closed early less often with it, but I can't promise that it never happens. On a handheld without that rule the script leaves this alone ([details](research/FINDINGS.md#13-fitting-a-game-into-8-gb-95)).
 - If it was started with plus, it gives that RAM to the GPU as soon as the app starts: parked RAM is switched on in the Normal zone, and RAM already on in the Movable zone is moved there, all but its lowest 128 MB block. In a test that takes memory the way the GPU does, the 2 GB that were parked added 2 GB to what it could take; switched on the old way, as Movable, they added nothing ([details](research/FINDINGS.md#8-gpu-memory-and-the-movable-zone-82)). If that RAM gets parked while the app stays open, plus runs once more after the handheld wakes up.
-- Once the app is closed, plus gives the RAM back. In the Normal zone the kernel soon puts memory in it that can't be moved, and then Qualcomm's power saving can no longer park it during sleep. So about 30 seconds after the app closes, the script asks the kernel to let go of what it can, mostly memory the GPU keeps in its own pools after a game, and puts the RAM back in the Movable zone. If the pools still hold more than 64 MB after that, they are emptied up to twice more, because one pass can leave a large part behind (8.7). Blocks the kernel won't give back yet are tried again every 5 minutes, with the pools emptied the same way first. If the script is stopped before that, after the app was closed, it gives the RAM back on its way out (9.0). If the app is still open, the RAM stays in the Normal zone until the script is started again.
+- Once the app is closed, plus gives the RAM back. In the Normal zone the kernel soon puts memory in it that can't be moved, and then Qualcomm's power saving can no longer park it during sleep. So within a minute after the app closes, the script asks the kernel to let go of what it can, mostly memory the GPU keeps in its own pools after a game, and puts the RAM back in the Movable zone. If the pools still hold more than 64 MB after that, they are emptied up to twice more, because one pass can leave a large part behind (8.7). Blocks the kernel won't give back yet are tried again every 5 minutes, with the pools emptied the same way first. If the script is stopped before that, after the app was closed, it gives the RAM back on its way out (9.0). If the app is still open, the RAM stays in the Normal zone until the script is started again.
 
-The rest of the time it sleeps and checks every 30 seconds whether one of the apps has been opened.
+The rest of the time it sleeps. Every 3 seconds it looks at two numbers of the kernel, and only if something was started, or after 30 seconds, it looks for your apps (9.5).
+
+<p align="center"><img src="research/charts/gain_v95.svg" alt="With 9.5 everything stood still for half as long in Breath of the Wild, and about 600 MB more RAM could be used before Android closed the game" width="100%"></p>
+
+I measured 9.5 on my Thor Max with its RAM cut down to that of a Thor Base, always with the same save of Breath of the Wild in Eden and with Link standing still. From the start of the game until one minute after loading, the whole device stood still for memory for 3.8 to 4.1 seconds without the script, 2.4 to 3.8 with 9.4 and 1.8 to 2.3 with 9.5, in 8, 8 and 9 runs. Then I took RAM away until Android closed the game. That took 2.2 to 2.3 GB without the script, 1.7 to 2.3 with 9.4 and 2.7 to 3.0 with 9.5. The frame rate was the same. My CPU was capped at 1.0 to 1.1 GHz in all of this, about a third of what the Thor can do. At normal speed the stalls should be shorter, but I have not measured that ([details](research/FINDINGS.md#13-fitting-a-game-into-8-gb-95)).
 
 </details>
 
 <details>
 <summary><b>What has been tested</b></summary>
+
+For 9.5 I ran 231 tests that count, on three days. 200 of them were Breath of the Wild in Eden with the RAM of a Thor Base, and 31 were UNBEATABLE in DroidDeck with the RAM of a 12 GB Thor. Some ran without the script, some with 9.4, and the rest with more than 30 different settings, to see what helps and what doesn't. In this chart every dot is one run.
+
+<p align="center"><img src="research/charts/runs_v95.svg" alt="Breath of the Wild on 8 GB, 8 or 9 runs each without the script, with 9.4 and with 9.5: 4.0, 2.8 and 2.0 seconds of stall" width="100%"></p>
+
+Every run that counts is listed, the ones that ended badly too ([day one](research/data/botw_8gb_1223.txt), [day two](research/data/botw_8gb_1224.txt), [day three](research/data/botw_8gb_1225.txt), [UNBEATABLE](research/data/unbeatable_12gb.txt)). How it was measured, what did not work and the other charts are in [research/FINDINGS.md](research/FINDINGS.md#13-fitting-a-game-into-8-gb-95).
 
 I test every version on my own AYN Thor Max (16 GB, Android 13, firmware `Thor_V1.0.0.492` since 9.2, `Thor_V1.0.0.377` before). I logged 171 minutes of UNBEATABLE through DroidDeck there on two days, with plus on (in the Movable zone, as up to 8.1), and Android did not close it once. Without the script the same game kept getting closed on loading screens. Installing, restarting, stopping, the report, autostart across a reboot, the menu and the notification were checked on that device too. So were the lock, the installed copy and the check of other copies in 9.4, with a test app that asks for no permission.
 
@@ -159,7 +180,12 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 | `<app> closed: put N blocks back in Movable (K refused), graphics pools A -> B MB` | The RAM given back after the app closed, and how much freed GPU memory the kernel held in its pools before and after it was asked to let go. `retry: put N more ...` means refused blocks came back later. The same line starting with `stopped:` is the RAM given back because the script was stopped first (9.0). |
 | `stopped while <app> is open: the RAM stays in Normal until the next start` | The script was stopped during a game, so the RAM plus moved was left where the game uses it (9.0). |
 | `hb free ... filecache ... psi_full10 ...` | Once a minute: free memory, file cache, memory pressure, the freed graphics memory kept in the GPU's pools, and two more measurements. |
-| `drop(cache)`, `drop(low)`, `drop(floor)` | The cache was dropped, by which rule, and what that freed. `pools` is the freed graphics memory in the GPU's pools at that moment, which a drop of the cache leaves alone. |
+| `drop(cache)`, `drop(low)`, `drop(floor)`, `drop(start)` | The cache was dropped, by which rule, and what that freed. `drop(start)` is the one when the game starts to ask for its memory (9.5). `pools` is the freed graphics memory in the drivers' pools at that moment. Since 9.5 it counts the pools of the GPU driver too, so the number can be higher than before. `(emptied)` behind it means that this drop emptied them too, and `drop(pools)` that only they were emptied (9.5). |
+| `room for the game: free A -> B ... N background apps` | What was done when the app opened, and how much RAM is free after it (9.5). |
+| `MGLRU on`, `MGLRU off` | The kernel uses Multi-gen LRU while the app is open, and its own setting again after that (9.5). |
+| `file cache held: available A free B`, `file cache held N times in all` | Little RAM was available, so the kernel was told to keep the file cache and compress memory instead (9.5). |
+| `the low memory killer got to the home screen with N MB available` | AYN's low memory killer looked at the home screen of the lower screen. With more than 200 MB it leaves it alone (9.5). |
+| `second zram on: N MB`, `second zram off` | More room for compressed memory was added, and taken away after the game (9.5). |
 
 </details>
 
@@ -172,6 +198,8 @@ Retroid handhelds have the same Run script as Root option (Settings → Handheld
 - `AUTOSTART=on` or `off`: start by itself after every reboot. The menu writes this line too.
 - `HIGH_MB`, `CAP_MB`, `LOW_MB`, `LOW_NEW_MB`, `FLOOR_MB`, `FLOOR_NEW_MB` override single limits.
 - `FAST_POLL=1` and `REREAD_MB=128` switch on two optional refinements that have only had one short session on a device.
+- `EARLY_ROOM=off` leaves out making room when the app opens, `MORE_ZRAM=off` the second zram, and `HOLD_CACHE=off` holding the file cache. `MGLRU=on` switches the kernel to Multi-gen LRU while a watched app is open. All four are under Experimental in the menu too (9.5).
+- `KEEP_MB` is how much file cache stays while the game runs, 400 unless you change it (9.5).
 - `PLUS_ZONE=movable` makes plus work as up to 8.1: parked RAM is switched on in the Movable zone, which the GPU can't use, and nothing is moved.
 - `PLUS_RESTORE=0` keeps the RAM in the Normal zone after the app closes, until a reboot, as in 8.2.
 
@@ -187,7 +215,8 @@ The file is read as plain `KEY=VALUE` lines and is never run as a script. A line
 | No `dropcache_status.txt` appears | The folder is on the SD card or inside `Android` (put it at `Download/AYNRAMSCRIPT`), or one of the files that are the script itself was picked. |
 | Status says `start failed: could not copy the script` | The folder is incomplete. Unpack the zip again. |
 | You can't change, add or delete files in the folder, or `adb push` can't write into it | The script locked it (9.4). Pick `dropcache_uninstall.sh` to unlock it. `dropcache.conf` stays open anyway. |
-| Log says `not using the copy in ...` | Another copy of the script on the storage isn't the official release, or couldn't be checked without Wi-Fi. The installed version keeps running. Delete that copy if you don't know where it came from. |
+| Log says `not using the copy in ...` | Another copy of the script on the storage isn't the official release, or couldn't be checked because there was no Wi-Fi or GitHub gave an error. The line says which. The installed version keeps running, and a copy that couldn't be checked is looked at again at the next start. Delete it if you don't know where it came from. |
+| Log says `folder not locked: its files are not the installed ones` | Something in the script's folder was changed or didn't unpack right (9.5). The installed version keeps running. Unpack the zip there again and start once more. |
 | Log says `note: these limits are for ...` | The package does not match the device's RAM. Take the one it names, or auto. |
 | Stutter | After a drop the game reads some files again, which can be felt. Compare with a session after `dropcache_stop.sh`. |
 | The game still closed | Run `dropcache_report.sh` right after and attach `dropcache_report.txt` to an issue. Since 8.7 the report shows who closed it (Android's kill log), so do it before the next game. |
@@ -198,7 +227,8 @@ The file is read as plain `KEY=VALUE` lines and is never run as a script. A line
 <details>
 <summary><b>Risks and limits</b></summary>
 
-- This is experimental. My own long tests were on a Thor Max with DroidDeck and UNBEATABLE. Users run it on other Thor models and with other apps, but every device and game can behave a little differently.
+- This is experimental. In more than 200 test runs for 9.5 my Thor never crashed or restarted during a game, and the script does not change Android's low memory killer or its settings. My own long tests were on a Thor Max with DroidDeck and UNBEATABLE. Users run it on other Thor models and with other apps, but every device and game can behave a little differently.
+- While a big game loads, Android may close apps you left in the background, more of them than without the script (9.5). In my tests the apps you can see on either screen stayed open. I have not tried it with music or a voice chat in the background.
 - You may notice small stutters. After a drop the game has to read some files from storage again. A few were felt in one test session.
 - Plus moves RAM between zones with the same kernel operations Qualcomm's driver uses, 128 MB at a time. It caused no problems in testing. How the kernel reacts if the hardware ever fails to switch RAM on is not known.
 - Moving RAM that is in use makes the kernel copy what is in it first. At an app start that took half a second per GB in testing. A block the kernel refuses to move stays where it is.
@@ -217,8 +247,8 @@ The file is read as plain `KEY=VALUE` lines and is never run as a script. A line
 ```
 16gb/ 12gb/ 8gb/ auto/    the packages, each with an AYNRAMSCRIPT folder ready to copy to the device
 tests/                    behaviour tests for all packages
-research/                 real logs, charts and what they showed, a reading of lmkd's source, a memory model
-tools/                    sync_packages.sh, make_release.sh, build_picker.sh, and picker/ (the source of the menu and the notification)
+research/                 real logs, charts and what they showed, a reading of lmkd's source, a memory model, a virtual machine test
+tools/                    sync_packages.sh, make_release.sh, build_picker.sh with picker/ (the source of the menu and the notification)
 .github/                  the release workflow, the notes of every release, and the issue forms
 ```
 

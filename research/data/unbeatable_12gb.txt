@@ -1,0 +1,70 @@
+UNBEATABLE through DroidDeck on a Thor Max with 4032 MB of its RAM taken away, as much as a 12 GB model has less,
+2026-12-23, 24 and 25. How it was measured is in FINDINGS.md, section 13. Stall is PSI "full" in seconds.
+
+title   from the start of the game to its title
+level   to the start of the first song
+total   to the end of the fourth round of that song
+taken   MB taken away after that until Android closed the game
+turn    MB that were available when AYN's low memory killer got to the home screen of the lower screen
+adj     oom_score_adj of the game when it was closed. 50 is the early close
+
+Frame rates are not listed. The game runs at one of two speeds, with and without the script, and I don't know why.
+VX_1r, VX_2, VW_1r and VW_2 ran while the audio service was stuck (see FINDINGS.md, section 13).
+Left out: V1_2, V1_5, V1_8, VM_7, VM_8 and VW_1, another window or page came up, and V1_1, V1_3, VM_2, VM_4, VM_5,
+VX_1, VX_2r, V0_5, VP_1 and VP_4, I was reading files from the Thor during the run. None of these was closed early.
+In VP_4 I did that while the RAM was being taken away, with about 100 MB free. 13 seconds later everything stood still for 79 seconds, until
+Android closed the game. I think that came from my reading, but I can't prove it. In VQ_4 the home screen did not come up before the
+game, VQ_4r is the same once more.
+VQ_1 to VQ_4r are 9.5 with POLL=2 and FAST_POLL=2 in dropcache_tuning.sh.
+
+No script
+run       start      title   level   total   taken   turn   adj
+V0_1      17:20:58    1.09    1.91    2.26    3296    280     0
+V0_2      18:41:56    1.09    1.71    1.97    3264    368     0
+V0_3      19:50:53    1.43    2.52    2.96    3232    441     0
+V0_4      20:33:30    1.17    1.93    2.38    3232    460     0
+V0_6      04:53:32    1.16    1.87    2.21    3392    379     0
+V0_7      05:10:42    1.11    1.97    2.20    3392    269     0
+V0_8      05:27:39    1.06    1.90    2.19    3264    494     0
+
+9.5 without HOLD_CACHE
+run       start      title   level   total   taken   turn   adj
+V1_2r     18:33:47    0.50    1.55    2.09    3616    386     0
+V1_4      20:16:13    0.45    0.91    1.65    3744    314     0
+V1_5r     00:50:08    0.37    0.84    1.45    3520    457     0
+V1_6      00:58:48    0.56    0.89    1.42    3520    422     0
+V1_7      02:03:20    0.33    0.93    1.65    3616    439     0
+
+The same with MGLRU=on
+run       start      title   level   total   taken   turn   adj
+VM_1      18:50:26    0.33    0.81    1.28    3488    443     0
+VM_3      20:24:59    0.31    0.66    1.01    3648    397     0
+VM_6      01:07:31    0.38    0.95    1.27    3584    430     0
+VM_9      01:54:24    0.36    0.69    1.01    3680    339     0
+
+9.5, lets go after 1 second of stall
+run       start      title   level   total   taken   turn   adj
+VX_1r     16:09:32    0.54    1.07    1.82    3776    412     0
+VX_2      16:20:43    0.41    1.33    2.07    3808    431     0
+
+9.5, an earlier try, the audio service was stuck
+run       start      title   level   total   taken   turn   adj
+VW_1r     20:28:52    0.77    1.25    1.89    3584    445     0
+VW_2      20:39:52    0.74    1.15    1.75    3840    453     0
+
+9.5
+run       start      title   level   total   taken   turn   adj
+VP_2      05:02:04    0.31    0.93    1.55    3808    296     0
+VP_3      05:19:02    0.25    1.21    1.71    3744    354     0
+VP_5      07:11:16    0.70    1.20    1.79    3616    443     0
+VP_6      07:19:50    0.44    1.06    1.58    3712    298     0
+VP_7      07:28:33    0.59    1.16    1.77    3616    449     0
+VP_8      07:37:13    0.53    1.03    1.61    3808    403     0
+VP_9      08:59:00    0.64    1.03    1.55    3744    321     0
+
+9.5 with a look every 2 seconds instead of 3
+run       start      title   level   total   taken   turn   adj
+VQ_1      08:50:10    0.47    1.06    1.57    3808    309     0
+VQ_2      09:07:50    0.50    1.29    1.69    3776    277     0
+VQ_3      09:30:56    0.59    0.92    1.40    3680    444     0
+VQ_4r     09:49:49    0.46    1.02    1.56    3776    399     0
